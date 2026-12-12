@@ -80,8 +80,6 @@ h1, h2, p { margin: 0; }
 .hint { font: 400 13px/1.5 var(--font); color: var(--label); padding: 12px 2px 0; }
 .unit { font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
 .fig { font-family: var(--fig); font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
-.pill-tag { flex: none; font: 500 11px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 10px 4px;
-  border: 1px solid var(--edge); border-radius: 9999px; color: var(--soft); }
 
 /* ------------------------------------------------------------------ the head: what page, what trip, and its + */
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
@@ -215,13 +213,30 @@ button.cur-row:active { background: #181818; }
 .flag { --s: 44px; flex: none; display: inline-grid; place-items: center; width: var(--s); height: var(--s); border: 1px solid var(--edge);
   font: 700 calc(var(--s) * 0.25)/1 var(--font); letter-spacing: 0.08em; color: var(--ink); }
 
-/* ------------------------------------------------------------------ a section of the plan */
 .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 30px 0 12px; }
+
+/* ------------------------------------------------------------------ the sections, one open at a time */
+/* the six side by side, each its icon and its share of the trip, a switch's lit frame on the open one */
+.seg.secs { height: 58px; margin: 22px 0 var(--gap); }
+.seg.secs button { flex-direction: column; gap: 5px; padding: 0 2px; font: 500 11px/1 var(--font); letter-spacing: 0.04em; }
+.seg.secs button .icon { width: 22px; height: 22px; }
+/* the open one: its subtotal and share, a bar of its costs in its colour, how it is paid, then its costs */
+.pn-head { padding: 16px; }
+.pn-head > .lbl { display: block; }
+.pn-head .parts { margin-top: 16px; }
+.pn-head .pay { margin-top: 18px; }
 .pay { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
-.pay.one { grid-template-columns: minmax(0, 1fr); }
+.pay.one, .pay.stacked { grid-template-columns: minmax(0, 1fr); } /* stacked: the words don't fit side by side (js/app.js) */
+.chooser .seg.tight button { padding: 0 2px; font-size: 11px; letter-spacing: 0.03em; }
 .pay .field { margin-top: 0; min-width: 0; }
 .chooser { margin-top: var(--gap); }
-.sec .list { margin-top: var(--gap); }
+.pn-rows { padding: 0; border-top: 1px solid var(--div); }
+/* each cost's square, in the shade of its part of the bar; a ring for one with nothing in it yet */
+.sq { display: inline-block; width: 8px; height: 8px; margin-right: 10px; vertical-align: 1px; }
+.sq.none { box-shadow: inset 0 0 0 1px var(--ring); }
+.row.cost .detail { padding-left: 18px; }
+.pn-rows .value small { display: block; margin-top: 4px; font: 400 12px/1.2 var(--font); color: var(--label); }
+.pn-rows .row.add .plus { width: 18px; height: 18px; }
 
 /* lists: rows with a hairline between them */
 .card { position: relative; background: var(--card); }
@@ -233,7 +248,6 @@ button.cur-row:active { background: #181818; }
 .row .detail { margin-top: 4px; font: 400 13px/1.4 var(--font); color: var(--soft); }
 .row .value { flex: none; font: 400 16px/1.2 var(--font); color: var(--ink); white-space: nowrap; text-align: right; }
 .row .value.zero { color: var(--label); }
-.row .value.est small { display: block; margin-top: 4px; font: 500 10px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
 .row .chev { width: 16px; height: 16px; color: var(--soft); }
 .row .lead { width: 22px; height: 22px; color: var(--soft); }
 .row .check { width: 18px; height: 18px; color: var(--accent); }
@@ -247,8 +261,7 @@ button.row:active { background: #181818; }
 .row .dot.attention { background: var(--warn); }
 .row .dot.off { background: var(--ring); }
 
-/* the subtotal, its parts in steps of grey and a key under them */
-.subtotal { margin-top: var(--gap); padding: 16px; background: var(--card); }
+/* the open section's subtotal, the line on how it is paid, and the bar of its costs */
 .st-fig { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .st-fig .fig { font-size: 32px; letter-spacing: -0.02em; white-space: nowrap; }
 .st-note { display: block; margin-top: 8px; font: 400 13px/1.4 var(--font); color: var(--soft); }
@@ -257,9 +270,6 @@ button.st-explain .info { display: inline-block; width: 13px; height: 13px; marg
 button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 2px; }
 .parts { margin-top: 14px; height: 6px; display: flex; gap: 2px; }
 .parts span { min-width: 3px; transform-origin: 0 50%; }
-.keys { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 16px; font: 400 12px/1.2 var(--font); color: var(--soft); }
-.keys > span { display: inline-flex; align-items: center; gap: 6px; }
-.keys i { width: 8px; height: 8px; flex: none; }
 
 /* ------------------------------------------------------------------ the summary */
 /* one card: what one more day and one more person add, first; then, quieter, the split and the money there */
@@ -394,7 +404,7 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
   .pill.working .icon { animation: none; }
 }
 @media print {
-  .tabbar, #pill-slot, .page-fade, .page-shade, .pay, .chooser, .row.add, .strip { display: none !important; }
+  .tabbar, #pill-slot, .page-fade, .page-shade, .pay, .chooser, .row.add, .strip, .secs { display: none !important; }
   .page { padding-bottom: 20px; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

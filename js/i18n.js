@@ -100,7 +100,9 @@
     '{amount} in cash at the market rate, via dollars': '{amount} en efectivo a la tasa del mercado, con dólares',
     '{amount} + {pct}% card fee': '{amount} + {pct}% de comisión de tarjeta',
     '{amount}, no fees': '{amount}, sin comisiones', 'Paid in {cur}, no fees': 'Pagado en {cur}, sin comisiones',
-    'Share of the trip': 'Parte del viaje', 'Subtotal': 'Subtotal',
+    // the sections' strip and the open section
+    'Sections': 'Secciones', '{name}, {p} of the trip': '{name}, {p} del viaje', '{name} · {p} of the trip': '{name} · {p} del viaje',
+    'Estimate · {p}': 'Estimado · {p}',
     'Set the cash rate': 'Poner la tasa del efectivo', 'What is the card fee?': '¿Qué es la comisión de tarjeta?',
     'Your own fees': 'Tus propias tarifas', 'Low cost': 'Bajo costo', 'Full service': 'Servicio completo',
     'long-haul': 'largo recorrido', 'short-haul': 'corto recorrido', 'round trip': 'ida y vuelta', 'one way': 'solo ida',
@@ -277,7 +279,7 @@
     'cash at {rate}': 'efectivo a {rate}', 'cash, via dollars': 'efectivo, con dólares',
     // the plan's total, the sections' parts and the summary's bar
     'In {cur}': 'En {cur}', 'Show totals in {cur}': 'Mostrar los totales en {cur}', ' · market rate': ' · tasa del mercado',
-    'Price in': 'Precio en', 'Paid by': 'Pago con', 'Other': 'Otros', 'Costs in this section: {list}': 'Gastos de esta sección: {list}',
+    'Price in': 'Precio en', 'Paid by': 'Pago con', 'Costs in this section: {list}': 'Gastos de esta sección: {list}',
     'Add a price and the bar fills in': 'Agrega un precio y la barra se llena',
     'Delete trip': 'Eliminar viaje', '{name} and all its costs will be gone from this device.': '{name} y todos sus gastos se borrarán de este dispositivo.',
     'Keep it': 'Conservarlo', 'Market rate': 'Tasa del mercado', 'The mid-market rate': 'La tasa media del mercado',

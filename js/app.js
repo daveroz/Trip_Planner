@@ -4,8 +4,9 @@
  * Motion lives in js/motion.js and runs on the Web Animations API, so a redraw never cuts it short.
  *
  *   Plan     the total as a headline, with where the money goes, a person and a day; people, days and currency;
- *            the six sections, each paid in pesos or the trip's currency, by card or in cash, with its subtotal and
- *            what it is made of
+ *            the six sections in a strip, each its icon and its share, and one open at a time: its subtotal and
+ *            share, a bar of its costs in its own colour, paid in pesos or the trip's currency, by card or in cash,
+ *            then its costs
  *   Summary  what one more day and one more person would add; the split between before you go and while you're
  *            there, and the money a person needs a day there; the sections in those two lists, and how each is paid
  *   Trips    every saved trip, with its own small bar; new, duplicate, delete, back up
@@ -112,7 +113,7 @@
   const roundBtn = (attrs, ic, label, off) => `<button class="btn round" ${attrs} aria-label="${label}"${off ? ' disabled' : ''}>${icon(ic)}</button>`;
 
   // ---------------------------------------------------------------- state
-  const ui = { tab: 'plan', dialog: null, scroll: {}, frame: null };
+  const ui = { tab: 'plan', dialog: null, scroll: {}, frame: null, sec: 'flights' }; // sec: the section open on the plan
   const wideMQ = matchMedia('(min-width: 1180px)');
   let r = null; // the active trip, computed
 
@@ -230,28 +231,37 @@
           <span class="btn round" aria-hidden="true">${icon('swap')}</span>
         </button>
       </div>
-      ${D.CATEGORIES.map((c) => renderSection(t, c)).join('')}
+      ${sectionStrip()}
+      ${renderPanel(t, catOf(ui.sec) || D.CATEGORIES[0])}
       <p class="hint" style="padding-top:18px">${T('~ marks an estimate from typical airline and platform fees: tap it to put in the real price. Switching a section between {home} and {trip} converts its prices at the market rate, so only the fee changes.', { home: esc(h), trip: esc(t.currency) })}</p>`;
   }
 
   const rowName = (row) => (row.kind === 'item' ? row.item.name || T('Untitled cost') : T(row.name));
-  const PART_GREYS = ['#F2F2F2', '#B2B2B2', '#737373', '#5A5A5A'], PART_OTHER = '#404040';
-  /** What a section's subtotal is made of: its biggest parts in steps of grey, the rest together as "Other". */
-  function parts(s) {
-    const all = s.rows.filter((x) => x.amount > 0 && isFinite(x.amount)).map((x) => ({ name: rowName(x), v: x.amount })).sort((a, b) => b.v - a.v);
-    const sum = all.reduce((a, x) => a + x.v, 0);
-    if (!(sum > 0)) return '';
-    const shown = all.length > PART_GREYS.length ? all.slice(0, PART_GREYS.length - 1) : all;
-    const list = shown.map((x, i) => ({ ...x, c: PART_GREYS[i] }));
-    if (shown.length < all.length) list.push({ name: T('Other'), v: all.slice(shown.length).reduce((a, x) => a + x.v, 0), c: PART_OTHER });
-    const label = list.map((x) => `${x.name} ${pct(x.v / sum)}`).join(', ');
-    return `<div class="parts" role="img" aria-label="${esc(T('Costs in this section: {list}', { list: label }))}">${list.map((x) => `<span style="flex:${x.v} 1 0;background:${x.c}"></span>`).join('')}</div>
-      <div class="keys" aria-hidden="true">${list.map((x) => `<span><i style="background:${x.c}"></i>${esc(x.name)} ${pct(x.v / sum)}</span>`).join('')}</div>`;
+  /** A cost's shade of its section's colour: the first in full, each one after it a step lighter. */
+  const tone = (k, n) => Math.max(0.35, 1 - k * Math.min(0.22, 0.65 / Math.max(1, n - 1)));
+  const shareOf = (id) => (r.totalHome > 0 && isFinite(r.sections[id].home) ? r.sections[id].home / r.totalHome : 0);
+
+  /**
+   * The six sections side by side, each its icon and its share of the trip, cells stepping from black to grey; the lit
+   * frame sits on the open one and slides to the next, as a switch's does (tap one, or swipe across).
+   */
+  function sectionStrip() {
+    const n = D.CATEGORIES.length, at = Math.max(0, D.CATEGORIES.findIndex((c) => c.id === ui.sec));
+    const cells = D.CATEGORIES.map((c, i) => {
+      const v = Math.round(0x12 + ((0x23 - 0x12) * i) / (n - 1)).toString(16).padStart(2, '0'), p = pct(shareOf(c.id));
+      return `<button type="button" data-act="pick-sec" data-val="${c.id}" aria-pressed="${i === at}" aria-label="${esc(T('{name}, {p} of the trip', { name: T(c.name), p }))}" style="background:#${v}${v}${v}">${icon(c.icon)}<span>${p}</span></button>`;
+    }).join('');
+    return `<nav class="seg secs" data-key="secs" style="--n:${n};--at:${at}" aria-label="${T('Sections')}"><span class="seg-pill" aria-hidden="true"><span class="glint"></span></span>${cells}</nav>`;
   }
 
-  function renderSection(t, c) {
+  /*
+   * The open section: its subtotal and its share of the trip first, how it is paid in the line under, a bar with a part
+   * for each cost in the section's own colour, then price in and paid by, and its costs, each with a square in the
+   * shade of its part and its share of the section.
+   */
+  function renderPanel(t, c) {
     const sec = t.sections[c.id], s = r.sections[c.id], h = home(), disp = dispCur(t);
-    const share = r.totalHome > 0 ? s.home / r.totalHome : 0;
+    const colour = `var(--cat-${D.CATEGORIES.indexOf(c)})`, n = s.rows.length;
     const curSeg = t.currency !== h
       ? seg([{ val: 'local', label: esc(h), aria: T('Paid in {cur}', { cur: h }) }, { val: 'foreign', label: esc(t.currency), aria: T('Paid in {cur}', { cur: t.currency }) }],
         sec.currency, `data-act="sec-cur" data-sec="${c.id}"`, 'sm') : '';
@@ -267,8 +277,8 @@
         <div class="words"><div class="name">${esc(aName(a))}</div><div class="detail">${flightLine(sec)}</div></div>
         ${icon('chevron', { cls: 'chev' })}</button>`);
     }
-    for (const row of s.rows) rows.push(renderRow(t, c, sec, s, row));
-    rows.push(`<button class="row add" data-act="add-item" data-sec="${c.id}"><div class="words"><div class="name">${T('Add a cost')}</div></div>${icon('plus', { cls: 'plus' })}</button>`);
+    s.rows.forEach((row, k) => rows.push(renderRow(t, c, sec, s, row, colour, tone(k, n))));
+    rows.push(`<button class="row add" data-act="add-item" data-sec="${c.id}">${icon('plus', { cls: 'plus' })}<div class="words"><div class="name">${T('Add a cost')}</div></div></button>`);
 
     const usd = r.cash.route === 'usd';
     const v = { cur: esc(s.cur), amount: `${price(s.subtotal, s.cur)} ${esc(s.cur)}`, rate: `${rateText(s.cashRate)} ${esc(h)}`, pct: +(s.fee * 100).toFixed(2) };
@@ -280,23 +290,30 @@
     } else if (s.foreign) note = T('{amount} + {pct}% card fee', v);
     else if (disp !== s.cur) note = T('{amount}, no fees', { amount: `${money(s.subtotal)} ${esc(s.cur)}` });
     else note = T('Paid in {cur}, no fees', v);
+
+    // the bar: a part a cost, in the order of the costs below, each in its shade
+    const parts = s.rows.map((x, k) => ({ name: rowName(x), v: x.amount, o: tone(k, n) })).filter((x) => x.v > 0 && isFinite(x.v));
+    const sum = parts.reduce((a, x) => a + x.v, 0);
+    const bar = sum > 0
+      ? `<div class="parts" role="img" aria-label="${esc(T('Costs in this section: {list}', { list: parts.map((x) => `${x.name} ${pct(x.v / sum)}`).join(', ') }))}">${parts.map((x) =>
+        `<span style="flex:${x.v} 1 0;background:${colour};opacity:${x.o.toFixed(2)}"></span>`).join('')}</div>` : '';
+    const fig = s.home * r.rate(h, disp);
     return `
-      <section class="sec" data-key="sec-${c.id}" id="sec-${c.id}" aria-label="${esc(T(c.name))}">
-        <div class="sec-head"><h2 class="section">${esc(T(c.name))}</h2><span class="pill-tag" title="${T('Share of the trip')}">${pct(share)}</span></div>
-        <div class="pay${curSeg ? '' : ' one'}">
-          ${curSeg ? `<div class="field"><span class="lbl">${T('Price in')}</span>${curSeg}</div>` : ''}
-          <div class="field"><span class="lbl">${T('Paid by')}</span>${paySeg}</div>
-        </div>
-        ${chooser}
-        <div class="card list">${rows.join('')}</div>
-        <div class="subtotal">
-          <span class="lbl b">${T('Subtotal')}</span>
-          <div class="st-fig"><span class="fig">${money(s.home * r.rate(h, disp))}</span><span class="unit">${esc(disp)}</span></div>
+      <section class="card sec-panel" data-key="panel" id="sec-${c.id}" aria-label="${esc(T(c.name))}">
+        <div class="pn-head">
+          <h2 class="lbl">${esc(T('{name} · {p} of the trip', { name: T(c.name), p: pct(shareOf(c.id)) }))}</h2>
+          <div class="st-fig"><span class="fig" data-n="${isFinite(fig) ? Math.round(fig) : ''}">${money(fig)}</span><span class="unit">${esc(disp)}</span></div>
           ${s.foreign && isFinite(s.home)
             ? `<button class="st-explain" data-act="open" data-dlg="fees" data-pay="${sec.pay}" aria-label="${note}. ${sec.pay === 'cash' ? T('Set the cash rate') : T('What is the card fee?')}">${tailIcon(note, icon('info', { cls: 'info' }))}</button>`
             : `<span class="st-note">${note}</span>`}
-          ${parts(s)}
+          ${bar}
+          <div class="pay${curSeg ? '' : ' one'}">
+            ${curSeg ? `<div class="field"><span class="lbl">${T('Price in')}</span>${curSeg}</div>` : ''}
+            <div class="field"><span class="lbl">${T('Paid by')}</span>${paySeg}</div>
+          </div>
+          ${chooser}
         </div>
+        <div class="list pn-rows">${rows.join('')}</div>
       </section>`;
   }
 
@@ -319,11 +336,14 @@
     return parts;
   }
 
-  function renderRow(t, c, sec, s, row) {
+  /** One cost of the open section: a square in its shade (`colour` at `tone`), its name and how it comes about, its
+   *  amount and its share of the section. */
+  function renderRow(t, c, sec, s, row, colour, tone) {
     const cur = s.cur;
     let name = esc(T(row.name)), detail = '', dlg = row.kind;
-    const value = row.amount > 0 ? price(row.amount, cur) + ' ' + esc(cur) : '—';
     const est = row.est && row.amount > 0;
+    const value = row.amount > 0 ? (est ? '~' : '') + price(row.amount, cur) + ' ' + esc(cur) : '—';
+    const share = row.amount > 0 && s.subtotal > 0 ? pct(row.amount / s.subtotal) : '';
     switch (row.kind) {
       case 'item': {
         const it = row.item, parts = qtyWords(it, t);
@@ -370,10 +390,10 @@
         detail = T('{pct}% on food and drink', { pct: +row.pct.toFixed(2) });
         break;
     }
-    return `<button class="row" data-key="row-${esc(row.key)}" data-act="open" data-dlg="${dlg}" data-sec="${c.id}" data-id="${esc(row.key)}">
-      <div class="words"><div class="name">${name}</div><div class="detail">${detail}</div></div>
-      <span class="value${row.amount > 0 ? '' : ' zero'}${est ? ' est' : ''}">${value}${est ? `<small>${T('Estimate')}</small>` : ''}</span>
-      ${icon('chevron', { cls: 'chev' })}</button>`;
+    const sq = row.amount > 0 ? `<i class="sq" aria-hidden="true" style="background:${colour};opacity:${tone.toFixed(2)}"></i>` : '<i class="sq none" aria-hidden="true"></i>';
+    return `<button class="row cost" data-key="row-${esc(row.key)}" data-act="open" data-dlg="${dlg}" data-sec="${c.id}" data-id="${esc(row.key)}">
+      <div class="words"><div class="name">${sq}${name}</div><div class="detail">${detail}</div></div>
+      <span class="value${row.amount > 0 ? '' : ' zero'}">${value}${share ? `<small>${est ? T('Estimate · {p}', { p: share }) : share}</small>` : ''}</span></button>`;
   }
 
   // ---------------------------------------------------------------- the summary
@@ -960,7 +980,33 @@
     renderPill();
     renderDialog(t);
     placeFrames();
+    fitSwitches();
     watchParts();
+  }
+
+  /** Whether a switch cell's words (and icon) are wider than the room inside it. */
+  function tight(btn) {
+    const cs = getComputedStyle(btn), range = document.createRange();
+    range.selectNodeContents(btn);
+    // the page's zoom (on a wide screen) is in the rectangles but not in clientWidth: measure both alike
+    const k = btn.offsetWidth ? btn.getBoundingClientRect().width / btn.offsetWidth : 1;
+    return range.getBoundingClientRect().width > (btn.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * k + 0.5;
+  }
+  /**
+   * The open section's switches fit their words: price in and paid by sit side by side when they fit, else one under
+   * the other (Spanish's TARJETA and EFECTIVO on a phone), and the stay platforms close up their letters when they must.
+   */
+  function fitSwitches() {
+    const panel = $('#page-plan .sec-panel');
+    if (!panel || !panel.offsetParent) return; // on a hidden page: fitted when it shows
+    for (const pay of $$('.pay:not(.one)', panel)) {
+      pay.classList.remove('stacked');
+      if ($$('.seg button', pay).some(tight)) pay.classList.add('stacked');
+    }
+    for (const sw of $$('.chooser .seg', panel)) {
+      sw.classList.remove('tight');
+      if ($$('button', sw).some(tight)) sw.classList.add('tight');
+    }
   }
 
   function renderTabs() {
@@ -1021,16 +1067,36 @@
     }
     arrive(tab);
   }
-  // each section's parts light up once as they come into view, and again for each trip opened
+  /** A section's bar lights up from the left, part after part, every part landing at `end` ms (from `delay`). */
+  function lightParts(bar, delay, end) {
+    const n = bar.children.length, step = Math.min(80, 420 / Math.max(1, n));
+    MO.ignite(bar.children, delay, step, (i) => end - delay - i * step);
+  }
+  // the open section's bar lights up once as it comes into view, and again for each trip opened
   let litParts = new WeakSet();
   const partsIO = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting || litParts.has(e.target)) continue;
       litParts.add(e.target);
       partsIO.unobserve(e.target);
-      MO.ignite(e.target.children, 120, 80, 640); // done within 1.2 s, with five parts or six
+      lightParts(e.target, 120, 1100); // done within 1.2 s, however many costs
     }
   }) : null;
+  /**
+   * The section just picked comes in, all of it settled by 1 s from the tap: its words and costs rise, its figure
+   * counts up and its bar lights up from the left.
+   */
+  function panelIn(panel) {
+    if (!panel) return;
+    MO.rise($$('.pn-head > h2, .pn-head > .st-fig, .pn-head > .st-note, .pn-head > .st-explain', panel), 0);
+    MO.rise($$('.pn-rows > .row', panel).slice(0, 8), 90);
+    MO.countUp($('.st-fig .fig', panel), money, 60, 760);
+    const bar = $('.parts', panel);
+    if (!bar) return;
+    litParts.add(bar);
+    if (partsIO) partsIO.unobserve(bar);
+    lightParts(bar, 150, 950);
+  }
   function watchParts() {
     if (!partsIO) return;
     for (const p of $$('.parts')) if (!litParts.has(p)) partsIO.observe(p);
@@ -1181,6 +1247,13 @@
         if (e && e.detail !== 0 && e.type === 'click' && holdFired) return; // the hold already stepped
         if (step(el)) rollValue(el.dataset.field);
         return;
+      case 'pick-sec': {
+        if (ui.sec === el.dataset.val || !catOf(el.dataset.val)) return;
+        ui.sec = el.dataset.val;
+        render();
+        MO.at(tap, () => panelIn($('#page-plan .sec-panel')));
+        return;
+      }
       case 'open': {
         const dlg = el.dataset.dlg;
         if (dlg === 'item') return openDialog({ type: 'item', sec: el.dataset.sec, id: el.dataset.id }, el);
@@ -1489,7 +1562,8 @@
   });
 
   wideMQ.addEventListener('change', render);
-  window.addEventListener('resize', placeFrames);
+  window.addEventListener('resize', () => { placeFrames(); fitSwitches(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSwitches); // measured again in the app's own type
   R.onChange(() => render());
   window.addEventListener('pagehide', () => S.saveNow());
   document.addEventListener('visibilitychange', () => { if (document.hidden) S.saveNow(); });

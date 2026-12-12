@@ -117,8 +117,11 @@ done, connecting says so and shows the two values to register.
   the trip total, which you can flip between your currency and the trip's, plus a person and a day. Then come people
   and days, each with − and + either side of its number, and under them the trip currency with today's rate. Tap the
   currency's row, or its **Change** button, to pick another.
-- **Six sections**, each with a subtotal and two segmented controls (side by side when they fit, else one under the
-  other):
+- **Six sections**, side by side in a strip under the currency: each shows its icon and its share of the trip. Tap
+  one, or swipe across the strip, to open it. The open section starts with its subtotal and share, how it is paid,
+  and a bar with a part for each cost in the section's own colour. Its costs follow, each with a square in the
+  shade of its part and its share of the section. Each section has two segmented controls (side by side when they
+  fit, else one under the other):
   - **Currency:** your money or theirs. Switching converts the prices already typed, so the total moves only by the fee.
   - **Card or cash:** foreign card purchases add your bank's card fee (default 2%). Foreign cash uses the rate the
     exchange house gives you, which you type in. Payments in your own currency carry no fee.
@@ -263,7 +266,8 @@ open trip's name, and one colour a category on the plan's bar and each saved tri
   the saved trips' small bars, named with its share in the key) and a strip with a person's and a day's part.
   People, days and the trip's currency sit together in one card below, the things that change the total.
 - **Switches** step from black to grey, cell by cell; a lit frame slides to the choice. Tap a word or swipe across.
-- **Subtotals** show what they are made of: the biggest parts in steps of grey, the rest together as "Other".
+- **The open section** shows what it is made of: a bar with a part for each cost in the section's colour, the first
+  in full and each after it a shade lighter, matching the square beside each cost.
 - **The categories' colours:** clay, slate, sage, sand, rust and taupe, one a category and fixed, on the plan's bar
   and each saved trip's small bar.
 
