@@ -33,6 +33,18 @@
         id: typeof it.id === 'string' ? it.id : D.uid(), name: String(it.name == null ? '' : it.name).slice(0, 60),
         price: amount(it.price), who: oneOf(it.who, ['group', 'person'], 'person'),
         often: oneOf(it.often, ['once', 'day', 'night'], 'once'), count: int(it.count, 1, 99, 1) }));
+      // what has been paid on the trip, cost by cost (the Expenses page), and the costs added on the way
+      const paid = {};
+      if (s.spent && typeof s.spent === 'object' && !Array.isArray(s.spent)) {
+        for (const [key, list] of Object.entries(s.spent)) {
+          const kept = (Array.isArray(list) ? list : []).filter((e) => e && typeof e === 'object' && amount(e.amount) > 0)
+            .map((e) => ({ id: typeof e.id === 'string' ? e.id : D.uid(), amount: amount(e.amount), at: Number.isFinite(e.at) ? e.at : Date.now() }));
+          if (kept.length) paid[String(key).slice(0, 40)] = kept;
+        }
+      }
+      s.spent = paid;
+      s.extras = (Array.isArray(s.extras) ? s.extras : []).filter((x) => x && typeof x === 'object')
+        .map((x) => ({ id: typeof x.id === 'string' ? x.id.slice(0, 40) : D.uid(), name: String(x.name == null ? '' : x.name).slice(0, 60) }));
       for (const f of ['seatPrice', 'bagFirst', 'bagSecond', 'cabinPrice', 'cleaning', 'service', 'tax', 'nights', 'cityTaxNight']) if (f in s) s[f] = amountOrNull(s[f]);
       if ('nightly' in s) s.nightly = amount(s.nightly);
       if (c.id === 'food') s.service = amount(s.service);
@@ -148,7 +160,8 @@
       if (!src) return null;
       const copy = JSON.parse(JSON.stringify(src));
       copy.id = D.uid(); copy.name = src.name + tr(' (copy)'); copy.created = copy.updated = Date.now();
-      for (const c of D.CATEGORIES) copy.sections[c.id].items.forEach((it) => { it.id = D.uid(); });
+      // a copy is a plan to work on: it starts with nothing paid
+      for (const c of D.CATEGORIES) { const s = copy.sections[c.id]; s.items.forEach((it) => { it.id = D.uid(); }); s.spent = {}; s.extras = []; }
       data.trips.splice(data.trips.indexOf(src) + 1, 0, copy);
       planned();
       return copy;

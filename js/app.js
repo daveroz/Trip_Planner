@@ -1,5 +1,5 @@
 /*
- * The trip planner: four pages in the Formula 2030 style (black and steps of grey, square edges, round icon buttons,
+ * The trip planner: five pages in the Formula 2030 style (black and steps of grey, square edges, round icon buttons,
  * the car's lights in its motion), drawn from the trip's state on every change and patched into place (js/morph.js).
  * Motion lives in js/motion.js and runs on the Web Animations API, so a redraw never cuts it short.
  *
@@ -9,6 +9,8 @@
  *            cash, then its costs
  *   Summary  what one more day and one more person would add; the split between before you go and while you're
  *            there, and the money a person needs a day there; the sections in those two lists, and how each is paid
+ *   Expenses the plan as it goes: what's been paid so far against the budget, then each section's costs, each with
+ *            what was paid for it against its budget; add what you paid, and costs that aren't in the plan
  *   Trips    every saved trip, with its own small bar; new, duplicate, delete, back up
  *   Rates    home currency, the trip's rate (live or your own), your bank's card fee, the cash rates, and where
  *            the rates come from
@@ -92,6 +94,7 @@
     summary: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
     trips: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
     rates: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
+    expenses: '<path d="M5.5 3.5h13v17l-2.2-1.6-2.2 1.6-2.1-1.6-2.1 1.6-2.2-1.6-2.2 1.6z"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/>',
   };
   const icon = (name, o) => {
     o = o || {};
@@ -127,7 +130,7 @@
   const dispCur = (t) => (S.settings.display === 'trip' && t.currency !== S.settings.home ? t.currency : S.settings.home);
   const compute = (t) => M.compute(t, S.settings, R.rate);
   const catOf = (id) => D.CATEGORIES.find((c) => c.id === id);
-  const tabOrder = () => (wideMQ.matches ? ['plan', 'trips', 'rates'] : ['plan', 'summary', 'trips', 'rates']);
+  const tabOrder = () => (wideMQ.matches ? ['plan', 'expenses', 'trips', 'rates'] : ['plan', 'summary', 'expenses', 'trips', 'rates']);
 
   // ---------------------------------------------------------------- the plan
   /** The saved trips side by side, cells stepping from black to grey; a lit frame sits on the open one. */
@@ -527,6 +530,82 @@
       : T("Take dollars in cash and change them there for the {amount} you'll spend.", { amount });
   }
 
+  // ---------------------------------------------------------------- expenses
+  /*
+   * The plan as it goes. At the top, read as the plan's total is: what has been spent so far, a bar of what each
+   * section has taken of the budget in its colour, then the budget and what is left of it (or how far over it went).
+   * Then each section's costs, each with what has been paid for it, a bar of that against its budget and what is left
+   * of it. Flights and stays are one cost each, all in, as they are paid in one go; the other sections' costs are the
+   * plan's, and any can be added on the way. Tap a cost to add what you paid. Amounts are in the currency each
+   * section is priced in; the totals at the top in the plan's.
+   */
+  const lineName = (c, l) => (l.kind === 'all' ? (c.id === 'flights' ? T('Flights, with seats and bags') : T('Lodging, all in'))
+    : l.name ? esc(l.name) : l.lost ? T('Taken off the plan') : T('Untitled cost'));
+  const overBy = (spent, budget) => spent - budget > 0.005 && spent > 0;
+
+  function renderExpenses(t) {
+    const h = home(), disp = dispCur(t), k = r.rate(h, disp), a = M.actuals(t, r);
+    const spent = a.spentHome * k, budget = a.budgetHome * k, left = budget - spent, over = overBy(a.spentHome, a.budgetHome);
+    const fig = money(spent);
+    // the bar: what each section has taken, in its colour, against the budget (past it, against what's spent, with a
+    // mark where the budget ends)
+    const parts = D.CATEGORIES.map((c, i) => ({ name: T(c.name), v: a.sections[c.id].spentHome, c: `var(--cat-${i})` })).filter((x) => x.v > 0 && isFinite(x.v));
+    const sum = parts.reduce((s, x) => s + x.v, 0);
+    let bar = '';
+    if (a.budgetHome > 0 || sum > 0) {
+      const rest = Math.max(0, a.budgetHome - sum), span = Math.max(a.budgetHome, sum);
+      const label = parts.length ? T('Where the money went: {list}', { list: parts.map((x) => `${x.name} ${pct(x.v / sum)}`).join(', ') }) : T('Nothing paid yet');
+      bar = `<div class="ex-bar-wrap"><div class="ex-bar" role="img" aria-label="${esc(label)}">${parts.map((x) => `<span style="flex:${x.v} 1 0;background:${x.c}"></span>`).join('')}${rest > 0 ? `<span class="rest" style="flex:${rest} 1 0"></span>` : ''}</div>
+        ${over && span > 0 ? `<i class="ex-mark" aria-hidden="true" style="left:${(a.budgetHome / span * 100).toFixed(2)}%"></i>` : ''}</div>
+        ${parts.length ? `<div class="tt-keys" aria-hidden="true">${parts.map((x) => `<span><i style="background:${x.c}"></i>${esc(x.name)} ${pct(x.v / sum)}</span>`).join('')}</div>` : ''}`;
+    }
+    const of = !(a.spentHome > 0) ? T('Nothing paid yet: tap a cost below to add what you paid')
+      : a.budgetHome > 0 ? T('{p} of the budget', { p: pct(a.spentHome / a.budgetHome) }) : '';
+    const blocks = D.CATEGORIES.map((c, i) => {
+      const x = a.sections[c.id], cur = x.cur, o = overBy(x.spent, x.budget);
+      const where = !(x.budget > 0) && !(x.spent > 0) ? T('Nothing planned')
+        : T('{spent} of {budget}', { spent: price(x.spent, cur), budget: `${price(x.budget, cur)} ${esc(cur)}` });
+      return `<div class="sum-head ex-head"><h2 class="section"><i class="sq" aria-hidden="true" style="background:var(--cat-${i})"></i>${esc(T(c.name))}</h2><span${o ? ' class="over"' : ''}>${where}</span></div>
+        <div class="card list ex-list" data-key="ex-${c.id}">${x.lines.map((l) => expenseRow(c, x, l)).join('')}
+          <button class="row add" data-act="spend-new" data-sec="${c.id}">${icon('plus', { cls: 'plus' })}<div class="words"><div class="name">${T('Add a cost not in the plan')}</div></div></button></div>`;
+    }).join('');
+    return `
+      <div class="head">
+        <div class="head-text">
+          <span class="kicker">${esc(t.name)} · ${plural(t.days, 'day')} · ${plural(t.people, 'person')}</span>
+          <h1 class="title">${T('Expenses')}</h1>
+        </div>
+        ${backupBtn()}
+      </div>
+      ${tripBar()}
+      <section class="trip-total ex-total" aria-label="${T('Spent so far')}">
+        <span class="tt-lbl">${T('Spent so far')}</span>
+        <div class="tt-head"><span class="tt-fig num" data-n="${isFinite(spent) ? Math.round(spent) : ''}" style="--len:${fig.length}">${fig}</span><span class="unit">${esc(disp)}</span></div>
+        ${of ? `<span class="ex-of">${of}</span>` : ''}
+        ${bar}
+        <div class="tt-strip">
+          <div class="tt-cell"><span class="lbl">${T('Budget')}</span><span class="tt-val">${num(budget)}</span></div>
+          <div class="tt-cell"><span class="lbl">${over ? T('Over budget') : T('Left')}</span><span class="tt-val${over ? ' over' : ''}">${num(Math.abs(left))}</span></div>
+        </div>
+      </section>
+      ${blocks}
+      <p class="hint">${T("Budgets are the plan's. Amounts are in the currency each section is priced in, and the totals at the top in {cur}, with the card fee or the cash rate as planned.", { cur: esc(disp) })}</p>`;
+  }
+
+  /** One cost on the Expenses page: what has been paid for it, its budget, and a bar of the one against the other. */
+  function expenseRow(c, x, l) {
+    const cur = x.cur, over = overBy(l.spent, l.budget);
+    const paid = l.entries.length ? plural(l.entries.length, 'payment') : T('Nothing paid yet');
+    const detail = l.kind === 'extra' ? `${T('Not in the plan')} · ${paid}` : `${T('Budget {amount}', { amount: `${price(l.budget, cur)} ${esc(cur)}` })} · ${paid}`;
+    const foot = !(l.spent > 0) ? '' : over ? `<small class="over">${T('{amount} over', { amount: price(l.spent - l.budget, cur) })}</small>`
+      : `<small>${T('{amount} left', { amount: price(l.budget - l.spent, cur) })}</small>`;
+    const share = l.budget > 0 ? Math.min(1, l.spent / l.budget) : l.spent > 0 ? 1 : 0;
+    return `<button class="row ex-row" data-key="ex-${esc(c.id)}-${esc(l.key)}" data-act="open" data-dlg="spend" data-sec="${c.id}" data-id="${esc(l.key)}">
+      <div class="words"><div class="name">${lineName(c, l)}</div><div class="detail">${detail}</div></div>
+      <span class="value${l.spent > 0 ? '' : ' zero'}">${l.spent > 0 ? `${num(l.spent, cur)} ${esc(cur)}` : '—'}${foot}</span>
+      <span class="track${over ? ' over' : ''}" aria-hidden="true"><span style="width:${(share * 100).toFixed(2)}%"></span></span></button>`;
+  }
+
   // ---------------------------------------------------------------- trips
   function renderTrips() {
     const h = home();
@@ -887,6 +966,38 @@
           ${result(T('{pct}% of {amount}', { pct: +row.pct.toFixed(2), amount: `${price(s.rows.filter((x) => x.kind === 'item').reduce((a, x) => a + x.amount, 0), cur)} ${esc(cur)}` }), row.amount, cur)}
           <div class="actions">${closeBtn()}</div>` };
       }
+      case 'spend': {
+        // a cost on the Expenses page: its budget, what has been paid and what is left; add what you paid, or take a
+        // payment off; a cost added on the way can be named and deleted
+        const x = M.actuals(t, r).sections[d.sec], l = x && x.lines.find((y) => y.key === d.id);
+        if (!l) return null;
+        const c = catOf(d.sec), cc = x.cur, over = overBy(l.spent, l.budget), extra = l.kind === 'extra';
+        const own = extra && (sec.extras || []).find((y) => y.id === l.key);
+        let plan;
+        if (l.kind === 'all') plan = c.id === 'flights'
+          ? T("The plan's fares with their seats and bags. Type what the tickets cost you with them: all of it, or each booking on its own.")
+          : T("The plan's nights with cleaning, fees and taxes. Type what the stay cost you: all of it, or each booking on its own.");
+        else if (l.kind === 'item') {
+          const it = l.item, parts = qtyWords(it, t), service = d.sec === 'food' && sec.service > 0 ? T(', + {pct}% service', { pct: +(+sec.service).toFixed(2) }) : '';
+          plan = T('In the plan: {math}', { math: `${price(it.price, cc)} ${esc(cc)}${parts.length ? ' × ' + parts.join(' × ') : T(', once')}${service}` });
+        } else plan = T('Not in the plan, so all of it is over the budget. To give it a budget, add it on the Plan page.');
+        const when = (at) => new Date(at).toLocaleString(I.lang === 'es' ? 'es-CO' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const list = l.entries.slice().reverse().map((e) => `<div class="row" data-key="pay-${esc(e.id)}"><div class="words"><div class="name">${price(e.amount, cc)} ${esc(cc)}</div><div class="detail">${esc(when(e.at))}</div></div>
+            ${roundBtn(`data-act="spend-del" data-id="${esc(e.id)}"`, 'trash', T('Take this payment off'))}</div>`).join('');
+        const share = l.budget > 0 ? Math.min(1, l.spent / l.budget) : l.spent > 0 ? 1 : 0;
+        return { title: extra ? (l.name || (l.lost ? T('Taken off the plan') : T('New cost'))) : l.kind === 'all' ? lineName(c, l) : l.name || T('Untitled cost'), sub: T(c.name), body: `
+          ${own ? `<div class="field"><span class="lbl">${T('What it is')}</span><input class="well text" data-target="extra" data-field="name" value="${esc(own.name)}" placeholder="${T('Taxi, souvenirs, a show…')}" maxlength="60" autocomplete="off" enterkeyhint="next"></div>` : ''}
+          <div class="ex-sum">
+            <div><span class="lbl">${T('Budget')}</span><span class="fig">${num(l.budget, cc)}</span></div>
+            <div><span class="lbl">${T('Spent')}</span><span class="fig">${num(l.spent, cc)}</span></div>
+            <div><span class="lbl">${over ? T('Over budget') : T('Left')}</span><span class="fig${over ? ' over' : ''}">${num(Math.abs(l.budget - l.spent), cc)}</span></div>
+            <span class="track${over ? ' over' : ''}" aria-hidden="true"><span style="width:${(share * 100).toFixed(2)}%"></span></span>
+          </div>
+          <p class="dnote">${plan}</p>
+          <div class="field"><span class="lbl">${T('Add what you paid')}</span><div class="add-pay">${moneyWell(cc, 'data-target="ui" data-field="draft" enterkeyhint="done"', d.draft, '0')}${roundBtn('data-act="spend-add"', 'plus', T('Add it'), !(d.draft > 0))}</div></div>
+          ${list ? `<div class="field"><span class="lbl">${T('Paid')} · ${l.entries.length}</span><div class="estimates pays">${list}</div></div>` : ''}
+          <div class="actions">${extra ? roundBtn('data-act="extra-delete"', 'trash', T('Delete this cost')) : ''}${closeBtn()}</div>` };
+      }
       case 'currency': {
         const forTrip = d.for === 'trip';
         const curNow = forTrip ? t.currency : h;
@@ -990,9 +1101,10 @@
     morph($('#page-plan'), renderPlan(t));
     if (wide) { morph($('#side'), `<div class="page">${renderSummary(t, true)}</div>`); morph($('#page-summary'), ''); }
     else { morph($('#side'), ''); morph($('#page-summary'), renderSummary(t, false)); }
+    morph($('#page-expenses'), renderExpenses(t));
     morph($('#page-trips'), renderTrips());
     morph($('#page-rates'), renderRates(t));
-    for (const p of ['plan', 'summary', 'trips', 'rates']) $('#page-' + p).hidden = ui.tab !== p;
+    for (const p of ['plan', 'summary', 'expenses', 'trips', 'rates']) $('#page-' + p).hidden = ui.tab !== p;
     renderTabs();
     renderPill();
     renderDialog(t);
@@ -1027,7 +1139,7 @@
   }
 
   function renderTabs() {
-    const tabs = [['plan', 'Plan'], ['summary', 'Summary'], ['trips', 'Trips'], ['rates', 'Rates']];
+    const tabs = [['plan', 'Plan'], ['summary', 'Summary'], ['expenses', 'Expenses'], ['trips', 'Trips'], ['rates', 'Rates']];
     morph($('#tabbar'), `<div class="tabbar-inner">${tabs.map(([id, name]) =>
       `<button role="tab" class="tab-${id}" data-act="tab" data-tab="${id}" aria-selected="${ui.tab === id}" aria-controls="page-${id}">${icon(id)}<span>${T(name)}</span></button>`).join('')}<span class="glide" data-key="glide" aria-hidden="true"></span></div>`);
   }
@@ -1059,6 +1171,7 @@
       document.body.style.overflow = 'hidden';
       MO.pageIn($('.dialog', layer), 0);
       countIn($('.dialog', layer), 120, 720, true);
+      fillIn($('.dialog', layer), 120, 720, true);
       const first = ui.dialog.focus && $(ui.dialog.focus, layer);
       requestAnimationFrame(() => (first || $('.dialog', layer)).focus({ preventScroll: true }));
     }
@@ -1070,11 +1183,20 @@
   /** What one more day and one more person add count up, and the bar of before you go and while you're there lights up;
    *  the amounts under them count up too. */
   const summaryIn = (root) => { MO.summary(root, money); countIn(root, 300, MO.SETTLED); };
+  /** What's been spent so far counts up and its bar lights up from the left, part after part; each cost's bar of what
+   *  was paid against its budget fills from the left, all of it landing as the other pages' start-ups do. */
+  function expensesIn(root) {
+    countIn(root, 300, MO.SETTLED);
+    fillIn(root, 300, MO.SETTLED);
+    const parts = $$('.ex-bar > span:not(.rest)', root), step = Math.min(80, 420 / Math.max(1, parts.length));
+    MO.ignite(parts, 315, step, (i) => MO.SETTLED - 315 - i * step);
+  }
   /** What a page does as it comes into view, after rising: its amounts count up. */
   function arrive(tab) {
     const page = $('#page-' + tab);
     if (tab === 'plan') bootHero();
     if (tab === 'summary') summaryIn(page);
+    else if (tab === 'expenses') expensesIn(page);
     else countIn(page, 300, MO.SETTLED);
   }
   /*
@@ -1088,11 +1210,13 @@
   const fmtOf = (el) => (el.dataset.cur
     ? (v) => price(Math.abs(v - +el.dataset.n) < 0.005 ? v : Math.round(v), el.dataset.cur) // whole while counting, the cents at the end
     : money);
-  function countIn(root, delay, end, all) {
-    if (!root) return;
-    // on a page, the tab bar's top is the bottom of the view
+  /** The bottom of the view on a page: the tab bar's top. */
+  function viewFloor() {
     const bar = $('#tabbar'), box = bar && bar.getBoundingClientRect();
-    const floor = box && box.height > 0 && box.top > window.innerHeight / 2 ? box.top : window.innerHeight;
+    return box && box.height > 0 && box.top > window.innerHeight / 2 ? box.top : window.innerHeight;
+  }
+  /** Runs `now` for an element in view (or for every one, `all`), else holds `later` until half of it is in view. */
+  function whenShown(el, all, floor, now, later) {
     if (!figIO && !all && 'IntersectionObserver' in window) {
       figIO = new IntersectionObserver((es) => {
         for (const e of es) {
@@ -1102,13 +1226,28 @@
         }
       }, { threshold: 0.5, rootMargin: `0px 0px -${Math.max(0, Math.round(window.innerHeight - floor))}px 0px` });
     }
+    if (heldFigs.has(el)) { heldFigs.delete(el); figIO.unobserve(el); }
+    const r = el.getBoundingClientRect();
+    if (!(r.height > 0)) return; // not shown
+    if (all || !figIO || (r.top < floor && r.bottom > 0)) now();
+    else { heldFigs.set(el, MO.hold(later)); figIO.observe(el); }
+  }
+  function countIn(root, delay, end, all) {
+    if (!root) return;
+    const floor = viewFloor();
     for (const el of $$('.num[data-n]', root)) {
       if (!isFinite(+el.dataset.n) || el.dataset.n === '') continue;
-      if (heldFigs.has(el)) { heldFigs.delete(el); figIO.unobserve(el); }
-      const r = el.getBoundingClientRect();
-      if (!(r.height > 0)) continue; // not shown
-      if (all || !figIO || (r.top < floor && r.bottom > 0)) MO.countUp(el, fmtOf(el), delay, end - MO.EARLY - delay);
-      else { heldFigs.set(el, MO.hold(() => MO.countUp(el, fmtOf(el), 0, 700))); figIO.observe(el); }
+      whenShown(el, all, floor, () => MO.countUp(el, fmtOf(el), delay, end - MO.EARLY - delay), () => MO.countUp(el, fmtOf(el), 0, 700));
+    }
+  }
+  /** The bars of what was paid against a budget (.track) fill from the left the same way, landing at `end`. */
+  function fillIn(root, delay, end, all) {
+    if (!root) return;
+    const floor = viewFloor();
+    for (const el of $$('.track', root)) {
+      const bar = el.firstElementChild;
+      if (!bar || !(parseFloat(bar.style.width) > 0)) continue;
+      whenShown(el, all, floor, () => MO.fill([bar], delay, 0, end - delay), () => MO.fill([bar], 0, 0, 700));
     }
   }
   /** Moving to another page: it rises from the bottom, a light opens along the top and glides along the tab bar. */
@@ -1178,6 +1317,8 @@
     for (const it of sec.items) it.price = roundTo(it.price * k, to);
     for (const f of ['seatPrice', 'bagFirst', 'bagSecond', 'cabinPrice', 'nightly', 'cleaning', 'cityTaxNight']) if (sec[f] != null && sec[f] !== 0) sec[f] = roundTo(sec[f] * k, to);
     for (const n of Object.keys(sec.byPeople || {})) if (sec.byPeople[n] > 0) sec.byPeople[n] = roundTo(sec.byPeople[n] * k, to);
+    // what has been paid follows, so the Expenses page keeps comparing like with like
+    for (const list of Object.values(sec.spent || {})) for (const e of list) e.amount = roundTo(e.amount * k, to);
   }
 
   function targetOf(el) {
@@ -1188,6 +1329,7 @@
       case 'ui': return d;
       case 'sec': return t.sections[el.dataset.sec || (d && d.sec)];
       case 'item': { const sec = d && t.sections[d.sec]; return sec && sec.items.find((x) => x.id === d.id); }
+      case 'extra': { const sec = d && t.sections[d.sec]; return sec && (sec.extras || []).find((x) => x.id === d.id); }
       // a stay's price a night for a number of people (the field is the number)
       case 'byPeople': { const sec = d && t.sections[d.sec]; if (!sec) return null; if (!sec.byPeople) sec.byPeople = {}; return sec.byPeople; }
     }
@@ -1206,6 +1348,10 @@
       const sec = trip().sections[d.sec];
       const it = sec.items.find((x) => x.id === d.id);
       if (it && !it.name && !it.price) sec.items = sec.items.filter((x) => x !== it);
+    }
+    if (d && d.type === 'spend' && d.isNew) {
+      const sec = trip().sections[d.sec], x = (sec.extras || []).find((y) => y.id === d.id);
+      if (x && !x.name.trim() && !((sec.spent || {})[x.id] || []).length) sec.extras = sec.extras.filter((y) => y !== x);
     }
     ui.dialog = null;
     changed();
@@ -1337,8 +1483,49 @@
         return;
       }
       case 'item-delete': {
-        const d = ui.dialog, sec = t.sections[d.sec];
+        const d = ui.dialog, sec = t.sections[d.sec], it = sec.items.find((x) => x.id === d.id);
         sec.items = sec.items.filter((x) => x.id !== d.id);
+        // what was paid for it stays on the Expenses page, as a cost that isn't in the plan
+        if (it && (sec.spent || {})[it.id] && sec.spent[it.id].length) (sec.extras = sec.extras || []).push({ id: it.id, name: it.name });
+        ui.dialog = null;
+        changed();
+        return;
+      }
+      // the Expenses page: what was paid for a cost, added or taken off; a cost added on the way, or deleted
+      case 'spend-add': {
+        const d = ui.dialog, v = d && d.draft;
+        if (!(v > 0)) return;
+        const sec = t.sections[d.sec], spent = sec.spent = sec.spent || {};
+        (spent[d.id] = spent[d.id] || []).push({ id: D.uid(), amount: roundTo(v, r.sections[d.sec].cur), at: Date.now() });
+        d.draft = null;
+        changed();
+        const layer = $('#layer');
+        MO.at(tap, () => {
+          MO.rise($$('.pays .row', layer).slice(0, 1), 0);
+          for (const f of $$('.ex-sum .fig', layer)) MO.roll(f);
+        });
+        // the box empties for the next one (a focused box keeps what was typed through a redraw)
+        const w = $('#layer input[data-field="draft"]');
+        if (w) { w.value = ''; requestAnimationFrame(() => w.isConnected && w.focus({ preventScroll: true })); }
+        return;
+      }
+      case 'spend-del': {
+        const d = ui.dialog, sec = t.sections[d.sec], spent = sec.spent || {};
+        spent[d.id] = (spent[d.id] || []).filter((x) => x.id !== el.dataset.id);
+        if (!spent[d.id].length) delete spent[d.id];
+        changed();
+        return;
+      }
+      case 'spend-new': {
+        const sec = t.sections[el.dataset.sec], x = { id: D.uid(), name: '' };
+        (sec.extras = sec.extras || []).push(x);
+        openDialog({ type: 'spend', sec: el.dataset.sec, id: x.id, isNew: true, focus: 'input[data-field="name"]' }, el);
+        return;
+      }
+      case 'extra-delete': {
+        const d = ui.dialog, sec = t.sections[d.sec];
+        sec.extras = (sec.extras || []).filter((x) => x.id !== d.id);
+        if (sec.spent) delete sec.spent[d.id];
         ui.dialog = null;
         changed();
         return;
@@ -1591,6 +1778,7 @@
       const inputs = $$('#layer input');
       const i = inputs.indexOf(e.target);
       if (e.target.classList.contains('search')) { const first = $('#layer .picker .row'); if (first) first.click(); return; }
+      if (e.target.dataset.field === 'draft') { const add = $('#layer [data-act="spend-add"]'); if (add && !add.disabled) add.click(); return; }
       if (i >= 0 && i < inputs.length - 1) inputs[i + 1].focus(); else closeDialog();
       return;
     }
@@ -1628,7 +1816,7 @@
   // the page's own words: its language, title and landmarks (index.html is in English)
   document.documentElement.lang = I.lang;
   document.title = T('Trip planner');
-  for (const [sel, label] of [['#page-plan', 'Plan'], ['#page-summary', 'Summary'], ['#page-trips', 'Trips'], ['#page-rates', 'Rates'], ['#side', 'Summary'], ['#tabbar', 'Pages']]) {
+  for (const [sel, label] of [['#page-plan', 'Plan'], ['#page-summary', 'Summary'], ['#page-expenses', 'Expenses'], ['#page-trips', 'Trips'], ['#page-rates', 'Rates'], ['#side', 'Summary'], ['#tabbar', 'Pages']]) {
     const el = $(sel); if (el) el.setAttribute('aria-label', T(label));
   }
   render();

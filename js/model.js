@@ -253,8 +253,10 @@
       const cashAbroad = cur !== home && sec.pay === 'cash';
       // cash at the exchange house's rate; card at the market plus the bank's fee. `fee` is the cost over the market
       const fee = cashAbroad ? (toHome > 0 ? cash.rate / toHome - 1 : 0) : payFee(sec, trip, settings);
-      const inHome = cashAbroad ? subtotal * cash.rate : market * (1 + fee);
-      sections[cat.id] = { id: cat.id, cat, cur, rows, subtotal, fee, rate: toHome, market, feeHome: inHome - market, home: inHome,
+      // what 1 of the section's currency costs at home, paid the section's way (what was spent there goes by it too)
+      const unit = cashAbroad ? cash.rate : toHome * (1 + fee);
+      const inHome = subtotal * unit;
+      sections[cat.id] = { id: cat.id, cat, cur, rows, subtotal, fee, rate: toHome, unit, market, feeHome: inHome - market, home: inHome,
         foreign: cur !== home, pay: sec.pay, cashRate: cashAbroad ? cash.rate : null };
       totalHome += inHome;
     }
@@ -280,6 +282,43 @@
   }
 
   /**
+   * The trip as it goes, against its plan: what each section's costs were budgeted (the plan's amounts) and what has
+   * been paid for them (the payments typed on the Expenses page), in the section's currency, with the totals at home.
+   * Flights and stays are one cost each, all in (fares with seats and bags; nights with cleaning, fees and taxes), as
+   * they are paid in one go; elsewhere each of the plan's costs is its own, food's with its share of service and tips.
+   * Costs added on the way (sec.extras) have no budget. Payments are kept by cost (sec.spent: key -> [{id, amount,
+   * at}]); any under a key no cost has any more stay, as a cost of their own. `res` is compute()'s answer.
+   */
+  function actuals(trip, res) {
+    const sections = {};
+    let spentHome = 0;
+    for (const cat of D.CATEGORIES) {
+      const sec = trip.sections[cat.id], s = res.sections[cat.id], paid = sec.spent || {};
+      const lines = [];
+      if (cat.id === 'flights' || cat.id === 'stays') lines.push({ key: 'all', kind: 'all', name: '', budget: s.subtotal });
+      else {
+        const service = cat.id === 'food' ? 1 + Math.max(0, num(sec.service)) / 100 : 1;
+        for (const row of s.rows) if (row.kind === 'item') lines.push({ key: row.key, kind: 'item', name: row.item.name, item: row.item, budget: row.amount * service });
+      }
+      for (const x of sec.extras || []) if (!lines.some((l) => l.key === x.id)) lines.push({ key: x.id, kind: 'extra', name: x.name, budget: 0 });
+      for (const key of Object.keys(paid)) {
+        if ((paid[key] || []).length && !lines.some((l) => l.key === key)) lines.push({ key, kind: 'extra', name: '', budget: 0, lost: true });
+      }
+      for (const l of lines) {
+        l.entries = paid[l.key] || [];
+        l.spent = l.entries.reduce((a, e) => a + Math.max(0, num(e.amount)), 0);
+        l.left = l.budget - l.spent;
+      }
+      const spent = lines.reduce((a, l) => a + l.spent, 0);
+      const home = spent > 0 ? spent * s.unit : 0;
+      sections[cat.id] = { id: cat.id, cur: s.cur, lines, budget: s.subtotal, spent, left: s.subtotal - spent,
+        budgetHome: s.home, spentHome: home, payments: lines.reduce((a, l) => a + l.entries.length, 0) };
+      spentHome += home;
+    }
+    return { sections, budgetHome: res.totalHome, spentHome, leftHome: res.totalHome - spentHome };
+  }
+
+  /**
    * Whole shares out of `cells` (100: the donut's percentages), by largest remainder, so they always add up to
    * `cells` when there's a total. Returns one count per share, in the shares' order. (Named for the waffle chart it
    * first drew.)
@@ -296,7 +335,7 @@
     return counts;
   }
 
-  root.TripModel = { compute, quantity, waffle, nightsOf, stayNights, nightlyFor, stayTax, bagsOf, airlineOf, airlineFee, sectionCurrency, isForeign, payFee,
+  root.TripModel = { compute, actuals, quantity, waffle, nightsOf, stayNights, nightlyFor, stayTax, bagsOf, airlineOf, airlineFee, sectionCurrency, isForeign, payFee,
     cashRoute, cashOf };
   if (typeof module !== 'undefined') module.exports = root.TripModel;
 })(typeof window !== 'undefined' ? window : globalThis);

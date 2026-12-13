@@ -302,6 +302,36 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .sum-head span { font: 400 13px/1.2 var(--font); color: var(--label); white-space: nowrap; }
 .sec-title { padding: 24px 0 0; }
 
+/* ------------------------------------------------------------------ expenses */
+/* what's been spent so far, read as the plan's total; a bar of each section's part against the budget, the track
+   showing what is left of it (past it, a mark where it ended) */
+.ex-of { display: block; margin-top: 6px; font: 400 14px/1.35 var(--font); color: var(--soft); }
+.ex-bar-wrap { position: relative; margin-top: 14px; }
+.ex-bar { height: 8px; display: flex; gap: 2px; }
+.ex-bar span { min-width: 3px; transform-origin: 0 50%; }
+.ex-bar .rest { background: var(--div); }
+.ex-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
+.tt-val.over, .ex-head .over, .ex-sum .fig.over { color: var(--warn); }
+/* each section's costs: what was paid, what is left of the budget, and a bar of the one against the other */
+.ex-head .section .sq { margin-right: 9px; vertical-align: 1px; }
+.ex-row { padding-bottom: 26px; }
+.ex-row .value small { display: block; margin-top: 4px; font: 400 12px/1.2 var(--font); color: var(--label); }
+.ex-row .value small.over { color: var(--warn); }
+.ex-row .track { position: absolute; left: 16px; right: 16px; bottom: 12px; }
+.track { height: 3px; display: flex; background: var(--edge); }
+.track span { display: block; height: 100%; background: var(--soft); transform-origin: 0 50%; }
+.track.over span { background: var(--warn); }
+/* the cost's dialog: its budget, what's been spent and what's left, side by side over its bar */
+.ex-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--sunk); border: 1px solid var(--edge); }
+.ex-sum > div { min-width: 0; padding: 12px 12px 10px; }
+.ex-sum > div + div { border-left: 1px solid var(--div); }
+.ex-sum .lbl { display: block; font-size: 10px; }
+.ex-sum .fig { display: block; margin-top: 6px; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-sum .track { grid-column: 1 / -1; margin: 2px 12px 12px; }
+.add-pay { display: flex; align-items: center; gap: 10px; }
+.add-pay .well { flex: 1; min-width: 0; }
+.pays .row .btn.round { width: 38px; height: 38px; min-height: 38px; }
+
 /* ------------------------------------------------------------------ trips */
 .trip-list { display: grid; gap: var(--gap); }
 .trip-tile { position: relative; display: flex; gap: 12px; padding: 16px; background: var(--card); }
@@ -395,9 +425,9 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
   color: var(--label); font: 500 10px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; transition: color 420ms ease; }
 .tabbar button .icon { width: 22px; height: 22px; }
 .tabbar button[aria-selected='true'] { color: var(--ink); font-weight: 700; }
-.tabbar .glide { position: absolute; top: -1px; left: 0; width: 25%; height: 2px; opacity: 0; pointer-events: none;
+.tabbar .glide { position: absolute; top: -1px; left: 0; width: 20%; height: 2px; opacity: 0; pointer-events: none;
   background: linear-gradient(90deg, rgb(255 255 255 / 0), #FFFFFF 30%, var(--accent) 50%, #FFFFFF 70%, rgb(255 255 255 / 0)); }
-@media (min-width: 1180px) { .tabbar .glide { width: 33.333%; } }
+@media (min-width: 1180px) { .tabbar .glide { width: 25%; } }
 
 @media (prefers-reduced-motion: reduce) {
   .seg-pill, .seg button, .chip, .strip-frame, .tabbar button { transition: none; }

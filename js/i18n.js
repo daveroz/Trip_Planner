@@ -323,6 +323,29 @@
     "It replaces the trips on this phone with the backup's {trips}: {names}.": 'Reemplaza los viajes de este teléfono por los {trips} de la copia: {names}.',
     'Made {when}.': 'Hecha el {when}.', 'Restored': 'Restaurado',
     'Every trip from the backup is on this phone now.': 'Todos los viajes de la copia ya están en este teléfono.',
+
+    // the Expenses page: the plan as it goes, what was paid against the budget
+    'Expenses': 'Gastos', 'Spent so far': 'Gastado hasta ahora', 'Budget': 'Presupuesto', 'Left': 'Queda',
+    'Over budget': 'Sobre el presupuesto', 'Spent': 'Gastado', 'Paid': 'Pagado',
+    '{p} of the budget': '{p} del presupuesto', 'Where the money went: {list}': 'A dónde fue el dinero: {list}',
+    'Nothing paid yet': 'Nada pagado aún', 'Nothing planned': 'Nada planeado',
+    'Nothing paid yet: tap a cost below to add what you paid': 'Nada pagado aún: toca un gasto abajo para agregar lo que pagaste',
+    '{spent} of {budget}': '{spent} de {budget}', 'Budget {amount}': 'Presupuesto {amount}',
+    '{amount} over': '{amount} de más', '{amount} left': 'quedan {amount}',
+    'Flights, with seats and bags': 'Vuelos, con asientos y maletas', 'Lodging, all in': 'Alojamiento, todo incluido',
+    'Taken off the plan': 'Quitado del plan', 'Not in the plan': 'Fuera del plan',
+    'Add a cost not in the plan': 'Agregar un gasto fuera del plan',
+    "Budgets are the plan's. Amounts are in the currency each section is priced in, and the totals at the top in {cur}, with the card fee or the cash rate as planned.":
+      'Los presupuestos son los del plan. Los montos van en la moneda de cada sección, y los totales de arriba en {cur}, con la comisión de la tarjeta o la tasa del efectivo como en el plan.',
+    "The plan's fares with their seats and bags. Type what the tickets cost you with them: all of it, or each booking on its own.":
+      'Los tiquetes del plan con sus asientos y maletas. Escribe lo que te costaron con todo eso: el total, o cada reserva por separado.',
+    "The plan's nights with cleaning, fees and taxes. Type what the stay cost you: all of it, or each booking on its own.":
+      'Las noches del plan con limpieza, tarifas e impuestos. Escribe lo que te costó el alojamiento: el total, o cada reserva por separado.',
+    ', + {pct}% service': ', + {pct}% de servicio', 'In the plan: {math}': 'En el plan: {math}',
+    'Not in the plan, so all of it is over the budget. To give it a budget, add it on the Plan page.':
+      'Está fuera del plan, así que todo va sobre el presupuesto. Para darle presupuesto, agrégalo en la página Plan.',
+    'Take this payment off': 'Quitar este pago', 'Taxi, souvenirs, a show…': 'Taxi, recuerdos, un show…',
+    'Add what you paid': 'Agrega lo que pagaste', 'Add it': 'Agregarlo',
   };
 
   /** Count words: [English one, English many, Spanish one, Spanish many]. */
@@ -330,6 +353,7 @@
     day: ['day', 'days', 'día', 'días'], night: ['night', 'nights', 'noche', 'noches'],
     person: ['person', 'people', 'persona', 'personas'], flight: ['flight', 'flights', 'vuelo', 'vuelos'],
     stop: ['stop', 'stops', 'escala', 'escalas'], bag: ['bag', 'bags', 'maleta', 'maletas'], trip: ['trip', 'trips', 'viaje', 'viajes'],
+    payment: ['payment', 'payments', 'pago', 'pagos'],
   };
 
   /** 'es' when the app or the browser is set to Spanish, else 'en'. */

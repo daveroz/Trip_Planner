@@ -149,6 +149,17 @@ done, connecting says so and shows the two values to register.
   share), and the money a person needs a day there, in the trip's currency. Below the card, the sections in two
   lists, before you go and while you're there, each in the currency it's paid in, with how it's paid and, for what's
   spent there, its part a day, a night or a person. Each saved trip shows a small bar of its own on its tile.
+- **Expenses:** the plan as it goes, after the Summary: what you have paid against what you planned. At the top,
+  what's been spent so far, a bar of each section's part of it against the budget (past the budget, a mark where it
+  ended), then the budget and what's left of it, or how far over it went. Below, each section's costs, each with what
+  has been paid for it, a bar of that against its budget and what's left of it. Flights are one cost, all in (the
+  fares with their seats and bags), and so is the stay (nights with cleaning, fees and taxes), as they're paid in one
+  go; food's costs are the plan's (breakfast, lunch, coffee, dinner, each with its share of service and tips), and so
+  are getting around's, experiences' and insurance's. Tap a cost to add what you paid (each payment is kept with its
+  date and can be taken off), and add any cost that isn't in the plan, to any section: it has no budget, so all of
+  it counts as over. Amounts are in the currency each section is priced in, and the totals at the top in the plan's,
+  with the card fee or the cash rate as planned. A cost taken off the plan keeps what was paid for it; a duplicated
+  trip starts with nothing paid.
 - **Rates:** your home currency, the rate source and its age, the card fee, the trip's cash rates, and a manual rate
   for card payments when you already know the rate your bank gives.
 - **English or Spanish:** the planner speaks Spanish when the phone is set to Spanish (any region), and English
@@ -277,8 +288,9 @@ money goes lights up from the left, part after part; on the summary, what one mo
 count up while the bar of before you go and while you're there lights up. Pages rise from the bottom while a light
 opens along the top and glides along the tab bar. A glint runs through a switch, a light runs once round a pressed
 round button, and bars light up from the left. The plan's start-up and the summary's both end 1.2 s after your finger
-touches the screen: the counts' last figures and every part of the bar together. With "reduce motion" on, nothing
-moves.
+touches the screen: the counts' last figures and every part of the bar together. The expenses' start-up ends then
+too: what's been spent counts up while its bar lights up, and each cost's bar of spent against budget fills from the
+left (those below the fold once they scroll into view). With "reduce motion" on, nothing moves.
 
 Buttons and switches answer with a light tick under the finger: in the app it is the phone's own touch feedback (the
 kind its keyboard gives), so it follows Settings, Sound and vibration, and needs no permission. A switch ticks only

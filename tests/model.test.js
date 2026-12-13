@@ -317,3 +317,68 @@ test("each section's colour family starts at its lamp and keeps to the palette",
     f.forEach((h) => assert.match(h, /^#[0-9A-F]{6}$/));
   });
 });
+
+/** A made-up trip to Lisbon: 2 people, 8 days, flights and the stay booked in pesos, the rest in euros by card. */
+function lisbon() {
+  const t = D.blankTrip('COP', 'EUR');
+  t.people = 2; t.days = 8;
+  Object.assign(t.sections.flights, { seat: 'standard', seatPrice: 60000, bagCount: 2, bagFirst: 200000 });
+  t.sections.flights.items[0].price = 3000000;
+  t.sections.stays.byPeople = { 2: 400000 };
+  t.sections.food.items = [D.item('Breakfast', 10, 'person', 'night'), D.item('Dinner', 25, 'person', 'day')];
+  t.sections.transit.items = [D.item('Metro card', 20, 'person', 'once')];
+  return t;
+}
+
+test('expenses: flights and stays are one cost each, all in; the others are the plan\'s costs', () => {
+  const t = lisbon(), r = M.compute(t, settings, rate), a = M.actuals(t, r);
+  const fl = a.sections.flights, st = a.sections.stays, food = a.sections.food;
+  assert.deepEqual(fl.lines.map((l) => l.key), ['all']);
+  close(fl.lines[0].budget, r.sections.flights.subtotal);       // fares with seats and bags
+  close(st.lines[0].budget, r.sections.stays.subtotal);         // nights with cleaning, fees and taxes
+  assert.deepEqual(food.lines.map((l) => l.name), ['Breakfast', 'Dinner']);
+  // each cost carries its share of service and tips, so they add up to the section
+  close(food.lines[0].budget, 10 * 2 * 7 * 1.1);
+  close(food.lines.reduce((s, l) => s + l.budget, 0), r.sections.food.subtotal);
+  assert.equal(a.spentHome, 0);
+  close(a.budgetHome, r.totalHome);
+  close(a.leftHome, r.totalHome);
+});
+
+test('expenses: payments add up by cost and convert home the way the section is paid', () => {
+  const t = lisbon();
+  const dinner = t.sections.food.items[1].id;
+  t.sections.flights.spent = { all: [{ id: 'a', amount: 3500000, at: 1 }, { id: 'b', amount: 250000, at: 2 }] };
+  t.sections.food.spent = { [dinner]: [{ id: 'c', amount: 60, at: 3 }, { id: 'd', amount: 45.5, at: 4 }] };
+  t.sections.food.extras = [{ id: 'x', name: 'Pastéis' }];
+  t.sections.food.spent.x = [{ id: 'e', amount: 12, at: 5 }];
+  const r = M.compute(t, settings, rate), a = M.actuals(t, r);
+  const fl = a.sections.flights, food = a.sections.food;
+  assert.equal(fl.spent, 3750000);
+  close(fl.left, r.sections.flights.subtotal - 3750000);
+  assert.equal(fl.spentHome, 3750000);                         // pesos: no fee
+  const d = food.lines.find((l) => l.key === dinner);
+  close(d.spent, 105.5);
+  assert.equal(d.entries.length, 2);
+  const x = food.lines.find((l) => l.key === 'x');
+  assert.equal(x.kind, 'extra');
+  assert.equal(x.budget, 0);
+  close(x.left, -12);
+  close(food.spent, 117.5);
+  close(food.spentHome, 117.5 * 4069 * 1.02, 1e-6);             // euros by card: the market rate and the 2% fee
+  close(a.spentHome, 3750000 + 117.5 * 4069 * 1.02, 1e-6);
+  assert.equal(food.payments, 3);
+});
+
+test('expenses: payments in cash go by the exchange house\'s rate; a cost taken off the plan keeps its payments', () => {
+  const t = lisbon();
+  t.sections.transit.pay = 'cash'; t.cashRate = 4300;
+  t.sections.transit.spent = { gone: [{ id: 'g', amount: 30, at: 1 }] };
+  const r = M.compute(t, settings, rate), a = M.actuals(t, r);
+  const tr = a.sections.transit;
+  const lost = tr.lines.find((l) => l.key === 'gone');
+  assert.ok(lost && lost.lost);
+  assert.equal(lost.spent, 30);
+  close(tr.spentHome, 30 * 4300, 1e-9);
+  assert.equal(r.sections.transit.unit, 4300);
+});
