@@ -151,8 +151,10 @@ done, connecting says so and shows the two values to register.
   spent there, its part a day, a night or a person. Each saved trip shows a small bar of its own on its tile.
 - **Expenses:** the plan as it goes, after the Summary: what you have paid against what you planned. At the top,
   what's been spent so far, a bar of each section's part of it against the budget (past the budget, a mark where it
-  ended), then the budget and what's left of it, or how far over it went. Below, each section's costs, each with what
-  has been paid for it, a bar of that against its budget and what's left of it. Flights are one cost, all in (the
+  ended), then the budget and what's left of it, or how far over it went. Below, laid out as the plan is, the six
+  sections side by side, each its icon, how much of its budget is spent and a thin bar of it, and one open at a time:
+  what's been paid on it against its budget, a bar of each cost's part in steps of its colour, then its costs, each
+  with what has been paid for it, a bar of that against its budget and what's left of it. Flights are one cost, all in (the
   fares with their seats and bags), and so is the stay (nights with cleaning, fees and taxes), as they're paid in one
   go; food's costs are the plan's (breakfast, lunch, coffee, dinner, each with its share of service and tips), and so
   are getting around's, experiences' and insurance's. Tap a cost to add what you paid (each payment is kept with its
@@ -290,7 +292,7 @@ opens along the top and glides along the tab bar. A glint runs through a switch,
 round button, and bars light up from the left. The plan's start-up and the summary's both end 1.2 s after your finger
 touches the screen: the counts' last figures and every part of the bar together. The expenses' start-up ends then
 too: what's been spent counts up while its bar lights up, and each cost's bar of spent against budget fills from the
-left (those below the fold once they scroll into view). With "reduce motion" on, nothing moves.
+left (those below the fold once they scroll into view); a section picked there comes in as the plan's does. With "reduce motion" on, nothing moves.
 
 Buttons and switches answer with a light tick under the finger: in the app it is the phone's own touch feedback (the
 kind its keyboard gives), so it follows Settings, Sound and vibration, and needs no permission. A switch ticks only

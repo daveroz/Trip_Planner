@@ -9,8 +9,9 @@
  *            cash, then its costs
  *   Summary  what one more day and one more person would add; the split between before you go and while you're
  *            there, and the money a person needs a day there; the sections in those two lists, and how each is paid
- *   Expenses the plan as it goes: what's been paid so far against the budget, then each section's costs, each with
- *            what was paid for it against its budget; add what you paid, and costs that aren't in the plan
+ *   Expenses the plan as it goes: what's been paid so far against the budget; the six sections in a strip, each its
+ *            icon and how much of its budget is spent, and one open at a time: its costs, each with what was paid for
+ *            it against its budget; add what you paid, and costs that aren't in the plan
  *   Trips    every saved trip, with its own small bar; new, duplicate, delete, back up
  *   Rates    home currency, the trip's rate (live or your own), your bank's card fee, the cash rates, and where
  *            the rates come from
@@ -121,7 +122,8 @@
   const roundBtn = (attrs, ic, label, off) => `<button class="btn round" ${attrs} aria-label="${label}"${off ? ' disabled' : ''}>${icon(ic)}</button>`;
 
   // ---------------------------------------------------------------- state
-  const ui = { tab: 'plan', dialog: null, scroll: {}, frame: null, sec: 'flights' }; // sec: the section open on the plan
+  // sec: the section open on the plan; exSec: the one open on the Expenses page
+  const ui = { tab: 'plan', dialog: null, scroll: {}, frame: null, sec: 'flights', exSec: 'flights' };
   const wideMQ = matchMedia('(min-width: 1180px)');
   let r = null; // the active trip, computed
 
@@ -532,9 +534,11 @@
 
   // ---------------------------------------------------------------- expenses
   /*
-   * The plan as it goes. At the top, read as the plan's total is: what has been spent so far, a bar of what each
-   * section has taken of the budget in its colour, then the budget and what is left of it (or how far over it went).
-   * Then each section's costs, each with what has been paid for it, a bar of that against its budget and what is left
+   * The plan as it goes, laid out as the plan is. At the top, read as the plan's total is: what has been spent so far,
+   * a bar of what each section has taken of the budget in its colour, then the budget and what is left of it (or how
+   * far over it went). Then the six sections side by side, each its icon, how much of its budget is spent and a thin bar
+   * of it, and one open at a time: what has been paid on it against its budget, a bar of each cost's part in steps of
+   * its colour, then its costs, each with what has been paid for it, a bar of that against its budget and what is left
    * of it. Flights and stays are one cost each, all in, as they are paid in one go; the other sections' costs are the
    * plan's, and any can be added on the way. Tap a cost to add what you paid. Amounts are in the currency each
    * section is priced in; the totals at the top in the plan's.
@@ -542,33 +546,29 @@
   const lineName = (c, l) => (l.kind === 'all' ? (c.id === 'flights' ? T('Flights, with seats and bags') : T('Lodging, all in'))
     : l.name ? esc(l.name) : l.lost ? T('Taken off the plan') : T('Untitled cost'));
   const overBy = (spent, budget) => spent - budget > 0.005 && spent > 0;
+  /** How much of a budget is spent, 0 to 1 (all of it, when something was paid against none). */
+  const spentShare = (spent, budget) => (budget > 0 ? Math.min(1, spent / budget) : spent > 0 ? 1 : 0);
+  const track = (spent, budget) => `<span class="track${overBy(spent, budget) ? ' over' : ''}" aria-hidden="true"><span style="width:${(spentShare(spent, budget) * 100).toFixed(2)}%"></span></span>`;
+  /** A bar of what has been spent, in parts, against a budget: the budget left as a dark rest, and past it, a mark where
+   *  it ended. `parts` [{v, c}] in the order they're drawn. */
+  function spentBar(cls, parts, budget, label) {
+    const sum = parts.reduce((s, x) => s + x.v, 0), span = Math.max(budget, sum), rest = Math.max(0, budget - sum);
+    if (!(span > 0)) return '';
+    return `<div class="ex-bar-wrap"><div class="${cls}" role="img" aria-label="${esc(label)}">${parts.map((x) => `<span style="flex:${x.v} 1 0;background:${x.c}"></span>`).join('')}${rest > 0 ? `<span class="rest" style="flex:${rest} 1 0"></span>` : ''}</div>
+      ${overBy(sum, budget) ? `<i class="ex-mark" aria-hidden="true" style="left:${(budget / span * 100).toFixed(2)}%"></i>` : ''}</div>`;
+  }
 
   function renderExpenses(t) {
     const h = home(), disp = dispCur(t), k = r.rate(h, disp), a = M.actuals(t, r);
     const spent = a.spentHome * k, budget = a.budgetHome * k, left = budget - spent, over = overBy(a.spentHome, a.budgetHome);
     const fig = money(spent);
-    // the bar: what each section has taken, in its colour, against the budget (past it, against what's spent, with a
-    // mark where the budget ends)
+    // the bar: what each section has taken, in its colour, against the budget
     const parts = D.CATEGORIES.map((c, i) => ({ name: T(c.name), v: a.sections[c.id].spentHome, c: `var(--cat-${i})` })).filter((x) => x.v > 0 && isFinite(x.v));
     const sum = parts.reduce((s, x) => s + x.v, 0);
-    let bar = '';
-    if (a.budgetHome > 0 || sum > 0) {
-      const rest = Math.max(0, a.budgetHome - sum), span = Math.max(a.budgetHome, sum);
-      const label = parts.length ? T('Where the money went: {list}', { list: parts.map((x) => `${x.name} ${pct(x.v / sum)}`).join(', ') }) : T('Nothing paid yet');
-      bar = `<div class="ex-bar-wrap"><div class="ex-bar" role="img" aria-label="${esc(label)}">${parts.map((x) => `<span style="flex:${x.v} 1 0;background:${x.c}"></span>`).join('')}${rest > 0 ? `<span class="rest" style="flex:${rest} 1 0"></span>` : ''}</div>
-        ${over && span > 0 ? `<i class="ex-mark" aria-hidden="true" style="left:${(a.budgetHome / span * 100).toFixed(2)}%"></i>` : ''}</div>
-        ${parts.length ? `<div class="tt-keys" aria-hidden="true">${parts.map((x) => `<span><i style="background:${x.c}"></i>${esc(x.name)} ${pct(x.v / sum)}</span>`).join('')}</div>` : ''}`;
-    }
-    const of = !(a.spentHome > 0) ? T('Nothing paid yet: tap a cost below to add what you paid')
+    const bar = spentBar('ex-bar', parts, a.budgetHome, parts.length ? T('Where the money went: {list}', { list: parts.map((x) => `${x.name} ${pct(x.v / sum)}`).join(', ') }) : T('Nothing paid yet'))
+      + (parts.length ? `<div class="tt-keys" aria-hidden="true">${parts.map((x) => `<span><i style="background:${x.c}"></i>${esc(x.name)} ${pct(x.v / sum)}</span>`).join('')}</div>` : '');
+    const of = !(a.spentHome > 0) ? T('Nothing paid yet: tap a section below, then a cost, to add what you paid')
       : a.budgetHome > 0 ? T('{p} of the budget', { p: pct(a.spentHome / a.budgetHome) }) : '';
-    const blocks = D.CATEGORIES.map((c, i) => {
-      const x = a.sections[c.id], cur = x.cur, o = overBy(x.spent, x.budget);
-      const where = !(x.budget > 0) && !(x.spent > 0) ? T('Nothing planned')
-        : T('{spent} of {budget}', { spent: price(x.spent, cur), budget: `${price(x.budget, cur)} ${esc(cur)}` });
-      return `<div class="sum-head ex-head"><h2 class="section"><i class="sq" aria-hidden="true" style="background:var(--cat-${i})"></i>${esc(T(c.name))}</h2><span${o ? ' class="over"' : ''}>${where}</span></div>
-        <div class="card list ex-list" data-key="ex-${c.id}">${x.lines.map((l) => expenseRow(c, x, l)).join('')}
-          <button class="row add" data-act="spend-new" data-sec="${c.id}">${icon('plus', { cls: 'plus' })}<div class="words"><div class="name">${T('Add a cost not in the plan')}</div></div></button></div>`;
-    }).join('');
     return `
       <div class="head">
         <div class="head-text">
@@ -588,22 +588,67 @@
           <div class="tt-cell"><span class="lbl">${over ? T('Over budget') : T('Left')}</span><span class="tt-val${over ? ' over' : ''}">${num(Math.abs(left))}</span></div>
         </div>
       </section>
-      ${blocks}
-      <p class="hint">${T("Budgets are the plan's. Amounts are in the currency each section is priced in, and the totals at the top in {cur}, with the card fee or the cash rate as planned.", { cur: esc(disp) })}</p>`;
+      ${expenseStrip(a)}
+      ${renderExPanel(catOf(ui.exSec) || D.CATEGORIES[0], a)}
+      <p class="hint" style="padding-top:18px">${T("Budgets are the plan's. Amounts are in the currency each section is priced in, and the totals at the top in {cur}, with the card fee or the cash rate as planned.", { cur: esc(disp) })}</p>`;
   }
 
-  /** One cost on the Expenses page: what has been paid for it, its budget, and a bar of the one against the other. */
-  function expenseRow(c, x, l) {
+  /**
+   * The six sections side by side, as on the plan: each its icon, how much of its budget is spent, and a thin bar of
+   * it (past the budget, in the warning colour); the lit frame sits on the open one. Tap one, or swipe across.
+   */
+  function expenseStrip(a) {
+    const n = D.CATEGORIES.length, at = Math.max(0, D.CATEGORIES.findIndex((c) => c.id === ui.exSec));
+    const cells = D.CATEGORIES.map((c, i) => {
+      const x = a.sections[c.id], v = Math.round(0x12 + ((0x23 - 0x12) * i) / (n - 1)).toString(16).padStart(2, '0');
+      const p = x.budget > 0 ? pct(x.spent / x.budget) : '—';
+      const label = x.budget > 0 ? T('{name}, {p} of its budget spent', { name: T(c.name), p }) : T('{name}, nothing planned', { name: T(c.name) });
+      return `<button type="button" data-act="pick-exsec" data-val="${c.id}" aria-pressed="${i === at}" aria-label="${esc(label)}" style="background:#${v}${v}${v}">${icon(c.icon)}<span>${p}</span>${track(x.spent, x.budget)}</button>`;
+    }).join('');
+    return `<nav class="seg secs ex-secs" data-key="ex-secs" style="--n:${n};--at:${at}" aria-label="${T('Sections')}"><span class="seg-pill" aria-hidden="true"><span class="glint"></span></span>${cells}</nav>`;
+  }
+
+  /*
+   * The open section: what has been paid on it, against its budget and what is left of it (or how far over), a bar with
+   * a part for each cost paid for, each a step of the section's colour family, then its costs, each with a square in
+   * the colour of its part, and a cost not in the plan to add.
+   */
+  function renderExPanel(c, a) {
+    const x = a.sections[c.id], cur = x.cur, o = overBy(x.spent, x.budget);
+    const live = x.lines.filter((l) => l.spent > 0), hues = shades(D.FAMILIES[c.id], live.length);
+    const hueOf = (l) => hues[live.indexOf(l)] || null;
+    const amount = (v) => `${price(v, cur)} ${esc(cur)}`;
+    const note = !(x.budget > 0) ? (x.spent > 0 ? T('Nothing in the plan for it') : T('Nothing planned yet'))
+      : o ? T('Of a budget of {budget} · {amount} over', { budget: amount(x.budget), amount: price(x.spent - x.budget, cur) })
+        : T('Of a budget of {budget} · {amount} left', { budget: amount(x.budget), amount: price(x.budget - x.spent, cur) });
+    const bar = spentBar('ex-parts', live.map((l) => ({ v: l.spent, c: hueOf(l) })), x.budget,
+      live.length ? T('Paid in this section: {list}', { list: live.map((l) => `${lineName(c, l)} ${pct(l.spent / x.spent)}`).join(', ') }) : T('Nothing paid yet'));
+    return `
+      <section class="card sec-panel ex-panel" data-key="ex-panel" id="ex-${c.id}" aria-label="${esc(T(c.name))}">
+        <div class="pn-head">
+          <h2 class="lbl">${esc(x.budget > 0 ? T('{name} · {p} of its budget', { name: T(c.name), p: pct(x.spent / x.budget) }) : T(c.name))}</h2>
+          <div class="st-fig"><span class="fig num" data-n="${Math.round(x.spent * 100) / 100}" data-cur="${esc(cur)}">${price(x.spent, cur)}</span><span class="unit">${esc(cur)}</span></div>
+          <span class="st-note${o ? ' over' : ''}">${note}</span>
+          ${bar}
+        </div>
+        <div class="list pn-rows">${x.lines.map((l) => expenseRow(c, x, l, hueOf(l))).join('')}
+          <button class="row add" data-act="spend-new" data-sec="${c.id}">${icon('plus', { cls: 'plus' })}<div class="words"><div class="name">${T('Add a cost not in the plan')}</div></div></button></div>
+      </section>`;
+  }
+
+  /** One cost of the open section: a square in its colour (`hue`; a ring if nothing's been paid), what has been paid
+   *  for it, its budget, and a bar of the one against the other. */
+  function expenseRow(c, x, l, hue) {
     const cur = x.cur, over = overBy(l.spent, l.budget);
     const paid = l.entries.length ? plural(l.entries.length, 'payment') : T('Nothing paid yet');
     const detail = l.kind === 'extra' ? `${T('Not in the plan')} · ${paid}` : `${T('Budget {amount}', { amount: `${price(l.budget, cur)} ${esc(cur)}` })} · ${paid}`;
     const foot = !(l.spent > 0) ? '' : over ? `<small class="over">${T('{amount} over', { amount: price(l.spent - l.budget, cur) })}</small>`
       : `<small>${T('{amount} left', { amount: price(l.budget - l.spent, cur) })}</small>`;
-    const share = l.budget > 0 ? Math.min(1, l.spent / l.budget) : l.spent > 0 ? 1 : 0;
-    return `<button class="row ex-row" data-key="ex-${esc(c.id)}-${esc(l.key)}" data-act="open" data-dlg="spend" data-sec="${c.id}" data-id="${esc(l.key)}">
-      <div class="words"><div class="name">${lineName(c, l)}</div><div class="detail">${detail}</div></div>
+    const sq = hue ? `<i class="sq" aria-hidden="true" style="background:${hue}"></i>` : '<i class="sq none" aria-hidden="true"></i>';
+    return `<button class="row cost ex-row" data-key="ex-${esc(c.id)}-${esc(l.key)}" data-act="open" data-dlg="spend" data-sec="${c.id}" data-id="${esc(l.key)}">
+      <div class="words"><div class="name">${sq}${lineName(c, l)}</div><div class="detail">${detail}</div></div>
       <span class="value${l.spent > 0 ? '' : ' zero'}">${l.spent > 0 ? `${num(l.spent, cur)} ${esc(cur)}` : '—'}${foot}</span>
-      <span class="track${over ? ' over' : ''}" aria-hidden="true"><span style="width:${(share * 100).toFixed(2)}%"></span></span></button>`;
+      ${track(l.spent, l.budget)}</button>`;
   }
 
   // ---------------------------------------------------------------- trips
@@ -984,14 +1029,13 @@
         const when = (at) => new Date(at).toLocaleString(I.lang === 'es' ? 'es-CO' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         const list = l.entries.slice().reverse().map((e) => `<div class="row" data-key="pay-${esc(e.id)}"><div class="words"><div class="name">${price(e.amount, cc)} ${esc(cc)}</div><div class="detail">${esc(when(e.at))}</div></div>
             ${roundBtn(`data-act="spend-del" data-id="${esc(e.id)}"`, 'trash', T('Take this payment off'))}</div>`).join('');
-        const share = l.budget > 0 ? Math.min(1, l.spent / l.budget) : l.spent > 0 ? 1 : 0;
         return { title: extra ? (l.name || (l.lost ? T('Taken off the plan') : T('New cost'))) : l.kind === 'all' ? lineName(c, l) : l.name || T('Untitled cost'), sub: T(c.name), body: `
           ${own ? `<div class="field"><span class="lbl">${T('What it is')}</span><input class="well text" data-target="extra" data-field="name" value="${esc(own.name)}" placeholder="${T('Taxi, souvenirs, a show…')}" maxlength="60" autocomplete="off" enterkeyhint="next"></div>` : ''}
           <div class="ex-sum">
             <div><span class="lbl">${T('Budget')}</span><span class="fig">${num(l.budget, cc)}</span></div>
             <div><span class="lbl">${T('Spent')}</span><span class="fig">${num(l.spent, cc)}</span></div>
             <div><span class="lbl">${over ? T('Over budget') : T('Left')}</span><span class="fig${over ? ' over' : ''}">${num(Math.abs(l.budget - l.spent), cc)}</span></div>
-            <span class="track${over ? ' over' : ''}" aria-hidden="true"><span style="width:${(share * 100).toFixed(2)}%"></span></span>
+            ${track(l.spent, l.budget)}
           </div>
           <p class="dnote">${plan}</p>
           <div class="field"><span class="lbl">${T('Add what you paid')}</span><div class="add-pay">${moneyWell(cc, 'data-target="ui" data-field="draft" enterkeyhint="done"', d.draft, '0')}${roundBtn('data-act="spend-add"', 'plus', T('Add it'), !(d.draft > 0))}</div></div>
@@ -1188,8 +1232,23 @@
   function expensesIn(root) {
     countIn(root, 300, MO.SETTLED);
     fillIn(root, 300, MO.SETTLED);
-    const parts = $$('.ex-bar > span:not(.rest)', root), step = Math.min(80, 420 / Math.max(1, parts.length));
-    MO.ignite(parts, 315, step, (i) => MO.SETTLED - 315 - i * step);
+    for (const bar of $$('.ex-bar, .ex-parts', root)) spentParts(bar, 315, MO.SETTLED);
+  }
+  /** A bar of what's been spent lights up from the left, part after part (not the budget left), landing at `end`. */
+  function spentParts(bar, delay, end) {
+    const parts = $$(':scope > span:not(.rest)', bar), step = Math.min(80, 420 / Math.max(1, parts.length));
+    MO.ignite(parts, delay, step, (i) => end - delay - i * step);
+  }
+  /** The Expenses page's section just picked comes in as the plan's does, settled by 1 s from the tap: its words and
+   *  costs rise, its figures count up, its bars fill and its bar of what's been paid lights up from the left. */
+  function exPanelIn(panel) {
+    if (!panel) return;
+    MO.rise($$('.pn-head > h2, .pn-head > .st-fig, .pn-head > .st-note', panel), 0);
+    MO.rise($$('.pn-rows > .row', panel).slice(0, 8), 90);
+    countIn(panel, 60, 820);
+    fillIn(panel, 60, 820);
+    const bar = $('.ex-parts', panel);
+    if (bar) spentParts(bar, 150, 950);
   }
   /** What a page does as it comes into view, after rising: its amounts count up. */
   function arrive(tab) {
@@ -1449,6 +1508,13 @@
         if (e && e.detail !== 0 && e.type === 'click' && holdFired) return; // the hold already stepped
         if (step(el)) rollValue(el.dataset.field);
         return;
+      case 'pick-exsec': {
+        if (ui.exSec === el.dataset.val || !catOf(el.dataset.val)) return;
+        ui.exSec = el.dataset.val;
+        render();
+        MO.at(tap, () => exPanelIn($('#page-expenses .ex-panel')));
+        return;
+      }
       case 'pick-sec': {
         if (ui.sec === el.dataset.val || !catOf(el.dataset.val)) return;
         ui.sec = el.dataset.val;
