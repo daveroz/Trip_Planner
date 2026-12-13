@@ -20,16 +20,27 @@
    * being added to it: a start-up still ends when it should. Without a tap, motion starts with the first frame it is
    * drawn in, the count-ups too.
    */
-  let zero = null;
+  let zero = null, held = null;
   /** Runs `fn`, timing all the motion it starts from the moment `t` (performance.now()'s clock, as an event's timeStamp). */
   function at(t, fn) {
     const before = zero;
     zero = isFinite(t) && t > 0 && t <= performance.now() ? t : null;
     try { fn(); } finally { zero = before; }
   }
+  /*
+   * Held motion, for what is still below the fold: what `fn` starts waits at its first frame (a figure at nothing)
+   * until the returned function is called, and then plays from that moment, its delays and all.
+   */
+  function hold(fn) {
+    const before = held, mine = [];
+    held = mine;
+    try { fn(); } finally { held = before; }
+    return () => mine.forEach((go) => go());
+  }
   function run(el, frames, o) {
     const a = el.animate(frames, o);
-    if (zero != null && root.document && document.timeline) a.startTime = zero; // the same clock as performance.now()
+    if (held) { a.pause(); held.push(() => a.playState === 'paused' && a.play()); } // one cancelled meanwhile stays so
+    else if (zero != null && root.document && document.timeline) a.startTime = zero; // the same clock as performance.now()
     return a;
   }
 
@@ -51,10 +62,11 @@
     for (const c of counts) if (c.el === el) counts.delete(c);
     if (still()) return;
     // from the tap, or else from the first frame, as the animations beside it start
-    const c = { el, format, from: zero, delay: delay || 0, t0: null, dur: duration || 1000 };
-    counts.add(c);
+    const c = { el, format, from: held ? null : zero, delay: delay || 0, t0: null, dur: duration || 1000 };
     el.textContent = format(0);
-    tick();
+    // held, it counts once let go, unless a redraw has put the figure back meanwhile
+    if (held) held.push(() => { if (el.isConnected && el.textContent === format(0)) { counts.add(c); tick(); } });
+    else { counts.add(c); tick(); }
   }
   let ticking = false;
   function tick() {
@@ -86,13 +98,15 @@
    * each other.
    */
   const SETTLED = 1200;
+  // figures land this much before what moves beside them, so their last digit is never seen to change after it has stopped
+  const EARLY = 40;
   const SUM = { words: 120, count: 225, bar: 315, barStep: 70, keys: 420, spend: 480 };
   const until = (start, step) => (i) => SETTLED - start - i * step; // the duration that ends piece i at SETTLED
   function summary(root, format) {
     if (!root) return;
     for (const w of root.querySelectorAll('.om-cell .lbl, .om-note')) play(w, fadeIn, { duration: 300, easing: 'ease', delay: SUM.words });
     for (const f of root.querySelectorAll('.om-fig')) play(f, lightUp, { duration: 390, easing: 'ease', delay: SUM.count });
-    for (const f of root.querySelectorAll('.om-n')) countUp(f, format, SUM.count, SETTLED - SUM.count);
+    for (const f of root.querySelectorAll('.om-n')) countUp(f, format, SUM.count, SETTLED - EARLY - SUM.count);
     ignite(root.querySelectorAll('.sp-bar span'), SUM.bar, SUM.barStep, until(SUM.bar, SUM.barStep));
     Array.from(root.querySelectorAll('.sp-key')).forEach((k, i) => play(k, fadeIn, { duration: 300, easing: 'ease', delay: SUM.keys + i * 40 }));
     for (const s of root.querySelectorAll('.sp-spend, .sp-note')) play(s, fadeIn, { duration: 300, easing: 'ease', delay: SUM.spend });
@@ -110,12 +124,15 @@
     for (const w of root.querySelectorAll('.tt-lbl, .tt-head .unit')) play(w, fadeIn, { duration: 300, easing: 'ease', delay: TOTAL.words });
     const fig = root.querySelector('.tt-fig');
     play(fig, lightUp, { duration: 390, easing: 'ease', delay: TOTAL.fig });
-    countUp(fig, format, TOTAL.fig, SETTLED - TOTAL.fig);
+    countUp(fig, format, TOTAL.fig, SETTLED - EARLY - TOTAL.fig);
     play(root.querySelector('.tt-swap'), fadeIn, { duration: 300, easing: 'ease', delay: TOTAL.fig + 60 });
     ignite(root.querySelectorAll('.tt-bar span'), TOTAL.bar, TOTAL.barStep, until(TOTAL.bar, TOTAL.barStep));
     Array.from(root.querySelectorAll('.tt-keys > span')).forEach((k, i) => play(k, fadeIn, { duration: 300, easing: 'ease', delay: TOTAL.keys + i * 40 }));
     for (const w of root.querySelectorAll('.tt-cell .lbl')) play(w, fadeIn, { duration: 300, easing: 'ease', delay: TOTAL.strip });
-    for (const v of root.querySelectorAll('.tt-val')) play(v, lightUp, { duration: 360, easing: 'ease', delay: TOTAL.strip + 40 });
+    for (const v of root.querySelectorAll('.tt-val')) {
+      play(v, lightUp, { duration: 360, easing: 'ease', delay: TOTAL.strip + 40 });
+      countUp(v, format, TOTAL.strip + 40, SETTLED - EARLY - TOTAL.strip - 40);
+    }
   }
 
   // ---------------------------------------------------------------- pages
@@ -171,5 +188,5 @@
     Array.from(spans).forEach((s, i) => play(s, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: lasting(duration, i, 820), easing: LAND, delay: (delay || 0) + i * (step == null ? 90 : step) }));
   }
 
-  root.Motion = { at, total, summary, countUp, pageIn, rise, navigate, glint, ring, roll, ignite, fill, still, SETTLED };
+  root.Motion = { at, hold, total, summary, countUp, pageIn, rise, navigate, glint, ring, roll, ignite, fill, still, SETTLED, EARLY };
 })(typeof window !== 'undefined' ? window : globalThis);

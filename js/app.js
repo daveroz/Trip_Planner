@@ -32,6 +32,11 @@
     return dpOf(cur) && Math.abs(c % 1) > 1e-9 && Math.abs(c) < 100000 ? nf2.format(c) : nf0.format(Math.round(v) || 0);
   };
   const pct = (share) => (!(share > 0) ? '0%' : share < 0.005 ? '<1%' : Math.round(share * 100) + '%');
+  /** A main amount, counting up as its page, section or dialog comes in (countIn): its value in data-n, a price in
+   *  `cur` if given (with its cents), else a whole amount. */
+  const num = (v, cur) => (isFinite(v)
+    ? `<span class="num" data-n="${Math.round(v * 100) / 100}"${cur ? ` data-cur="${esc(cur)}"` : ''}>${cur ? price(v, cur) : money(v)}</span>`
+    : cur ? price(v, cur) : money(v));
   const plural = (count, noun) => I.n(count, noun); // "3 nights", "3 noches"
   const homeName = (h) => h.split(' · ').map((x) => T(x)).join(' · ');
   const aName = (a) => (a.id === 'custom' ? T(a.name) : a.name);
@@ -172,7 +177,7 @@
     let swap = '';
     if (t.currency !== h) {
       const other = disp === h ? t.currency : h;
-      swap = `<button class="tt-swap" data-act="display" data-val="${disp === h ? 'trip' : 'home'}" aria-label="${T('Show totals in {cur}', { cur: esc(other) })}">≈ ${money(r.totalHome * r.rate(h, other))} ${esc(other)}${icon('swap')}</button>`;
+      swap = `<button class="tt-swap" data-act="display" data-val="${disp === h ? 'trip' : 'home'}" aria-label="${T('Show totals in {cur}', { cur: esc(other) })}">≈ ${num(r.totalHome * r.rate(h, other))} ${esc(other)}${icon('swap')}</button>`;
     }
     // every section in its own colour and in the planner's order, as on the saved trips' small bars
     const list = D.CATEGORIES.map((c, i) => ({ name: T(c.name), v: r.sections[c.id].home, c: `var(--cat-${i})` })).filter((x) => x.v > 0 && isFinite(x.v));
@@ -314,7 +319,7 @@
       <section class="card sec-panel" data-key="panel" id="sec-${c.id}" aria-label="${esc(T(c.name))}">
         <div class="pn-head">
           <h2 class="lbl">${esc(T('{name} · {p} of the trip', { name: T(c.name), p: pct(shareOf(c.id)) }))}</h2>
-          <div class="st-fig"><span class="fig" data-n="${isFinite(fig) ? Math.round(fig) : ''}">${money(fig)}</span><span class="unit">${esc(disp)}</span></div>
+          <div class="st-fig"><span class="fig num" data-n="${isFinite(fig) ? Math.round(fig) : ''}">${money(fig)}</span><span class="unit">${esc(disp)}</span></div>
           ${s.foreign && isFinite(s.home)
             ? `<button class="st-explain" data-act="open" data-dlg="fees" data-pay="${sec.pay}" aria-label="${note}. ${sec.pay === 'cash' ? T('Set the cash rate') : T('What is the card fee?')}">${tailIcon(note, icon('info', { cls: 'info' }))}</button>`
             : `<span class="st-note">${note}</span>`}
@@ -354,7 +359,7 @@
     const cur = s.cur;
     let name = esc(T(row.name)), detail = '', dlg = row.kind;
     const est = row.est && row.amount > 0;
-    const value = row.amount > 0 ? (est ? '~' : '') + price(row.amount, cur) + ' ' + esc(cur) : '—';
+    const value = row.amount > 0 ? (est ? '~' : '') + num(row.amount, cur) + ' ' + esc(cur) : '—';
     const share = row.amount > 0 && s.subtotal > 0 ? pct(row.amount / s.subtotal) : '';
     switch (row.kind) {
       case 'item': {
@@ -463,7 +468,7 @@
       detail = each ? `${each} · ${paidHow(s)}` : cap(paidHow(s));
     }
     return `<div class="row"><div class="words"><div class="name">${esc(T(catOf(id).name))}</div><div class="detail">${detail}</div></div>
-        <span class="value${s.subtotal > 0 ? '' : ' zero'}">${price(s.subtotal, s.cur)} ${esc(s.cur)}</span></div>`;
+        <span class="value${s.subtotal > 0 ? '' : ' zero'}">${num(s.subtotal, s.cur)} ${esc(s.cur)}</span></div>`;
   }
 
   function renderSummary(t, side) {
@@ -480,7 +485,7 @@
     const groups = [[before, T('Before you go'), 'before'], [there, T("While you're there"), 'there']].filter(([g]) => g.ids.length);
     const bar = groups.filter(([g]) => g.home > 0).map(([g, , tone]) => `<span class="${tone}" style="flex:${g.home} 1 0"></span>`).join('');
     const keys = groups.map(([g, name, tone]) => `<span class="sp-key"><i class="${tone}" aria-hidden="true"></i><span class="sp-name">${name}</span>
-          <span class="sp-val">${g.cur !== disp && g.home > 0 ? '≈ ' : ''}${money(g.home * k)} ${esc(disp)} · ${pct(g.share)}</span></span>`).join('');
+          <span class="sp-val">${g.cur !== disp && g.home > 0 ? '≈ ' : ''}${num(g.home * k)} ${esc(disp)} · ${pct(g.share)}</span></span>`).join('');
     const split = any ? `
         <div class="sp-bar" role="img" aria-label="${T('Paid before you go {a}, spent there {b}', { a: pct(before.share), b: pct(there.share) })}">${bar}</div>
         <div class="sp-keys">${keys}</div>` : `<p class="sp-empty">${T('Add a price and the bar fills in')}</p>`;
@@ -488,7 +493,7 @@
     if (there.amount > 0 && t.people > 0 && t.days > 0) {
       const cur = esc(there.cur), a = `${money(there.amount / t.days)} ${cur}`, b = `${price(there.amount, there.cur)} ${cur}`, days = plural(t.days, 'day');
       spend = `
-        <div class="sp-spend"><span class="sp-name">${T('Spending money there')}</span><b>${T('{amount} a person a day', { amount: `${money(there.amount / t.people / t.days)} ${cur}` })}</b></div>
+        <div class="sp-spend"><span class="sp-name">${T('Spending money there')}</span><b>${T('{amount} a person a day', { amount: `${num(there.amount / t.people / t.days)} ${cur}` })}</b></div>
         <div class="sp-note">${t.people > 1 ? T('{a} a day for {people} · {b} for {days}', { a, people: t.people, b, days }) : T('{b} for {days}', { b, days })}</div>`;
     }
     const list = (g, there) => `<div class="card list">${g.ids.map((id) => summaryRow(t, id, there)).join('')}</div>`;
@@ -508,7 +513,7 @@
         </div>
       </section>
       ${before.ids.length ? `<div class="sum-head"><h2 class="section">${T('Before you go')}</h2><span>${T('Booked from home')}</span></div>${list(before, false)}` : ''}
-      ${there.ids.length ? `<div class="sum-head"><h2 class="section">${T("While you're there")}</h2><span>${price(there.amount, there.cur)} ${esc(there.cur)}</span></div>${list(there, true)}` : ''}
+      ${there.ids.length ? `<div class="sum-head"><h2 class="section">${T("While you're there")}</h2><span>${num(there.amount, there.cur)} ${esc(there.cur)}</span></div>${list(there, true)}` : ''}
       ${cashAbroad ? `<p class="hint">${cashHint(cashAbroad)}</p>` : ''}`;
   }
 
@@ -535,7 +540,7 @@
         <button class="trip-open" data-act="open-trip" data-id="${esc(t.id)}" aria-label="${T('Open {name}', { name: esc(t.name) })}">
           <span class="city"><span>${esc(t.name)}</span>${on ? icon('check', { cls: 'check', w: 2 }) : ''}</span>
           <span class="tdetail">${plural(t.days, 'day')} · ${plural(t.people, 'person')} · ${esc(t.currency)} · ${T('saved {when}', { when: ago(t.updated) })}</span>
-          <span class="stat"><span class="fig">${money(rt.totalHome)}</span><span class="unit">${esc(h)}</span></span>
+          <span class="stat"><span class="fig">${num(rt.totalHome)}</span><span class="unit">${esc(h)}</span></span>
           <span class="mini" aria-hidden="true">${mini}</span>
         </button>
         <div class="trip-actions">
@@ -740,7 +745,7 @@
     const s = d.sec ? r.sections[d.sec] : null;
     const cur = s ? s.cur : h;
     const row = s ? s.rows.find((x) => x.key === d.id) : null;
-    const result = (math, amount, c) => `<div class="result"><span class="math">${math}</span><span class="fig">${price(amount, c)}</span><span class="unit">${esc(c)}</span></div>`;
+    const result = (math, amount, c) => `<div class="result"><span class="math">${math}</span><span class="fig">${num(amount, c)}</span><span class="unit">${esc(c)}</span></div>`;
 
     switch (d.type) {
       case 'item': {
@@ -1053,6 +1058,7 @@
       layer.hidden = false;
       document.body.style.overflow = 'hidden';
       MO.pageIn($('.dialog', layer), 0);
+      countIn($('.dialog', layer), 120, 720, true);
       const first = ui.dialog.focus && $(ui.dialog.focus, layer);
       requestAnimationFrame(() => (first || $('.dialog', layer)).focus({ preventScroll: true }));
     }
@@ -1061,12 +1067,49 @@
   // ---------------------------------------------------------------- motion
   /** The plan's total starts up: the figure counts up, the bar of where the money goes lights up from the left. */
   const bootHero = () => MO.total($('#page-plan .trip-total'), money);
-  /** What one more day and one more person add count up, and the bar of before you go and while you're there lights up. */
-  const summaryIn = (root) => MO.summary(root, money);
-  /** What a page does as it comes into view, after rising. */
+  /** What one more day and one more person add count up, and the bar of before you go and while you're there lights up;
+   *  the amounts under them count up too. */
+  const summaryIn = (root) => { MO.summary(root, money); countIn(root, 300, MO.SETTLED); };
+  /** What a page does as it comes into view, after rising: its amounts count up. */
   function arrive(tab) {
+    const page = $('#page-' + tab);
     if (tab === 'plan') bootHero();
-    if (tab === 'summary') summaryIn($('#page-summary'));
+    if (tab === 'summary') summaryIn(page);
+    else countIn(page, 300, MO.SETTLED);
+  }
+  /*
+   * The main amounts count up from nothing as a page, a section or a dialog comes in (`.num`, see num): those in view
+   * from `delay`, landing just before `end`; those still below the fold held at nothing, each counting up once half
+   * of it has scrolled into view. In a dialog (`all`) every one counts at once. The trip's total, a person's and a
+   * day's part, and what one more adds count with their own start-ups (js/motion.js total, summary).
+   */
+  const heldFigs = new Map();
+  let figIO = null;
+  const fmtOf = (el) => (el.dataset.cur
+    ? (v) => price(Math.abs(v - +el.dataset.n) < 0.005 ? v : Math.round(v), el.dataset.cur) // whole while counting, the cents at the end
+    : money);
+  function countIn(root, delay, end, all) {
+    if (!root) return;
+    // on a page, the tab bar's top is the bottom of the view
+    const bar = $('#tabbar'), box = bar && bar.getBoundingClientRect();
+    const floor = box && box.height > 0 && box.top > window.innerHeight / 2 ? box.top : window.innerHeight;
+    if (!figIO && !all && 'IntersectionObserver' in window) {
+      figIO = new IntersectionObserver((es) => {
+        for (const e of es) {
+          const go = heldFigs.get(e.target);
+          if (!go || !e.isIntersecting || e.intersectionRatio < 0.49) continue;
+          heldFigs.delete(e.target); figIO.unobserve(e.target); go();
+        }
+      }, { threshold: 0.5, rootMargin: `0px 0px -${Math.max(0, Math.round(window.innerHeight - floor))}px 0px` });
+    }
+    for (const el of $$('.num[data-n]', root)) {
+      if (!isFinite(+el.dataset.n) || el.dataset.n === '') continue;
+      if (heldFigs.has(el)) { heldFigs.delete(el); figIO.unobserve(el); }
+      const r = el.getBoundingClientRect();
+      if (!(r.height > 0)) continue; // not shown
+      if (all || !figIO || (r.top < floor && r.bottom > 0)) MO.countUp(el, fmtOf(el), delay, end - MO.EARLY - delay);
+      else { heldFigs.set(el, MO.hold(() => MO.countUp(el, fmtOf(el), 0, 700))); figIO.observe(el); }
+    }
   }
   /** Moving to another page: it rises from the bottom, a light opens along the top and glides along the tab bar. */
   function goTo(tab, from) {
@@ -1102,7 +1145,7 @@
     if (!panel) return;
     MO.rise($$('.pn-head > h2, .pn-head > .st-fig, .pn-head > .st-note, .pn-head > .st-explain', panel), 0);
     MO.rise($$('.pn-rows > .row', panel).slice(0, 8), 90);
-    MO.countUp($('.st-fig .fig', panel), money, 60, 760);
+    countIn(panel, 60, 820); // its figure and its costs
     const bar = $('.parts', panel);
     if (!bar) return;
     litParts.add(bar);
@@ -1231,6 +1274,7 @@
         MO.at(tap, () => {
           MO.countUp($('.tt-fig', box), money, 0, 700);
           for (const v of $$('.tt-val', box)) MO.countUp(v, money, 0, 700);
+          countIn(box, 0, 740);
         });
         return;
       }
