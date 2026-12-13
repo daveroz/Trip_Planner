@@ -19,6 +19,17 @@
    *  and the plan's bar names every part in its key, so none is told by its colour alone. css/app.css repeats them as
    *  --cat-0 to --cat-5. */
   const LAMPS = ['#C18B68', '#718096', '#AAA58C', '#D6C3A5', '#A96C49', '#847773'];
+  /** Each category's family in the same palette, light to dark, its lamp first: the open section's costs take a step
+   *  each, on its bar and on the square beside each cost. Only the steps that still show on the cards' grey are kept
+   *  (no Midnight, Ink, Dark moss or Dark chocolate), and none of the near-whites. */
+  const FAMILIES = {
+    flights: ['#C18B68', '#A96C49', '#91593B', '#8B5333', '#60402E'], // clay to dark rust
+    stays: ['#718096', '#45566D', '#263247'], // dusty blue to deep navy
+    food: ['#AAA58C', '#89836B', '#625A49', '#454638'], // sage khaki to deep olive
+    transit: ['#D6C3A5', '#B5A18A', '#847773'], // sand, oatmeal, taupe
+    experiences: ['#A96C49', '#91593B', '#8B5333', '#60402E'], // cognac to dark rust
+    insurance: ['#847773', '#604541', '#463F3D'], // taupe to espresso
+  };
 
   /** Currencies: code, name, the country whose round flag stands for it, decimals shown on small amounts. */
   const CURRENCIES = [
@@ -230,7 +241,7 @@
     };
   }
 
-  root.TripData = { CATEGORIES, LAMPS, CURRENCIES, CURRENCY, SEED_RATES, AIRLINES, AIRLINE, STAYS, STAY_TAXES, GUESTS,
+  root.TripData = { CATEGORIES, LAMPS, FAMILIES, CURRENCIES, CURRENCY, SEED_RATES, AIRLINES, AIRLINE, STAYS, STAY_TAXES, GUESTS,
     DEFAULT_SETTINGS, sampleTrip, blankTrip, item, uid };
   if (typeof module !== 'undefined') module.exports = root.TripData;
 })(typeof window !== 'undefined' ? window : globalThis);

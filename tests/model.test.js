@@ -308,3 +308,12 @@ test('cash route edge cases: dollar trips, dollar homes, home-currency trips', (
   assert.equal(s.fee, 0);
   assert.equal(s.cashRate, null);
 });
+
+test("each section's colour family starts at its lamp and keeps to the palette", () => {
+  D.CATEGORIES.forEach((c, i) => {
+    const f = D.FAMILIES[c.id];
+    assert.ok(Array.isArray(f) && f.length >= 3, c.id);
+    assert.equal(f[0], D.LAMPS[i], c.id);
+    f.forEach((h) => assert.match(h, /^#[0-9A-F]{6}$/));
+  });
+});

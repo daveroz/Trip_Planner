@@ -5,8 +5,8 @@
  *
  *   Plan     the total as a headline, with where the money goes, a person and a day; people, days and currency;
  *            the six sections in a strip, each its icon and its share, and one open at a time: its subtotal and
- *            share, a bar of its costs in its own colour, paid in pesos or the trip's currency, by card or in cash,
- *            then its costs
+ *            share, a bar of its costs in steps of its colour, paid in pesos or the trip's currency, by card or in
+ *            cash, then its costs
  *   Summary  what one more day and one more person would add; the split between before you go and while you're
  *            there, and the money a person needs a day there; the sections in those two lists, and how each is paid
  *   Trips    every saved trip, with its own small bar; new, duplicate, delete, back up
@@ -237,8 +237,18 @@
   }
 
   const rowName = (row) => (row.kind === 'item' ? row.item.name || T('Untitled cost') : T(row.name));
-  /** A cost's shade of its section's colour: the first in full, each one after it a step lighter. */
-  const tone = (k, n) => Math.max(0.35, 1 - k * Math.min(0.22, 0.65 / Math.max(1, n - 1)));
+  /** n colours from a family (light to dark), spread from its first step to its last; with more wanted than it has,
+   *  the ones between are mixed from the steps either side. */
+  function shades(f, n) {
+    const s = f.length;
+    if (n < 2) return f.slice(0, Math.max(0, n));
+    if (n <= s) return Array.from({ length: n }, (_, k) => f[Math.round((k * (s - 1)) / (n - 1))]);
+    const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    return Array.from({ length: n }, (_, k) => {
+      const t = (k * (s - 1)) / (n - 1), i = Math.min(s - 2, Math.floor(t)), u = t - i, a = rgb(f[i]), b = rgb(f[i + 1]);
+      return '#' + a.map((x, j) => Math.round(x + (b[j] - x) * u).toString(16).padStart(2, '0')).join('').toUpperCase();
+    });
+  }
   const shareOf = (id) => (r.totalHome > 0 && isFinite(r.sections[id].home) ? r.sections[id].home / r.totalHome : 0);
 
   /**
@@ -256,12 +266,14 @@
 
   /*
    * The open section: its subtotal and its share of the trip first, how it is paid in the line under, a bar with a part
-   * for each cost in the section's own colour, then price in and paid by, and its costs, each with a square in the
-   * shade of its part and its share of the section.
+   * for each cost, each a step of the section's colour family, then price in and paid by, and its costs, each with a
+   * square in the colour of its part and its share of the section.
    */
   function renderPanel(t, c) {
     const sec = t.sections[c.id], s = r.sections[c.id], h = home(), disp = dispCur(t);
-    const colour = `var(--cat-${D.CATEGORIES.indexOf(c)})`, n = s.rows.length;
+    // the costs with something in them, each a step of the section's family, in the order of the rows
+    const live = s.rows.filter((x) => x.amount > 0 && isFinite(x.amount)), hues = shades(D.FAMILIES[c.id], live.length);
+    const hueOf = (x) => hues[live.indexOf(x)] || null;
     const curSeg = t.currency !== h
       ? seg([{ val: 'local', label: esc(h), aria: T('Paid in {cur}', { cur: h }) }, { val: 'foreign', label: esc(t.currency), aria: T('Paid in {cur}', { cur: t.currency }) }],
         sec.currency, `data-act="sec-cur" data-sec="${c.id}"`, 'sm') : '';
@@ -277,7 +289,7 @@
         <div class="words"><div class="name">${esc(aName(a))}</div><div class="detail">${flightLine(sec)}</div></div>
         ${icon('chevron', { cls: 'chev' })}</button>`);
     }
-    s.rows.forEach((row, k) => rows.push(renderRow(t, c, sec, s, row, colour, tone(k, n))));
+    s.rows.forEach((row) => rows.push(renderRow(t, c, sec, s, row, hueOf(row))));
     rows.push(`<button class="row add" data-act="add-item" data-sec="${c.id}">${icon('plus', { cls: 'plus' })}<div class="words"><div class="name">${T('Add a cost')}</div></div></button>`);
 
     const usd = r.cash.route === 'usd';
@@ -291,12 +303,12 @@
     else if (disp !== s.cur) note = T('{amount}, no fees', { amount: `${money(s.subtotal)} ${esc(s.cur)}` });
     else note = T('Paid in {cur}, no fees', v);
 
-    // the bar: a part a cost, in the order of the costs below, each in its shade
-    const parts = s.rows.map((x, k) => ({ name: rowName(x), v: x.amount, o: tone(k, n) })).filter((x) => x.v > 0 && isFinite(x.v));
+    // the bar: a part a cost, in the order of the costs below, each in its step
+    const parts = live.map((x) => ({ name: rowName(x), v: x.amount, c: hueOf(x) }));
     const sum = parts.reduce((a, x) => a + x.v, 0);
     const bar = sum > 0
       ? `<div class="parts" role="img" aria-label="${esc(T('Costs in this section: {list}', { list: parts.map((x) => `${x.name} ${pct(x.v / sum)}`).join(', ') }))}">${parts.map((x) =>
-        `<span style="flex:${x.v} 1 0;background:${colour};opacity:${x.o.toFixed(2)}"></span>`).join('')}</div>` : '';
+        `<span style="flex:${x.v} 1 0;background:${x.c}"></span>`).join('')}</div>` : '';
     const fig = s.home * r.rate(h, disp);
     return `
       <section class="card sec-panel" data-key="panel" id="sec-${c.id}" aria-label="${esc(T(c.name))}">
@@ -336,9 +348,9 @@
     return parts;
   }
 
-  /** One cost of the open section: a square in its shade (`colour` at `tone`), its name and how it comes about, its
-   *  amount and its share of the section. */
-  function renderRow(t, c, sec, s, row, colour, tone) {
+  /** One cost of the open section: a square in its colour (`hue`, its part's; a ring if it has nothing), its name and
+   *  how it comes about, its amount and its share of the section. */
+  function renderRow(t, c, sec, s, row, hue) {
     const cur = s.cur;
     let name = esc(T(row.name)), detail = '', dlg = row.kind;
     const est = row.est && row.amount > 0;
@@ -390,7 +402,7 @@
         detail = T('{pct}% on food and drink', { pct: +row.pct.toFixed(2) });
         break;
     }
-    const sq = row.amount > 0 ? `<i class="sq" aria-hidden="true" style="background:${colour};opacity:${tone.toFixed(2)}"></i>` : '<i class="sq none" aria-hidden="true"></i>';
+    const sq = hue ? `<i class="sq" aria-hidden="true" style="background:${hue}"></i>` : '<i class="sq none" aria-hidden="true"></i>';
     return `<button class="row cost" data-key="row-${esc(row.key)}" data-act="open" data-dlg="${dlg}" data-sec="${c.id}" data-id="${esc(row.key)}">
       <div class="words"><div class="name">${sq}${name}</div><div class="detail">${detail}</div></div>
       <span class="value${row.amount > 0 ? '' : ' zero'}">${value}${share ? `<small>${est ? T('Estimate · {p}', { p: share }) : share}</small>` : ''}</span></button>`;
