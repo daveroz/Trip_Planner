@@ -151,6 +151,13 @@
     });
   }
 
+  /** A part of a bar: as long as its share, lit from its foot in its own colour, the paler colours toned down the most. */
+  function lit(v, hex) {
+    const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), pale = Math.max(...rgb) / 255;
+    const at = (k) => `rgb(${rgb.map((x) => Math.round(x * k)).join(' ')})`;
+    return `<span class="lit" style="flex:${v} 1 0;--lit:${at(1.02 - 0.5 * pale)};--dark:${at(0.4 - 0.2 * pale)};--line:${at(1.2 - 0.45 * pale)}"></span>`;
+  }
+
   /*
    * The total, read left to right like a headline: the figure and the other currency under it; a bar of where the
    * money goes (each section in its own colour, as on the saved trips' small bars), then a person's and a day's part
@@ -166,12 +173,12 @@
       swap = `<button class="tt-swap" data-act="display" data-val="${disp === h ? 'trip' : 'home'}" aria-label="${T('Show totals in {cur}', { cur: esc(other) })}">≈ ${num(r.totalHome * r.rate(h, other))} ${esc(other)}${icon('swap')}</button>`;
     }
     // every section in its own colour and in the planner's order, as on the saved trips' small bars
-    const list = D.CATEGORIES.map((c, i) => ({ name: T(c.name), v: r.sections[c.id].home, c: `var(--cat-${i})` })).filter((x) => x.v > 0 && isFinite(x.v));
+    const list = D.CATEGORIES.map((c, i) => ({ name: T(c.name), v: r.sections[c.id].home, c: D.LAMPS[i] })).filter((x) => x.v > 0 && isFinite(x.v));
     const sum = list.reduce((a, x) => a + x.v, 0);
     let bar = '';
     if (sum > 0) {
       const label = list.map((x) => `${x.name} ${pct(x.v / sum)}`).join(', ');
-      bar = `<div class="tt-bar" role="img" aria-label="${esc(T('Where the money goes: {list}', { list: label }))}">${list.map((x) => `<span style="flex:${x.v} 1 0;background:${x.c}"></span>`).join('')}</div>
+      bar = `<div class="tt-bar" role="img" aria-label="${esc(T('Where the money goes: {list}', { list: label }))}">${list.map((x) => lit(x.v, x.c)).join('')}</div>
         <div class="tt-keys" aria-hidden="true">${list.map((x) => `<span><i style="background:${x.c}"></i>${esc(x.name)} ${pct(x.v / sum)}</span>`).join('')}</div>`;
     }
     return `
@@ -298,8 +305,7 @@
     const parts = live.map((x) => ({ name: rowName(x), v: x.amount, c: hueOf(x) }));
     const sum = parts.reduce((a, x) => a + x.v, 0);
     const bar = sum > 0
-      ? `<div class="parts" role="img" aria-label="${esc(T('Costs in this section: {list}', { list: parts.map((x) => `${x.name} ${pct(x.v / sum)}`).join(', ') }))}">${parts.map((x) =>
-        `<span style="flex:${x.v} 1 0;background:${x.c}"></span>`).join('')}</div>` : '';
+      ? `<div class="parts" role="img" aria-label="${esc(T('Costs in this section: {list}', { list: parts.map((x) => `${x.name} ${pct(x.v / sum)}`).join(', ') }))}">${parts.map((x) => lit(x.v, x.c)).join('')}</div>` : '';
     const fig = s.home * r.rate(h, disp);
     return `
       <section class="card sec-panel tone-${c.id}" data-key="panel" id="sec-${c.id}" aria-label="${esc(T(c.name))}">
@@ -471,7 +477,7 @@
     const len = Math.max(money(more.day * k).length, money(more.person * k).length) + 1; // both figures at one size
     // the split, in the currency the plan shows its total in: ≈ marks the part paid in another
     const groups = [[before, T('Before you go'), 'before'], [there, T("While you're there"), 'there']].filter(([g]) => g.ids.length);
-    const bar = groups.filter(([g]) => g.home > 0).map(([g, , tone]) => `<span class="${tone}" style="flex:${g.home} 1 0"></span>`).join('');
+    const bar = groups.filter(([g]) => g.home > 0).map(([g, , tone]) => lit(g.home, tone === 'before' ? '#8FA28B' : '#536752')).join('');
     const keys = groups.map(([g, name, tone]) => `<span class="sp-key"><i class="${tone}" aria-hidden="true"></i><span class="sp-name">${name}</span>
           <span class="sp-val">${g.cur !== disp && g.home > 0 ? '≈ ' : ''}${num(g.home * k)} ${esc(disp)} · ${pct(g.share)}</span></span>`).join('');
     const split = any ? `
@@ -539,7 +545,7 @@
   function spentBar(cls, parts, budget, label) {
     const sum = parts.reduce((s, x) => s + x.v, 0), span = Math.max(budget, sum), rest = Math.max(0, budget - sum);
     if (!(span > 0)) return '';
-    return `<div class="ex-bar-wrap"><div class="${cls}" role="img" aria-label="${esc(label)}">${parts.map((x) => `<span style="flex:${x.v} 1 0;background:${x.c}"></span>`).join('')}${rest > 0 ? `<span class="rest" style="flex:${rest} 1 0"></span>` : ''}</div>
+    return `<div class="ex-bar-wrap"><div class="${cls}" role="img" aria-label="${esc(label)}">${parts.map((x) => lit(x.v, x.c)).join('')}${rest > 0 ? `<span class="rest" style="flex:${rest} 1 0"></span>` : ''}</div>
       ${overBy(sum, budget) ? `<i class="ex-mark" aria-hidden="true" style="left:${(budget / span * 100).toFixed(2)}%"></i>` : ''}</div>`;
   }
 
@@ -548,7 +554,7 @@
     const spent = a.spentHome * k, budget = a.budgetHome * k, left = budget - spent, over = overBy(a.spentHome, a.budgetHome);
     const fig = money(spent);
     // the bar: what each section has taken, in its colour, against the budget
-    const parts = D.CATEGORIES.map((c, i) => ({ name: T(c.name), v: a.sections[c.id].spentHome, c: `var(--cat-${i})` })).filter((x) => x.v > 0 && isFinite(x.v));
+    const parts = D.CATEGORIES.map((c, i) => ({ name: T(c.name), v: a.sections[c.id].spentHome, c: D.LAMPS[i] })).filter((x) => x.v > 0 && isFinite(x.v));
     const sum = parts.reduce((s, x) => s + x.v, 0);
     const bar = spentBar('ex-bar', parts, a.budgetHome, parts.length ? T('Where the money went: {list}', { list: parts.map((x) => `${x.name} ${pct(x.v / sum)}`).join(', ') }) : T('Nothing paid yet'))
       + (parts.length ? `<div class="tt-keys" aria-hidden="true">${parts.map((x) => `<span><i style="background:${x.c}"></i>${esc(x.name)} ${pct(x.v / sum)}</span>`).join('')}</div>` : '');

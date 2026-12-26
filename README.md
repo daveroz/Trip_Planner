@@ -294,7 +294,10 @@ still (`#36332D`); the open trip's card is a step lighter than the others. A box
 clay while you type.
 
 Each section has one family of colour, on every bar and on its own total: flights navy, stays sand, food olive, getting
-around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Bars stay on the black. All
+around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has a sweep of light from the top
+right, the same shape in every section, only its colours change; `tools/glow.py` draws it from the scales
+(`assets/glow/`). Bars stay on the black. The thick ones, 24 px, are lit from the foot in each part's own colour and go
+dark toward the top, where a thin line ends them; the thin ones that show progress are flat. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 
 - **The plan's total** reads left to right like a headline, with the other currency under it: tap "≈ 13,804 EUR" to
@@ -361,5 +364,6 @@ android/               the Android app: a full-screen web view over the bundled 
 tests/model.test.js    workbook parity and calculation tests
 tests/i18n.test.js     every phrase in the app has its Spanish, with the same blanks
 tools/make_icon.py     draws the app icon (Android and web)
+tools/glow.py          draws the light on the sections' totals (assets/glow/)
 sw.js, manifest.webmanifest, assets/   offline cache and app icons
 ```
