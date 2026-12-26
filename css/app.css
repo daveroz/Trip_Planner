@@ -164,6 +164,8 @@ h1, h2, p { margin: 0; }
 .tt-head { margin-top: 12px; display: flex; align-items: baseline; gap: 8px; }
 .tt-fig { font: 500 34px/1 var(--fig); letter-spacing: -0.02em; color: var(--ink); white-space: nowrap;
   font-size: min(34px, calc((100cqw - 48px) / (var(--len, 10) * 0.6))); }
+/* the trip's total, the one figure the whole plan adds up to, is bold: Futura's bold cut, at the same size */
+.tt-fig.trip { font-family: var(--font); font-weight: 700; }
 button.tt-swap { display: flex; align-items: center; gap: 6px; min-height: 30px; margin-top: 4px; padding: 0; border: 0; background: none;
   color: var(--soft); font: 400 13px/1.4 var(--font); }
 button.tt-swap .icon { width: 14px; height: 14px; }

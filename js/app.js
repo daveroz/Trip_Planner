@@ -177,7 +177,7 @@
     return `
       <section class="trip-total" aria-label="${T('Trip total')}">
         <span class="tt-lbl">${T('Trip total')}</span>
-        <div class="tt-head"><span class="tt-fig" ${n(total)} style="--len:${fig.length}">${fig}</span><span class="unit">${esc(disp)}</span></div>
+        <div class="tt-head"><span class="tt-fig trip" ${n(total)} style="--len:${fig.length}">${fig}</span><span class="unit">${esc(disp)}</span></div>
         ${swap}
         ${bar}
         <div class="tt-strip">

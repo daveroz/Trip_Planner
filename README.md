@@ -289,9 +289,10 @@ small bar.
   show every figure in that currency. Under it, a bar of where the money goes (each section in its own colour, as on
   the saved trips' small bars, named with its share in the key) and a strip with a person's and a day's part.
   People, days and the trip's currency sit together in one card below, the things that change the total.
-- **Totals** are drawn as Budgetwise draws them, in the figures' cut at medium weight, never bold: a tab's main total
-  (the trip's, what's been spent) at 34 px, a section's or a saved trip's at 30, two side by side (a person and a day,
-  one more day and one more person) at 20, and a list's sum beside its title at 15. The currency beside one is quiet,
+- **Totals** are drawn as Budgetwise draws them, in the figures' cut at medium weight: a tab's main total (the
+  trip's, what's been spent) at 34 px, a section's or a saved trip's at 30, two side by side (a person and a day, one
+  more day and one more person) at 20, and a list's sum beside its title at 15. The trip's total alone is bold, the
+  one figure the whole plan adds up to. The currency beside one is quiet,
   in the labels' grey, and each sits 12 px under its label.
 - **Switches** and the strips of trips and sections: every cell on one ground, the chosen one lighter with its word
   in clay at the same weight, the change fading from one cell to the next. Every one is 44 px tall in 12 px type, and
