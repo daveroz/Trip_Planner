@@ -39,8 +39,8 @@ Each run's APK is also attached to the run in the Actions tab.
 
 ### Icon
 
-The icon is drawn in the app's own style by `tools/make_icon.py`: on black, an upright travel case in one light grey
-line (its pull handle up, two square wheels) and the display's clay line across it, as under the plan's total. Square
+The icon is drawn in the app's own style by `tools/make_icon.py`: on black, an upright travel case in one ecru
+line (its pull handle up, two square wheels) and a burnt sienna line across it, as under the plan's total. Square
 ends, one colour, nothing else. The script writes the adaptive icon's layers, the legacy icons, the themed (monochrome) icon and the web app's icons:
 
 ```sh
