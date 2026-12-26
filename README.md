@@ -293,7 +293,7 @@ for a section's. Nothing has a frame: what you can tap sits on a lighter ground 
 still (`#36332D`); the open trip's card is a step lighter than the others. A box you type in has a bar along its foot,
 clay while you type.
 
-Each section has one family of colour, on every bar and on its own total: flights navy, stays ochre, food olive, getting
+Each section has one family of colour, on every bar and on its own total: flights navy, stays sand, food olive, getting
 around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Bars stay on the black. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 
@@ -314,8 +314,9 @@ twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
   total), a section's title 32 px under what is above it and 12 px over its block, a note 12 px under its card.
 - **The open section** shows what it is made of: a bar with a part for each cost, each a step of the section's
   colour family from light to dark (`FAMILIES` in `js/data.js`), matching the square beside each cost.
-- **The categories' colours:** navy, ochre, olive, spruce, plum and stone, one a category and fixed, on the plan's bar
-  and each saved trip's small bar: the six steps that stay furthest apart, to colour-blind eyes too.
+- **The categories' colours:** navy, sand, olive, spruce, plum and stone, one a category and fixed, on the plan's bar
+  and each saved trip's small bar: steps that keep neighbours far apart, to colour-blind eyes too, and
+  none more saturated than the rest, so no section competes for attention.
 
 The motion (`js/motion.js`) follows the car's lights. At start-up the total counts up while the bar of where the
 money goes lights up from the left, part after part; on the summary, what one more day and one more person would add

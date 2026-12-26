@@ -43,7 +43,7 @@
   --accent: var(--rust-400); --fill: var(--rust-600); --on-accent: var(--ecru);
   --ok: var(--olive-400); --warn: var(--rust-400);
   /* one colour a section, in planning order (js/data.js LAMPS) */
-  --cat-0: var(--navy-400); --cat-1: var(--ochre-600); --cat-2: var(--olive-400); --cat-3: var(--spruce-600); --cat-4: var(--plum-300); --cat-5: var(--stone-500);
+  --cat-0: var(--navy-400); --cat-1: var(--sand-600); --cat-2: var(--olive-400); --cat-3: var(--spruce-600); --cat-4: var(--plum-300); --cat-5: var(--stone-500);
   /* type */
   --font: 'Futura 100 Installed', 'Jost', 'Futura', 'Century Gothic', system-ui, sans-serif;
   --fig: 'Futura 100 Figures', 'Futura 100 Installed', 'Jost', 'Futura', 'Century Gothic', system-ui, sans-serif;
@@ -119,12 +119,12 @@ h1, h2, p { margin: 0; }
 /* the open section's total wears its colour, as its part of the bar does, in words of ecru; the thin bars under its costs are in the same family */
 .pn-lead { --ink: var(--ecru); --warn: var(--ecru); --accent: var(--ecru); padding: 16px; background: var(--card); color: var(--ink); }
 .tone-flights > .pn-lead { --card: var(--navy-700); --soft: var(--navy-200); --label: var(--navy-300); }
-.tone-stays > .pn-lead { --card: var(--ochre-700); --soft: var(--ochre-200); --label: var(--ochre-200); }
+.tone-stays > .pn-lead { --card: var(--sand-700); --soft: var(--sand-200); --label: var(--sand-200); }
 .tone-food > .pn-lead { --card: var(--olive-700); --soft: var(--olive-200); --label: var(--olive-200); }
 .tone-transit > .pn-lead { --card: var(--spruce-700); --soft: var(--spruce-200); --label: var(--spruce-200); }
 .tone-experiences > .pn-lead { --card: var(--plum-700); --soft: var(--plum-200); --label: var(--plum-200); }
 .tone-flights { --bar: var(--navy-400); }
-.tone-stays { --bar: var(--ochre-400); }
+.tone-stays { --bar: var(--sand-400); }
 .tone-food { --bar: var(--olive-400); }
 .tone-transit { --bar: var(--spruce-400); }
 .tone-experiences { --bar: var(--plum-400); }

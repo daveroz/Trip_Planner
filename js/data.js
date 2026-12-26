@@ -15,17 +15,17 @@
   ];
 
   /** The categories' colours, one a category, fixed (never by rank), each from its own family in Nova's palette: navy,
-   *  ochre, olive, spruce, plum, stone, on the plan's bar and each saved trip's small bar. The steps are the six that
-   *  stay furthest apart, side by side and to colour-blind eyes. Never rust, which is the accent. Each reads on the black
+   *  sand, olive, spruce, plum, stone, on the plan's bar and each saved trip's small bar. The steps keep
+   *  neighbours far apart, to colour-blind eyes too, and none is more saturated than the rest. Never rust, which is the accent. Each reads on the black
    *  cards (3:1 and up), and the bar's key names every part, so none is told by its colour alone. css/app.css repeats
    *  them as --cat-0 to --cat-5. */
-  const LAMPS = ['#8E9DB2', '#745D2B', '#AAA58C', '#476767', '#CAAFBA', '#827D73'];
+  const LAMPS = ['#8E9DB2', '#6F5D44', '#AAA58C', '#476767', '#CAAFBA', '#827D73'];
   /** Each category's family, light to dark (steps 300 to 600 of the scales in css/app.css), its lamp among them: the open
    *  section's costs take a step each, on its bar and on the square beside each cost. The steps past them would sink
    *  into the black, and the near-whites belong to the words. */
   const FAMILIES = {
     flights: ['#AAB9CD', '#8E9DB2', '#718096', '#45566D'], // navy
-    stays: ['#C7B68F', '#AF9967', '#937A44', '#745D2B'], // ochre
+    stays: ['#B5A18A', '#8D7A61', '#6F5D44'], // sand, from 400, as its paler steps read as ecru
     food: ['#BCB8A0', '#AAA58C', '#89836B', '#625A49'], // olive
     transit: ['#A3BEBC', '#82A3A1', '#618584', '#476767'], // spruce
     experiences: ['#CAAFBA', '#B1919F', '#947282', '#755665'], // plum
