@@ -309,6 +309,11 @@
       'Ese archivo no es una copia de seguridad de viajes. Guarda una en la página Viajes e inténtalo de nuevo.',
 
     // Google Drive backups (the Android app)
+    'A copy of every trip, with its people, days, currency and costs, goes to a Trip planner folder in your own Google Drive, as often as you choose. The trip planner has no server.':
+      'Una copia de cada viaje, con sus personas, días, moneda y costos, va a una carpeta Trip planner en tu propio Google Drive, tan seguido como elijas. El planeador de viajes no tiene servidor.',
+    'Automatic backups': 'Copias automáticas', 'Google Drive or a file': 'Google Drive o un archivo', 'From a file': 'Desde un archivo',
+    "Google Drive's backup replaces the trips on this phone; a backup file adds its trips to them.": 'La copia de Google Drive reemplaza los viajes de este teléfono; un archivo de copia les suma sus viajes.',
+    'Wi-Fi only never uses mobile data. Off backs up only when you tap the round button at the top of a page.': 'Solo Wi-Fi nunca usa datos móviles. Nunca: solo copia cuando tocas el botón redondo arriba de una página.',
     'Backups': 'Copias', 'Android only': 'Solo en Android', 'Save a backup file': 'Guardar un archivo de copia',
     'Not connected': 'Sin conectar', 'Connect it once, then backups run on their own.': 'Conéctala una vez y las copias se hacen solas.',
     'Last backup': 'Última copia', 'None yet': 'Ninguna aún', '{size} in your Google Drive': '{size} en tu Google Drive',
