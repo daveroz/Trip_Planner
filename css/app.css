@@ -78,7 +78,8 @@ h1, h2, p { margin: 0; }
 .kicker, .lbl { font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
 .title { font: 700 34px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
 .sub { font: 400 14px/1.35 var(--font); color: var(--soft); margin-top: 10px; }
-.section { font: 700 13px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
+/* a section's title names a block, so it is medium, not bold: the page's title is the one bold heading */
+.section { font: 500 13px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
 .hint { font: 400 13px/1.5 var(--font); color: var(--label); padding: 12px 2px 0; }
 /* the currency beside a total: quiet, as Budgetwise's words beside a figure are */
 .unit { font: 500 12px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
@@ -158,7 +159,8 @@ h1, h2, p { margin: 0; }
 /* the figure read left to right, the other currency under it, a bar of where the money goes (js/motion.js lights it up
    from the left at start-up), then a person's and a day's part side by side.
    Totals are Budgetwise's: a tab's main total 34 px, a card's or a section's 30, two side by side 20, a section's sum
-   beside its title 15, all in the figures' cut at 500, 12 px under their label */
+   beside its title 20, all in the figures' cut at 500, 12 px under their label. A total is never smaller than any
+   figure it adds up */
 .trip-total { padding: 16px 16px 0; background: var(--card); container-type: inline-size; }
 .tt-lbl { display: block; font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
 .tt-head { margin-top: 12px; display: flex; align-items: baseline; gap: 8px; }
@@ -303,9 +305,12 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .sp-spend b { font-weight: 400; color: var(--ink); white-space: nowrap; }
 .sp-note { margin-top: 4px; text-align: right; font: 400 12px/1.35 var(--font); color: var(--label); }
 .sp-empty { font: 400 13px/1.45 var(--font); color: var(--label); }
-/* a section's sum beside its title, as Budgetwise's */
-.sec-head .sec-sum { display: flex; align-items: baseline; gap: 8px; font: 500 15px/1 var(--fig); color: var(--ink); white-space: nowrap; }
-.sec-head .sec-sum small { font: 500 12px/1 var(--font); color: var(--label); }
+/* a section's sum beside its title, as Budgetwise's. A total is never smaller than any figure it adds up: its rows are
+   16 px, so it is 20 */
+.sec-head .sec-sum { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 8px; min-width: 0;
+  font: 500 20px/1 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+/* where the words after the figure don't fit beside the title (Spanish on a narrow phone) they drop under it */
+.sec-head .sec-sum small { font: 500 12px/1 var(--font); letter-spacing: 0; color: var(--label); }
 
 /* ------------------------------------------------------------------ expenses */
 /* what's been spent so far, read as the plan's total; a bar of each section's part against the budget, the track

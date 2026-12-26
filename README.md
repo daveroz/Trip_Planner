@@ -278,7 +278,8 @@ you will normally see. The Android app gets Wise's live rate.
 
 ## Look and motion
 
-Black and steps of grey for every surface, square edges, round icon buttons and bold capitals for titles. Nothing has
+Black and steps of grey for every surface, square edges, round icon buttons, bold capitals for a page's title and
+medium capitals for a section's. Nothing has
 a frame: what you can tap sits on a lighter ground (`#171717`), and what is chosen or held on a lighter one still
 (`#2C2C2C`); the open trip's card is a step lighter than the others. A box you type in has a grey bar along its foot,
 clay while you type. Colour appears only where it means something, from one palette: the accent (clay, `#C18B68`) on a
@@ -291,8 +292,9 @@ small bar.
   People, days and the trip's currency sit together in one card below, the things that change the total.
 - **Totals** are drawn as Budgetwise draws them, in the figures' cut at medium weight: a tab's main total (the
   trip's, what's been spent) at 34 px, a section's or a saved trip's at 30, two side by side (a person and a day, one
-  more day and one more person) at 20, and a list's sum beside its title at 15. The trip's total alone is bold, the
-  one figure the whole plan adds up to. The currency beside one is quiet,
+  more day and one more person) at 20, and a list's sum beside its title at 20. A total is never smaller than any
+  figure it adds up: a list's rows are 16, so its sum is 20. The trip's total alone is bold, the one figure the whole
+  plan adds up to. The currency beside one is quiet,
   in the labels' grey, and each sits 12 px under its label.
 - **Switches** and the strips of trips and sections: every cell on one ground, the chosen one lighter with its word
   in clay at the same weight, the change fading from one cell to the next. Every one is 44 px tall in 12 px type, and
