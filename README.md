@@ -86,8 +86,8 @@ out whole. Without the key the APK shows Jost, as the web app does.
 Like a chat app's backups: connect a Google account once, on the Trips page, and the app keeps a copy of every trip
 in your own Google Drive, in a folder called **Trip planner**, as often as you choose (daily, weekly or monthly, on
 Wi-Fi only or any network). Each backup replaces the one before, so Drive holds one file, `Trip planner backup.json`,
-the same file Export makes. Everything sits in one **Backups** card: when the last backup went is its figure (the round button at the head of
-the page backs up now); then three rows: **Automatic backups** (how often and on which network, in one dialog), **Save
+the same file Export makes. Everything sits in one **Backups** card: when the last backup went sits beside the section's title, quietly (the
+round button at the head of the page backs up now); in the card, its size or what went wrong, then three rows: **Automatic backups** (how often and on which network, in one dialog), **Save
 a backup file**, and **Restore** (from Google Drive or from a file). Who is signed in, and **Disconnect**, sit under the
 card. Until Drive is connected, **Connect Google Drive** leads the card; in a browser, it holds the file rows only.
 Every page also has a round back-up button at the top right (on the plan, beside the +): it backs up to Drive at once,

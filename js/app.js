@@ -704,35 +704,36 @@
   const upFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   /** The top of the Trips page, as Budgetwise's Settings: one backups card, Google Drive and a backup file together. */
   function backups() {
-    return `<div class="sec-head"><h2 class="section">${T('Backups')}</h2></div>
-      ${backupCard()}
+    return `${backupCard()}
       <p class="hint">${T('A copy of every trip, with its people, days, currency and costs, goes to a Trip planner folder in your own Google Drive, as often as you choose. The trip planner has no server.')}</p>`;
   }
   /**
-   * The backups card: when the last backup went is its figure (the round button at the head of the page backs up now);
-   * then three rows: automatic backups (how often and on which network, in one dialog), saving a backup file, and
+   * The backups section: when the last backup went beside its title (the round button at the head of the page backs up
+   * now); in the card, its size or what went wrong, then three rows: automatic backups (how often and on which network, in one dialog), saving a backup file, and
    * restoring one (from Drive or from a file). Until Drive is connected, Connect leads; in a browser, the file rows only.
    */
   function backupCard() {
     const st = backupState();
     const row = (act, name, value, attrs, detail) => `<button class="row" data-act="${act}"${attrs || ''}><span class="words"><span class="name">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ''}</span>${value ? `<span class="value soft">${value}</span>` : ''}${icon('chevron', { cls: 'chev' })}</button>`;
-    const top = (label, fig, say, warn, btn) => `<div class="drive-top"><span class="lbl">${label}</span><span class="drive-fig">${fig}</span>${say ? `<span class="drive-say${warn ? ' warn' : ''}">${say}</span>` : ''}${btn ? `<div class="actions">${btn}</div>` : ''}</div>`;
+    // where the backups stand, quietly beside the section's title; then a first line in the card, and its one button
+    const head = (state) => `<div class="sec-head"><h2 class="section">${T('Backups')}</h2>${state ? `<span class="sec-state">${state}</span>` : ''}</div>`;
+    const note = (say, warn, btn) => `<div class="card-note">${say ? `<p${warn ? ' class="warn"' : ''}>${say}</p>` : ''}${btn ? `<div class="actions">${btn}</div>` : ''}</div>`;
     const saveRow = row('export', T('Save a backup file'), '', ' data-key="bk-export"'), fileRow = row('import', T('Restore from a file'), '', ' data-key="bk-import"');
     if (!st) {
-      return `<div class="card">${top(T('Google Drive'), T('Android only'), T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
+      return `${head('')}<div class="card">${note(T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
     }
     const off = st.busy ? ' disabled' : '';
     const setup = st.setupNeeded ? `<div class="pad"><p class="dlg-text" style="margin:0 0 8px">${T("Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:")}</p>
           <div class="code-line">${esc(st.package || '')}</div><div class="code-line">SHA-1 ${esc(st.sha1 || '')}</div></div>` : '';
     if (!st.connected) {
       const say = st.busy ? T('Working…') : st.lastError ? T("Couldn't connect: {e}", { e: esc(st.lastError) }) : T('Connect it once, then backups run on their own.');
-      return `<div class="card">${top(T('Google Drive'), T('Not connected'), say, !st.busy && !!st.lastError,
+      return `${head(T('Not connected'))}<div class="card">${note(say, !st.busy && !!st.lastError,
         `<button class="btn lit" data-act="backup-connect"${off}>${T('Connect Google Drive')}</button>`)}${setup}${saveRow}${fileRow}</div>`;
     }
     const often = FREQ.find(([v]) => v === st.frequency) || FREQ[0];
     const say = st.busy ? T('Working…') : st.lastError ? T('Last try failed: {e}', { e: esc(st.lastError) })
       : st.last ? T('{size} in your Google Drive', { size: kb(st.lastSize || 0) }) : T('Nothing backed up yet');
-    return `<div class="card">${top(T('Last backup'), st.last ? esc(upFirst(ago(st.last))) : T('None yet'), say, !st.busy && !!st.lastError)}${setup}
+    return `${head(st.last ? esc(upFirst(ago(st.last))) : T('None yet'))}<div class="card">${note(say, !st.busy && !!st.lastError)}${setup}
         ${row('open', T('Automatic backups'), T(often[1]), ' data-dlg="backup-auto" data-key="bk-auto"', st.wifiOnly ? T('Wi-Fi only') : T('Any network'))}
         ${saveRow}
         ${row('open', T('Restore'), '', off + ' data-dlg="restore-from" data-key="bk-restore"')}</div>
