@@ -39,12 +39,12 @@ Each run's APK is also attached to the run in the Actions tab.
 
 ### Icon
 
-The icon is drawn in the app's own style by `tools/make_icon.py`: on black, an upright travel case in one ecru
-line (its pull handle up, two square wheels) and a burnt sienna line across it, as under the plan's total. Square
-ends, one colour, nothing else. The script writes the adaptive icon's layers, the legacy icons, the themed (monochrome) icon and the web app's icons:
+The icon is in Nova's app icon family, drawn by `tools/make_icon.py` with `tools/app_icon.py` (copied from
+Nova_Visuals): an upright travel case in one white line (its pull handle up, two square wheels), the line of the
+plan's total across it, on the family's light in amber. The script writes the adaptive icon's layers, the legacy icons, the themed (monochrome) icon and the web app's icons:
 
 ```sh
-python3 tools/make_icon.py android/app/src/main/res assets preview.png   # needs numpy and Pillow
+python3 tools/make_icon.py android/app/src/main/res assets   # needs numpy and Pillow
 ```
 
 ### Signing, so updates install over each other

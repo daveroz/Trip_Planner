@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The planner's icon (tools/make_icon.py): on black, a travel case in one light grey line, the display's clay
-     line across it and the light's bright point at the top of its handle. The monochrome layer is for themed icons
-     (Android 13 and up). -->
+<!-- The app's icon, in Nova's app icon family (drawn by tools/make_icon.py): its mark in white over its light, and its
+     silhouette for themed icons. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />
