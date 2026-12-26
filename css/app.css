@@ -35,10 +35,10 @@
   --ecru: #E9E0D0;
   /* 60: a black page, its cards and buttons a step or two up from it, ecru let down into black. No frames: what can be
      tapped sits a step up, a box to type in one more, what's held lighter still */
-  --bg: #000000; --card: #12110F; --sunk: #0B0A09; --ground: #1B1A17; --press: #1B1A17; --raised: #22201D; --well-on: #2B2925; --chosen: #36332D;
+  --bg: #000000; --card: #12110F; --sunk: #0B0A09; --ground: #1B1A17; --press: #1B1A17; --raised: #22201D; --well-on: #2B2925; --chosen: #36332D; --picked: #4A463E;
   --div: #2A2824; --edge: #3A3731; --track: #3A3731; --ring: #5C574E;
-  /* 30: ecru, and its quieter steps for the smaller words */
-  --ink: var(--ecru); --soft: #BDB6A9; --label: #9C958A; --tick: #7F796F; --on-light: #000000;
+  /* 30: ecru and its quieter steps, for words and figures only, never a fill */
+  --ink: var(--ecru); --soft: #BDB6A9; --label: #9C958A; --tick: #7F796F;
   /* 10: burnt sienna filled; clay, its lighter step, for lines and words on black. Never a section's colour */
   --accent: var(--rust-400); --fill: var(--rust-600); --on-accent: var(--ecru);
   --ok: var(--olive-400); --warn: var(--rust-400);
@@ -81,7 +81,7 @@ h1, h2, p { margin: 0; }
   background: linear-gradient(180deg, transparent, var(--bg) 40px); }
 /* the light that opens along the top when the page changes (js/motion.js) */
 .nav-sweep { position: fixed; left: 0; right: 0; top: 0; height: 1px; z-index: 8; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgb(233 224 208 / 0), var(--ecru) 35%, var(--ecru) 65%, rgb(233 224 208 / 0)); }
+  background: linear-gradient(90deg, rgb(193 139 104 / 0), var(--accent) 35%, var(--accent) 65%, rgb(193 139 104 / 0)); }
 
 @media (min-width: 720px) {
   .shell, .tabbar, .page-shade, .page-fade, #pill-slot, .layer { zoom: 1.18; }
@@ -116,35 +116,36 @@ h1, h2, p { margin: 0; }
 .head .kicker .icon { width: 12px; height: 12px; vertical-align: -1px; margin-left: 5px; color: var(--label); }
 
 /* ------------------------------------------------------------------ the totals */
-/* the total a page leads with, on ecru, one a page: the trip's, what's been spent, what one more adds, the backups on
-   Trips. The same names, turned over, so everything in it follows. Never a chart: those stay on the card's black */
-.lead-total, .card.lead { --card: var(--ecru); --press: #DDD2BE; --ink: #12110F; --soft: #4A463E; --label: #5F5A50; --tick: #7B7569; --div: #D3C8B4;
-  --edge: #C6BAA4; --track: #CFC3AE; --ring: #A79C8A; --ground: #D9CEBA; --raised: #D9CEBA; --chosen: #CFC3AE; --on-light: var(--ecru);
-  --accent: var(--rust-600); --warn: var(--rust-600); background: var(--card); color: var(--ink); }
-/* the open section's total wears its colour, as its part of the bar does, in words of ecru */
+/* the open section's total wears its colour, as its part of the bar does, in words of ecru; the thin bars under its costs are in the same family */
 .pn-lead { --ink: var(--ecru); --warn: var(--ecru); --accent: var(--ecru); padding: 16px; background: var(--card); color: var(--ink); }
 .tone-flights > .pn-lead { --card: var(--navy-700); --soft: var(--navy-200); --label: var(--navy-300); }
 .tone-stays > .pn-lead { --card: var(--ochre-700); --soft: var(--ochre-200); --label: var(--ochre-200); }
 .tone-food > .pn-lead { --card: var(--olive-700); --soft: var(--olive-200); --label: var(--olive-200); }
 .tone-transit > .pn-lead { --card: var(--spruce-700); --soft: var(--spruce-200); --label: var(--spruce-200); }
 .tone-experiences > .pn-lead { --card: var(--plum-700); --soft: var(--plum-200); --label: var(--plum-200); }
+.tone-flights { --bar: var(--navy-400); }
+.tone-stays { --bar: var(--ochre-400); }
+.tone-food { --bar: var(--olive-400); }
+.tone-transit { --bar: var(--spruce-400); }
+.tone-experiences { --bar: var(--plum-400); }
+.tone-insurance { --bar: var(--stone-400); }
 .tone-insurance > .pn-lead { --card: var(--stone-600); --soft: var(--stone-200); --label: var(--stone-200); }
 
 /* ------------------------------------------------------------------ buttons */
 /* no frames: a button sits on the switch's ground , lighter while held; the one that does the thing is
-   filled in ecru. Round icon buttons are discs on the same ground; pressed, a light runs once round the edge (js/motion.js) */
+   filled in burnt sienna. Round icon buttons are discs on the same ground; pressed, a light runs once round the edge (js/motion.js) */
 /* every button with words is a pill, the shape of the floating New trip: its ends half its height round (22 at
    44). Only the shape: its ground, its ink and its type are its own. Switches, strips, tiles and boxes stay square */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 18px;
   border: 0; border-radius: 22px; background: var(--ground); color: var(--ink);
   font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; transition: background-color 360ms ease; }
 .btn:active { background: var(--chosen); transition: none; }
-.btn.lit { background: var(--ink); color: var(--on-light); }
-.btn.lit:active { background: var(--soft); }
+.btn.lit { background: var(--fill); color: var(--on-accent); }
+.btn.lit:active { background: var(--rust-700); }
 .btn .icon { width: 17px; height: 17px; }
 .btn.round { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; flex: none; }
 .btn.round::after { content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: 0; pointer-events: none;
-  background: conic-gradient(rgb(233 224 208 / 0) 0deg, rgb(233 224 208 / 0.95) 50deg, var(--accent) 70deg, rgb(233 224 208 / 0) 110deg);
+  background: conic-gradient(rgb(193 139 104 / 0) 0deg, var(--accent) 60deg, rgb(193 139 104 / 0) 110deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
           mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); }
 .btn.round .icon { width: 16px; height: 16px; }
@@ -166,13 +167,13 @@ h1, h2, p { margin: 0; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
 /* ------------------------------------------------------------------ the switch, after the car's mode selector */
-/* every cell on one ground, no edges: only the chosen one filled, in ecru, its word black at the same weight (the change
+/* every cell on one ground, no edges: only the chosen one lighter, its word in ecru at the same weight (the change
    fades from the old cell to the new); tap a word or swipe across. Every switch and strip is 44 px tall in 12 px type */
 .seg { position: relative; display: flex; height: 44px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .seg button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 6px; border: 0;
   background: var(--ground); color: var(--label); font: 500 12px/1.15 var(--font); letter-spacing: 0.1em; text-transform: uppercase;
   transition: color 480ms ease, background-color 360ms ease; }
-.seg button[aria-pressed='true'] { color: var(--on-light); background: var(--ink); }
+.seg button[aria-pressed='true'] { color: var(--ink); background: var(--picked); }
 .seg button .icon { width: 16px; height: 16px; }
 .seg button:focus-visible { outline-offset: -3px; }
 /* a switch whose words would wrap or not fit closes up its letters (js/app.js fitSwitches) */
@@ -334,8 +335,8 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .sp { padding: 16px; }
 .sp-bar { height: 6px; display: flex; gap: 2px; }
 .sp-bar span { min-width: 3px; transform-origin: 0 50%; }
-.sp-bar .before, .sp-key i.before { background: var(--soft); }
-.sp-bar .there, .sp-key i.there { background: #6B655A; }
+.sp-bar .before, .sp-key i.before { background: var(--moss-400); }
+.sp-bar .there, .sp-key i.there { background: var(--moss-600); }
 .sp-keys { margin-top: 10px; display: grid; gap: 6px; font: 400 13px/1.3 var(--font); color: var(--soft); }
 .sp-key { display: flex; align-items: center; gap: 8px; }
 .sp-key i { width: 8px; height: 8px; flex: none; }
@@ -360,7 +361,7 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .ex-bar { height: 8px; display: flex; gap: 2px; }
 .ex-bar span { min-width: 3px; transform-origin: 0 50%; }
 .ex-bar .rest { background: var(--div); }
-.ex-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
+.ex-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--accent); }
 .tt-val.over, .st-note.over, .ex-sum .fig.over { color: var(--warn); }
 /* the sections side by side, as on the plan, each with a thin bar of its budget spent along its foot */
 .ex-secs button { position: relative; }
@@ -375,10 +376,10 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .ex-row .value small.over { color: var(--warn); }
 .ex-row .track { position: absolute; left: 34px; right: 16px; bottom: 12px; }
 .track { height: 3px; display: flex; background: var(--track); }
-.track span { display: block; height: 100%; background: var(--soft); transform-origin: 0 50%; }
+.track span { display: block; height: 100%; background: var(--bar, var(--stone-400)); transform-origin: 0 50%; }
 .track.over span { background: var(--warn); }
 .ex-secs button[aria-pressed='true'] .track { background: var(--rust-700); }
-.ex-secs button[aria-pressed='true'] .track span { background: var(--ecru); }
+.ex-secs button[aria-pressed='true'] .track span { background: var(--rust-300); }
 /* the cost's dialog: its budget, what's been spent and what's left, side by side over its bar */
 .ex-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--ground); }
 .ex-sum > div { min-width: 0; padding: 12px 12px 10px; }
@@ -484,14 +485,14 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 
 /* ------------------------------------------------------------------ the tab bar: icons and names; a light glides between */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; height: calc(var(--tabbar) + var(--inset-bottom)); padding: 0 max(0px, env(safe-area-inset-right)) var(--inset-bottom) max(0px, env(safe-area-inset-left));
-  background: var(--ecru); }
+  background: var(--card); }
 .tabbar-inner { position: relative; display: flex; width: 100%; max-width: 560px; height: var(--tabbar); margin: 0 auto; }
 .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 0; background: none;
-  color: #5F5A50; font: 500 10px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; transition: color 420ms ease; }
+  color: var(--label); font: 500 10px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; transition: color 420ms ease; }
 .tabbar button .icon { width: 22px; height: 22px; }
-.tabbar button[aria-selected='true'] { color: var(--fill); font-weight: 700; }
+.tabbar button[aria-selected='true'] { color: var(--accent); font-weight: 700; }
 .tabbar .glide { position: absolute; top: -1px; left: 0; width: 20%; height: 2px; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgb(139 83 51 / 0), var(--fill) 30%, var(--fill) 70%, rgb(139 83 51 / 0)); }
+  background: linear-gradient(90deg, rgb(193 139 104 / 0), var(--accent) 30%, var(--accent) 70%, rgb(193 139 104 / 0)); }
 @media (min-width: 1180px) { .tabbar .glide { width: 25%; } }
 
 @media (prefers-reduced-motion: reduce) {

@@ -282,8 +282,9 @@ you will normally see. The Android app gets Wise's live rate.
 ## Look and motion
 
 Nova's colours, 60 / 30 / 10, muted and earthy. The ground is dark (60%): the page black, its cards and buttons a step or
-two up from it, in a warm black. Ecru is its opposite (30%, with the open section's colour): the words and figures, the tab
-bar, a switch's chosen cell, and the total a page leads with. Burnt sienna (`#8B5333`) is the accent (10% at most): the
+two up from it, in a warm black. Ecru is its opposite (30%, with the open section's colour), for words and
+figures only: no card, bar or button is filled with it. The tab bar is the charts' black, and a switch's chosen cell a
+warm grey (`#4A463E`). Burnt sienna (`#8B5333`) is the accent (10% at most): the
 chosen cell of a strip and the floating button; its lighter step, clay (`#C18B68`), draws lines and words on black, such
 as what went over its budget. It is never a section's colour.
 
@@ -305,8 +306,8 @@ twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
   more day and one more person) at 20, and a list's sum beside its title at 16, the same size as the rows it adds up.
   The trip's total alone is bold, the one figure the whole plan adds up to. The currency beside one is quiet,
   in the labels' grey, and each sits 12 px under its label.
-- **Switches** and the strips of trips and sections: every cell on one ground, the chosen one filled at the same weight,
-  ecru with a black word in a switch, burnt sienna with an ecru one in a strip, the change fading from one cell to the
+- **Switches** and the strips of trips and sections: every cell on one ground, the chosen one filled, its word ecru at the
+  same weight: warm grey in a switch, burnt sienna in a strip, the change fading from one cell to the
   next. Every one is 44 px tall in 12 px type, and a switch whose words would wrap closes up its letters. Tap a word or
   swipe across.
 - **Spacing:** one rhythm down every page: 20 px under the head, 16 px between any two blocks (a strip, a card, the
@@ -319,7 +320,7 @@ twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 The motion (`js/motion.js`) follows the car's lights. At start-up the total counts up while the bar of where the
 money goes lights up from the left, part after part; on the summary, what one more day and one more person would add
 count up while the bar of before you go and while you're there lights up. Pages rise from the bottom while a light
-opens along the top and glides along the tab bar, in ecru and sienna. A light runs once round a pressed round button, and bars
+opens along the top and glides along the tab bar, in clay. A light runs once round a pressed round button, and bars
 light up from the left. Beside the lights, a page puts itself together: its title wipes in behind a soft edge, its
 small type lights up, a section's figure comes into focus as it counts, and its rows and trips arrive one after
 another; a dialog does the same, its button growing out from its centre, as the floating button does. A figure that
