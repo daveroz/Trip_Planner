@@ -109,7 +109,7 @@
     if (size && size <= 16) return '';
     return `<span class="flag" aria-hidden="true"${size ? ` style="--s:${size}px"` : ''}>${esc(String(code).slice(0, 3))}</span>`;
   }
-  /** The switch, after the car's mode selector: options [{val, label}], the chosen one's cell filled in ecru (css/app.css). */
+  /** The switch, after the car's mode selector: options [{val, label}], the chosen one's cell a lighter grey (css/app.css). */
   function seg(options, current, attrs, cls) {
     const at = Math.max(0, options.findIndex((o) => String(o.val) === String(current)));
     return `<div class="seg ${cls || ''}" role="group">` +
@@ -152,7 +152,7 @@
   }
 
   /*
-   * The total, read left to right like a headline: on ecru, the figure and the other currency under it; on black, a bar of where the
+   * The total, read left to right like a headline: the figure and the other currency under it; a bar of where the
    * money goes (each section in its own colour, as on the saved trips' small bars), then a person's and a day's part
    * side by side.
    */
@@ -176,7 +176,7 @@
     }
     return `
       <section class="trip-total" aria-label="${T('Trip total')}">
-        <div class="tt-lead lead-total"><span class="tt-lbl">${T('Trip total')}</span>
+        <div class="tt-lead"><span class="tt-lbl">${T('Trip total')}</span>
         <div class="tt-head"><span class="tt-fig trip" ${n(total)} style="--len:${fig.length}">${fig}</span><span class="unit">${esc(disp)}</span></div>
         ${swap}</div>
         <div class="tt-body">${bar}
@@ -498,7 +498,7 @@
       </div>
       ${side ? '' : tripBar()}
       <section class="card sum-card" aria-label="${T('What one more adds, and the money there')}">
-        <div class="om lead-total" style="--len:${len}">${cell(T('One more day'), more.day, plural(t.days + 1, 'day'))}${cell(T('One more person'), more.person, plural(t.people + 1, 'person'), bagSave)}</div>
+        <div class="om" style="--len:${len}">${cell(T('One more day'), more.day, plural(t.days + 1, 'day'))}${cell(T('One more person'), more.person, plural(t.people + 1, 'person'), bagSave)}</div>
         <div class="sp">${split}${spend}
         </div>
       </section>
@@ -564,7 +564,7 @@
       </div>
       ${tripBar()}
       <section class="trip-total ex-total" aria-label="${T('Spent so far')}">
-        <div class="tt-lead lead-total"><span class="tt-lbl">${T('Spent so far')}</span>
+        <div class="tt-lead"><span class="tt-lbl">${T('Spent so far')}</span>
         <div class="tt-head"><span class="tt-fig num" data-n="${isFinite(spent) ? Math.round(spent) : ''}" style="--len:${fig.length}">${fig}</span><span class="unit">${esc(disp)}</span></div>
         ${of ? `<span class="ex-of">${of}</span>` : ''}</div>
         <div class="tt-body">${bar}
@@ -724,20 +724,20 @@
     const note = (say, warn, btn) => `<div class="card-note">${say ? `<p${warn ? ' class="warn"' : ''}>${say}</p>` : ''}${btn ? `<div class="actions">${btn}</div>` : ''}</div>`;
     const saveRow = row('export', T('Save a backup file'), '', ' data-key="bk-export"'), fileRow = row('import', T('Restore from a file'), '', ' data-key="bk-import"');
     if (!st) {
-      return `${head('')}<div class="card lead">${note(T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
+      return `${head('')}<div class="card">${note(T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
     }
     const off = st.busy ? ' disabled' : '';
     const setup = st.setupNeeded ? `<div class="pad"><p class="dlg-text" style="margin:0 0 8px">${T("Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:")}</p>
           <div class="code-line">${esc(st.package || '')}</div><div class="code-line">SHA-1 ${esc(st.sha1 || '')}</div></div>` : '';
     if (!st.connected) {
       const say = st.busy ? T('Working…') : st.lastError ? T("Couldn't connect: {e}", { e: esc(st.lastError) }) : T('Connect it once, then backups run on their own.');
-      return `${head(T('Not connected'))}<div class="card lead">${note(say, !st.busy && !!st.lastError,
+      return `${head(T('Not connected'))}<div class="card">${note(say, !st.busy && !!st.lastError,
         `<button class="btn lit" data-act="backup-connect"${off}>${T('Connect Google Drive')}</button>`)}${setup}${saveRow}${fileRow}</div>`;
     }
     const often = FREQ.find(([v]) => v === st.frequency) || FREQ[0];
     const say = st.busy ? T('Working…') : st.lastError ? T('Last try failed: {e}', { e: esc(st.lastError) })
       : st.last ? T('{size} in your Google Drive', { size: kb(st.lastSize || 0) }) : T('Nothing backed up yet');
-    return `${head(st.last ? esc(upFirst(ago(st.last))) : T('None yet'))}<div class="card lead">${note(say, !st.busy && !!st.lastError)}${setup}
+    return `${head(st.last ? esc(upFirst(ago(st.last))) : T('None yet'))}<div class="card">${note(say, !st.busy && !!st.lastError)}${setup}
         ${row('open', T('Automatic backups'), T(often[1]), ' data-dlg="backup-auto" data-key="bk-auto"', st.wifiOnly ? T('Wi-Fi only') : T('Any network'))}
         ${saveRow}
         ${row('open', T('Restore'), '', off + ' data-dlg="restore-from" data-key="bk-restore"')}</div>
