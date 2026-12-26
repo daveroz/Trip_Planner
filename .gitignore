@@ -1,7 +1,9 @@
 node_modules/
 .DS_Store
-# Futura 100 is a commercial typeface: keep licensed copies here, out of version control
+# Futura 100 is a licensed typeface: in the repository only locked (.github/futura100.tar.enc), unlocked into the APK
+# by the build; copies unlocked here stay out of version control
 fonts/futura100-*
+*.otf
 
 # Android build output, and never a signing key (this repository is public)
 android/.gradle/

@@ -5,12 +5,14 @@
  * Motion (start-up, page changes, switches, rings, charts) lives in js/motion.js.
  */
 
-/* Futura 100 where it is installed on the device (under its own names, so nothing asks for files that aren't
-   shipped); otherwise Jost, an open geometric face drawn after Futura, served from fonts/ */
-@font-face { font-family: 'Futura 100 Installed'; font-weight: 400; font-style: normal; src: local('Futura 100 Text Book'), local('Futura100-TextBook'); }
-@font-face { font-family: 'Futura 100 Installed'; font-weight: 500; font-style: normal; src: local('Futura 100 Text Medium'), local('Futura100-TextMedium'); }
-@font-face { font-family: 'Futura 100 Installed'; font-weight: 700; font-style: normal; src: local('Futura 100 Bold'), local('Futura100-Bold'); }
-@font-face { font-family: 'Futura 100 Figures'; font-weight: 500; font-style: normal; src: local('Futura 100 Medium'), local('Futura100-Medium'), local('Futura 100 Text Medium'), local('Futura100-TextMedium'); }
+/* Futura 100: installed on the device, or the APK's own copy (fonts/futura100-*.woff2, unlocked by the build; a
+   licensed face, so never readable in the repository); otherwise Jost, an open geometric face drawn after Futura. Every
+   size here was set in Jost, and Futura 100 draws larger at the same size (capitals 7.7% taller, words up to 10% wider),
+   so its faces are scaled to Jost's capital height: the sizes, rows and charts keep their proportions in either face */
+@font-face { font-family: 'Futura 100 Installed'; font-weight: 400; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Text Book'), local('Futura100-TextBook'), url('../fonts/futura100-text-400.woff2') format('woff2'); }
+@font-face { font-family: 'Futura 100 Installed'; font-weight: 500; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Text Medium'), local('Futura100-TextMedium'), url('../fonts/futura100-text-500.woff2') format('woff2'); }
+@font-face { font-family: 'Futura 100 Installed'; font-weight: 700; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Bold'), local('Futura100-Bold'), url('../fonts/futura100-700.woff2') format('woff2'); }
+@font-face { font-family: 'Futura 100 Figures'; font-weight: 500; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Medium'), local('Futura100-Medium'), url('../fonts/futura100-figures-500.woff2') format('woff2'); }
 @font-face { font-family: 'Jost'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/jost-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Jost'; font-weight: 500; font-style: normal; font-display: swap; src: url('../fonts/jost-latin-500-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Jost'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/jost-latin-700-normal.woff2') format('woff2'); }
@@ -29,6 +31,7 @@
   /* space and motion */
   --page: clamp(16px, 5.6vw, 24px);
   --gap: 12px;
+  --block: 16px;   /* between any two blocks down a page: a switch, a card, a chart */
   --tabbar: 72px;
   --col: 440px;
   --inset-top: max(8px, env(safe-area-inset-top));
@@ -38,7 +41,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); }
+html, body { margin: 0; background: var(--bg); -webkit-tap-highlight-color: transparent; }
 body { min-height: 100vh; min-height: 100dvh; overflow-x: hidden; color: var(--ink); font: 400 16px/1.3 var(--font);
   font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; font-synthesis: none; }
 button, input { font-family: var(--font); color: inherit; }
@@ -59,7 +62,7 @@ h1, h2, p { margin: 0; }
   background: linear-gradient(180deg, transparent, var(--bg) 40px); }
 /* the light that opens along the top when the page changes (js/motion.js) */
 .nav-sweep { position: fixed; left: 0; right: 0; top: 0; height: 1px; z-index: 8; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgb(255 255 255 / 0), #FFFFFF 35%, var(--accent) 50%, #FFFFFF 65%, rgb(255 255 255 / 0)); }
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), #FFFFFF 35%, #FFFFFF 65%, rgb(255 255 255 / 0)); }
 
 @media (min-width: 720px) {
   .shell, .tabbar, .page-shade, .page-fade, #pill-slot, .layer { zoom: 1.18; }
@@ -73,7 +76,6 @@ h1, h2, p { margin: 0; }
 
 /* ------------------------------------------------------------------ text */
 .kicker, .lbl { font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
-.lbl.b { font-weight: 700; letter-spacing: 0.1em; }
 .title { font: 700 34px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
 .sub { font: 400 14px/1.35 var(--font); color: var(--soft); margin-top: 10px; }
 .section { font: 700 13px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
@@ -87,20 +89,23 @@ h1, h2, p { margin: 0; }
 .head-words:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 4px; }
 .head-text { flex: 1; min-width: 0; }
 .head .kicker, .head .sub { display: block; }
-.head .title { margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* boxes that cut off long words also leave room for what hangs below the line (a J, a comma), padding it in and taking
+   it back out with the margin so nothing moves */
+.head .title { margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 0.3em; margin-bottom: -0.3em; }
 .head .kicker .icon { width: 12px; height: 12px; vertical-align: -1px; margin-left: 5px; color: var(--label); }
 
 /* ------------------------------------------------------------------ buttons */
-/* round icon buttons: a thin ring, the icon in light grey; pressed, a light runs once round the ring (js/motion.js) */
+/* no frames: a button sits on the switch's ground (#171717), lighter while held (#2C2C2C); the one that does the thing is
+   white. Round icon buttons are discs on the same ground; pressed, a light runs once round the edge (js/motion.js) */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 18px;
-  border: 1px solid var(--ring); border-radius: 0; background: transparent; color: var(--ink);
-  font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; }
-.btn:active { background: #181818; }
-.btn.lit { background: var(--ink); border-color: var(--ink); color: #000; }
-.btn.lit:active { background: var(--soft); border-color: var(--soft); }
+  border: 0; border-radius: 0; background: #171717; color: var(--ink);
+  font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; transition: background-color 360ms ease; }
+.btn:active { background: #2C2C2C; transition: none; }
+.btn.lit { background: var(--ink); color: #000; }
+.btn.lit:active { background: var(--soft); }
 .btn .icon { width: 17px; height: 17px; }
 .btn.round { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; flex: none; }
-.btn.round::after { content: ''; position: absolute; inset: -1px; border-radius: 50%; opacity: 0; pointer-events: none;
+.btn.round::after { content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: 0; pointer-events: none;
   background: conic-gradient(rgb(255 255 255 / 0) 0deg, rgb(255 255 255 / 0.95) 50deg, var(--accent) 70deg, rgb(255 255 255 / 0) 110deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
           mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); }
@@ -108,7 +113,7 @@ h1, h2, p { margin: 0; }
 /* the head's two buttons side by side: Back up now, then New */
 .head-acts { display: flex; gap: 10px; flex: none; }
 /* Back up now, landed: a tick in the accent for a moment */
-.btn.round.done { border-color: var(--accent); color: var(--accent); }
+.btn.round.done { color: var(--accent); }
 .btn:disabled { opacity: 0.35; cursor: default; }
 .btn:disabled:active { background: transparent; }
 
@@ -123,41 +128,30 @@ h1, h2, p { margin: 0; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
 /* ------------------------------------------------------------------ the switch, after the car's mode selector */
-/* cells stepping from black to grey, a lit frame that slides to the choice (a glint runs through it, js/motion.js),
-   the chosen word in the accent; tap a word or swipe across */
-.seg { --n: 2; --at: 0; position: relative; display: flex; height: 44px; border: 1px solid var(--edge); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.seg-pill { position: absolute; top: -1px; bottom: -1px; left: -1px; width: calc((100% + 2px) / var(--n)); border: 1px solid var(--soft);
-  background: rgb(255 255 255 / 0.06); overflow: hidden; pointer-events: none; z-index: 1;
-  transform: translateX(calc(var(--at) * 100%)); transition: transform 460ms var(--ease); }
-.seg-pill .glint, .strip-frame .glint { position: absolute; top: 0; bottom: 0; left: -45%; width: 45%; opacity: 0;
-  background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.32), rgb(255 255 255 / 0)); }
+/* every cell on one ground, no edges: only the chosen one lighter, its word in the accent at the same weight (the change
+   fades from the old cell to the new); tap a word or swipe across. Every switch and strip is 44 px tall in 12 px type */
+.seg { position: relative; display: flex; height: 44px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .seg button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 6px; border: 0;
-  background: #141414; color: var(--label); font: 500 12px/1.15 var(--font); letter-spacing: 0.1em; text-transform: uppercase;
-  transition: color 480ms ease; }
-.seg button:nth-of-type(2) { background: #1F1F1F; }
-.seg[style*='--n:3'] button:nth-of-type(1) { background: #121212; }
-.seg[style*='--n:3'] button:nth-of-type(2) { background: #1A1A1A; }
-.seg[style*='--n:3'] button:nth-of-type(3) { background: #232323; }
-.seg button[aria-pressed='true'] { color: var(--accent); font-weight: 700; }
+  background: #171717; color: var(--label); font: 500 12px/1.15 var(--font); letter-spacing: 0.1em; text-transform: uppercase;
+  transition: color 480ms ease, background-color 360ms ease; }
+.seg button[aria-pressed='true'] { color: var(--accent); background: #2C2C2C; }
 .seg button .icon { width: 16px; height: 16px; }
 .seg button:focus-visible { outline-offset: -3px; }
-.seg.sm { height: 42px; }
+/* a switch whose words would wrap or not fit closes up its letters (js/app.js fitSwitches) */
+.seg.tight button { padding: 0 2px; letter-spacing: 0.03em; }
 
 /* ------------------------------------------------------------------ the trips, side by side at the top */
-.strip { position: relative; display: flex; height: 44px; margin-bottom: 16px;
+.strip { position: relative; display: flex; height: 44px; margin-bottom: var(--block);
   overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 .strip::-webkit-scrollbar { display: none; }
-/* the cells carry the strip's edge, so the lit frame lies on it as a switch's does */
-.chip { position: relative; flex: 1 0 auto; min-width: max-content; height: 100%; padding: 0 16px; border: 0; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); color: var(--label);
-  font: 500 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; transition: color 480ms ease; }
-.chip:first-of-type { border-left: 1px solid var(--edge); }
-.chip:last-of-type { border-right: 1px solid var(--edge); }
-.chip.on { color: var(--accent); font-weight: 700; }
-.chip-name { display: inline-block; vertical-align: middle; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+/* as on a switch: every cell on one ground, only the chosen one lighter, its word in the accent; the cells share the width
+   equally, a longer word taking just the room it needs (more trips than room scroll sideways) */
+.chip { position: relative; flex: 1 1 0; min-width: max-content; height: 100%; padding: 0 8px; border: 0; background: #171717; color: var(--label);
+  font: 500 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  transition: color 480ms ease, background-color 360ms ease; }
+.chip.on { color: var(--accent); background: #2C2C2C; }
+.chip-name { display: inline-block; vertical-align: middle; max-width: 160px; overflow: hidden; text-overflow: ellipsis; padding: 0.3em 0; margin: -0.3em 0; }
 .chip:focus-visible { outline-offset: -3px; }
-.strip-frame { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border: 1px solid var(--soft); background: rgb(255 255 255 / 0.06);
-  overflow: hidden; pointer-events: none; transition: transform 460ms var(--ease), width 460ms var(--ease); }
-.strip-frame.still { transition: none; }
 
 /* ------------------------------------------------------------------ the total: a headline and a strip */
 /* the figure read left to right, the other currency under it, a bar of where the money goes (js/motion.js lights it up
@@ -179,10 +173,10 @@ button.tt-swap .icon { width: 14px; height: 14px; }
 .tt-cell { min-width: 0; padding: 12px 18px 14px; }
 .tt-cell + .tt-cell { border-left: 1px solid var(--div); }
 .tt-cell .lbl { display: block; font-size: 10px; }
-.tt-val { display: block; margin-top: 4px; font: 500 18px/1.15 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt-val { display: block; margin-top: 4px; font: 500 18px/1.15 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
 
 /* ------------------------------------------------------------------ people, days and the trip's currency: one card */
-.levers { margin-top: var(--gap); background: var(--card); }
+.levers { margin-top: var(--block); background: var(--card); }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fact { display: flex; align-items: center; gap: 6px; padding: 12px 10px 12px 16px; container-type: inline-size; }
 .fact + .fact { border-left: 1px solid var(--div); }
@@ -210,16 +204,20 @@ button.cur-row:active { background: #181818; }
 .cur-row .btn.round { pointer-events: none; }
 
 /* square monograms stand for currencies and airlines */
-.flag { --s: 44px; flex: none; display: inline-grid; place-items: center; width: var(--s); height: var(--s); border: 1px solid var(--edge);
+.flag { --s: 44px; flex: none; display: inline-grid; place-items: center; width: var(--s); height: var(--s); background: #1C1C1C;
   font: 700 calc(var(--s) * 0.25)/1 var(--font); letter-spacing: 0.08em; color: var(--ink); }
 
-.sec-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 30px 0 12px; }
+/* the one rhythm down every page: the head 20 px above what follows it, 16 px between any two blocks (a switch, a card,
+   the total), a section title 32 px below what is above it and 12 px above its block, a note 12 px under its card */
+.sec-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 15px; padding: 32px 0 12px; }
+.head + .sec-head { padding-top: 0; }
 
 /* ------------------------------------------------------------------ the sections, one open at a time */
-/* the six side by side, each its icon and its share of the trip, a switch's lit frame on the open one */
-.seg.secs { height: 58px; margin: 22px 0 var(--gap); }
-.seg.secs button { flex-direction: column; gap: 5px; padding: 0 2px; font: 500 11px/1 var(--font); letter-spacing: 0.04em; }
-.seg.secs button .icon { width: 22px; height: 22px; }
+/* the six side by side, a switch like the others (44 px, the open one's cell lighter): each its icon and its share of
+   the trip on one line */
+.seg.secs { margin: var(--block) 0; }
+.seg.secs button { gap: 5px; padding: 0 2px; font: 500 12px/1 var(--fig); letter-spacing: 0.02em; }
+.seg.secs button .icon { width: 18px; height: 18px; }
 /* the open one: its subtotal and share, a bar of its costs in its colour, how it is paid, then its costs */
 .pn-head { padding: 16px; }
 .pn-head > .lbl { display: block; }
@@ -227,13 +225,12 @@ button.cur-row:active { background: #181818; }
 .pn-head .pay { margin-top: 18px; }
 .pay { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
 .pay.one, .pay.stacked { grid-template-columns: minmax(0, 1fr); } /* stacked: the words don't fit side by side (js/app.js) */
-.chooser .seg.tight button { padding: 0 2px; font-size: 11px; letter-spacing: 0.03em; }
 .pay .field { margin-top: 0; min-width: 0; }
 .chooser { margin-top: var(--gap); }
 .pn-rows { padding: 0; border-top: 1px solid var(--div); }
-/* each cost's square, in the shade of its part of the bar; a ring for one with nothing in it yet */
+/* each cost's square, in the shade of its part of the bar; a dim one for one with nothing in it yet */
 .sq { display: inline-block; width: 8px; height: 8px; margin-right: 10px; vertical-align: 1px; }
-.sq.none { box-shadow: inset 0 0 0 1px var(--ring); }
+.sq.none { background: var(--edge); }
 .row.cost .detail { padding-left: 18px; }
 .pn-rows .value small { display: block; margin-top: 4px; font: 400 12px/1.2 var(--font); color: var(--label); }
 .pn-rows .row.add .plus { width: 18px; height: 18px; }
@@ -298,9 +295,7 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .sp-spend b { font-weight: 400; color: var(--ink); white-space: nowrap; }
 .sp-note { margin-top: 4px; text-align: right; font: 400 12px/1.35 var(--font); color: var(--label); }
 .sp-empty { font: 400 13px/1.45 var(--font); color: var(--label); }
-.sum-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 24px 0 10px; }
 .sum-head span { font: 400 13px/1.2 var(--font); color: var(--label); white-space: nowrap; }
-.sec-title { padding: 24px 0 0; }
 
 /* ------------------------------------------------------------------ expenses */
 /* what's been spent so far, read as the plan's total; a bar of each section's part against the budget, the track
@@ -314,7 +309,7 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .tt-val.over, .st-note.over, .ex-sum .fig.over { color: var(--warn); }
 /* the sections side by side, as on the plan, each with a thin bar of its budget spent along its foot */
 .ex-secs button { position: relative; }
-.ex-secs .track { position: absolute; left: 12px; right: 12px; bottom: 6px; height: 2px; }
+.ex-secs .track { position: absolute; left: 10px; right: 10px; bottom: 5px; height: 2px; }
 /* the open one: a bar of what each cost has taken against the budget, then its costs, each with what was paid, what is
    left of its budget, and a bar of the one against the other */
 .ex-parts { height: 6px; display: flex; gap: 2px; }
@@ -328,37 +323,44 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .track span { display: block; height: 100%; background: var(--soft); transform-origin: 0 50%; }
 .track.over span { background: var(--warn); }
 /* the cost's dialog: its budget, what's been spent and what's left, side by side over its bar */
-.ex-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--sunk); border: 1px solid var(--edge); }
+.ex-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #171717; }
 .ex-sum > div { min-width: 0; padding: 12px 12px 10px; }
 .ex-sum > div + div { border-left: 1px solid var(--div); }
 .ex-sum .lbl { display: block; font-size: 10px; }
-.ex-sum .fig { display: block; margin-top: 6px; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-sum .fig { display: block; margin-top: 6px; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
 .ex-sum .track { grid-column: 1 / -1; margin: 2px 12px 12px; }
 .add-pay { display: flex; align-items: center; gap: 10px; }
 .add-pay .well { flex: 1; min-width: 0; }
 .pays .row .btn.round { width: 38px; height: 38px; min-height: 38px; }
 
 /* ------------------------------------------------------------------ trips */
-.trip-list { display: grid; gap: var(--gap); }
+.trip-list { display: grid; gap: var(--block); }
 .trip-tile { position: relative; display: flex; gap: 12px; padding: 16px; background: var(--card); }
-.trip-tile.on { box-shadow: inset 0 0 0 1px var(--soft); }
+/* the open trip: its card a step lighter, as a chosen switch cell is (no frame), and the accent tick by its name */
+.trip-tile { transition: background-color 360ms ease; }
+.trip-tile.on { background: #1C1C1C; }
 .trip-open { all: unset; cursor: pointer; flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .trip-open:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 4px; }
 .trip-open .city { display: flex; align-items: center; gap: 8px; font: 700 17px/1.15 var(--font); letter-spacing: 0.04em; text-transform: uppercase; }
-.trip-open .city span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trip-open .city span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
 .trip-open .city .check { width: 15px; height: 15px; color: var(--accent); }
 .trip-open .tdetail { margin-top: 6px; font: 400 13px/1.4 var(--font); color: var(--soft); }
 .trip-open .stat { margin-top: 14px; display: flex; align-items: baseline; gap: 8px; }
-.trip-open .stat .fig { font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trip-open .stat .fig { font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
 .mini { margin-top: 14px; height: 4px; display: flex; gap: 2px; }
 .mini span { min-width: 2px; }
 .trip-actions { display: flex; flex-direction: column; gap: 8px; }
 
 /* ------------------------------------------------------------------ inputs */
-.well { display: block; width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid var(--edge); border-radius: 0; outline: none;
-  background: var(--sunk); color: var(--ink); font: 400 16px/1.4 var(--font); }
+/* a box to type in: no frame, a ground a step lighter than a button's and a bar along its foot, the sign of a box to
+   type in (a box that only shows a figure has none); while typing in it the bar turns clay and the ground lightens */
+.well { display: block; width: 100%; min-height: 48px; padding: 12px 14px; border: 0; border-radius: 0; outline: none;
+  background: #1C1C1C; box-shadow: inset 0 -2px 0 var(--ring); color: var(--ink); font: 400 16px/1.4 var(--font);
+  transition: background-color 360ms ease, box-shadow 360ms ease; }
 .well::placeholder { color: var(--tick); }
-.well:focus, .well:focus-within { border-color: var(--accent); }
+.well:focus, .well:focus-within { background: #242424; box-shadow: inset 0 -2px 0 var(--accent); }
+/* boxes on the same ground that are tapped, not typed in (a count with − and +, the airline to pick): no bar */
+.well.stepper, .well.pick, .well.stepper:focus-within, .well.pick:focus { box-shadow: none; }
 .well::selection, .well input::selection { background: rgb(193 139 104 / 0.4); }
 .row .well.inline { width: 112px; flex: none; min-height: 44px; padding: 10px 12px; text-align: right; }
 .row .suffix { flex: none; min-width: 10px; margin-left: -4px; font: 400 13px/1 var(--font); color: var(--soft); }
@@ -377,7 +379,7 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
   padding: max(6vh, calc(var(--inset-top) + 12px)) 0 24px; overflow-y: auto; }
 .layer[hidden] { display: none; }
 .layer .dim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.72); }
-.layer .dialog { position: relative; width: min(92vw, 410px); padding: 20px 16px 16px; background: var(--card); border: 1px solid var(--edge); outline: none; }
+.layer .dialog { position: relative; width: min(92vw, 410px); padding: 20px 16px 16px; background: var(--card); outline: none; }
 .dhead { margin: 0 2px 16px; }
 .dhead .title { font-size: 22px; letter-spacing: 0.04em; margin: 0; }
 .dhead .sub { margin-top: 6px; font-size: 13px; }
@@ -395,25 +397,25 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .stepper .name { font: 400 16px/1.25 var(--font); color: var(--ink); }
 .stepper .detail { font: 400 13px/1.4 var(--font); color: var(--soft); }
 .stepper .count { min-width: 30px; text-align: center; font: 500 20px/1 var(--fig); color: var(--ink); }
-.result { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 14px 16px; background: var(--sunk); border: 1px solid var(--edge); }
+.result { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 14px 16px; background: #171717; }
 .result .math { flex: 1; min-width: 0; font: 400 13px/1.45 var(--font); color: var(--soft); }
 .result .fig { font-size: 20px; white-space: nowrap; }
-.estimates { margin-top: 12px; padding: 2px 0; background: var(--sunk); border: 1px solid var(--edge); }
+.estimates { margin-top: 12px; padding: 2px 0; background: #171717; }
 .estimates .row { min-height: 0; padding: 10px 14px; }
 .estimates .row + .row::before { left: 14px; right: 14px; }
 .estimates .name { font-size: 14px; }
-.estimates .row.on .name { color: var(--accent); font-weight: 700; }
+.estimates .row.on .name { color: var(--accent); }
 .estimates .row.on::after { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; background: var(--accent); }
 .value.stack { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; line-height: 1; }
 .value.stack small { font: 400 12px/1 var(--font); color: var(--soft); }
 .dnote { font: 400 13px/1.5 var(--font); color: var(--label); padding: 12px 2px 0; margin: 0; }
 .explain { display: grid; gap: 8px; }
-.explain .ex { padding: 14px; background: var(--sunk); border: 1px solid var(--edge); }
-.explain .ex.on { border-color: var(--soft); }
+.explain .ex { padding: 14px; background: #171717; }
+.explain .ex.on { background: #2C2C2C; }
 .explain .lbl { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--ink); }
 .explain .lbl .icon { width: 15px; height: 15px; color: var(--soft); }
 .explain p { margin: 0; font: 400 14px/1.5 var(--font); color: var(--soft); }
-.route-wrap { margin: 0 0 var(--gap); }
+.route-wrap { margin: 0 0 var(--block); }
 .layer .route-wrap { margin: 12px 0 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .actions .btn { flex: 1 1 auto; }
@@ -432,11 +434,11 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .tabbar button .icon { width: 22px; height: 22px; }
 .tabbar button[aria-selected='true'] { color: var(--ink); font-weight: 700; }
 .tabbar .glide { position: absolute; top: -1px; left: 0; width: 20%; height: 2px; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgb(255 255 255 / 0), #FFFFFF 30%, var(--accent) 50%, #FFFFFF 70%, rgb(255 255 255 / 0)); }
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), #FFFFFF 30%, #FFFFFF 70%, rgb(255 255 255 / 0)); }
 @media (min-width: 1180px) { .tabbar .glide { width: 25%; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .seg-pill, .seg button, .chip, .strip-frame, .tabbar button { transition: none; }
+  .seg button, .chip, .tabbar button { transition: none; }
   .pill.working .icon { animation: none; }
 }
 @media print {

@@ -73,6 +73,14 @@ public, and `.gitignore` keeps `*.keystore` out.
 
 Each run's summary prints the APK's signing certificate (SHA-1 and SHA-256), so you can check that it's your key.
 
+### The typeface
+
+One more secret unlocks Futura 100, the app's typeface: a licensed font, so it is never readable in the repository.
+`.github/futura100.tar.enc` holds its four cuts (Text Book, Text Medium, Bold, and Medium for figures, with Latin
+Extended-A, so names like Łódź and Kraków draw in it too) locked with AES-256, and **FUTURA100_KEY** (one short line,
+the same key as Budgetwise's) is the key the build uses to unlock them into the APK. The build checks each font comes
+out whole. Without the key the APK shows Jost, as the web app does.
+
 ### Google Drive backups
 
 Like a chat app's backups: connect a Google account once, on the Trips page, and the app keeps a copy of every trip
@@ -270,15 +278,22 @@ you will normally see. The Android app gets Wise's live rate.
 
 ## Look and motion
 
-Black and steps of grey for every surface, square edges, round icon buttons and bold capitals for titles. Colour
-appears only where it means something, from one palette: the accent (clay, `#C18B68`) on a chosen switch and on the
-open trip's name, and one colour a category on the plan's bar and each saved trip's small bar.
+Black and steps of grey for every surface, square edges, round icon buttons and bold capitals for titles. Nothing has
+a frame: what you can tap sits on a lighter ground (`#171717`), and what is chosen or held on a lighter one still
+(`#2C2C2C`); the open trip's card is a step lighter than the others. A box you type in has a grey bar along its foot,
+clay while you type. Colour appears only where it means something, from one palette: the accent (clay, `#C18B68`) on a
+chosen switch's word and by the open trip's name, and one colour a category on the plan's bar and each saved trip's
+small bar.
 
 - **The plan's total** reads left to right like a headline, with the other currency under it: tap "≈ 13,804 EUR" to
   show every figure in that currency. Under it, a bar of where the money goes (each section in its own colour, as on
   the saved trips' small bars, named with its share in the key) and a strip with a person's and a day's part.
   People, days and the trip's currency sit together in one card below, the things that change the total.
-- **Switches** step from black to grey, cell by cell; a lit frame slides to the choice. Tap a word or swipe across.
+- **Switches** and the strips of trips and sections: every cell on one ground, the chosen one lighter with its word
+  in clay at the same weight, the change fading from one cell to the next. Every one is 44 px tall in 12 px type, and
+  a switch whose words would wrap closes up its letters. Tap a word or swipe across.
+- **Spacing:** one rhythm down every page: 20 px under the head, 16 px between any two blocks (a strip, a card, the
+  total), a section's title 32 px under what is above it and 12 px over its block, a note 12 px under its card.
 - **The open section** shows what it is made of: a bar with a part for each cost, each a step of the section's
   colour family from light to dark (clay to dark rust, dusty blue to deep navy, sage to deep olive, sand to taupe,
   cognac to dark rust, taupe to espresso; `FAMILIES` in `js/data.js`), matching the square beside each cost.
@@ -288,8 +303,12 @@ open trip's name, and one colour a category on the plan's bar and each saved tri
 The motion (`js/motion.js`) follows the car's lights. At start-up the total counts up while the bar of where the
 money goes lights up from the left, part after part; on the summary, what one more day and one more person would add
 count up while the bar of before you go and while you're there lights up. Pages rise from the bottom while a light
-opens along the top and glides along the tab bar. A glint runs through a switch, a light runs once round a pressed
-round button, and bars light up from the left. The plan's start-up and the summary's both end 1.2 s after your finger
+opens along the top and glides along the tab bar, in white. A light runs once round a pressed round button, and bars
+light up from the left. Beside the lights, a page puts itself together: its title wipes in behind a soft edge, its
+small type lights up, a section's figure comes into focus as it counts, and its rows and trips arrive one after
+another; a dialog does the same, its button growing out from its centre, as the floating button does. A figure that
+changes where it stands (a person added, a cost typed) rolls from what it showed to what it shows. The strips have no
+motion of their own: they rise with the page, as the cards do. The plan's start-up and the summary's both end 1.2 s after your finger
 touches the screen: the counts' last figures and every part of the bar together. The expenses' start-up ends then
 too: what's been spent counts up while its bar lights up, and each cost's bar of spent against budget fills from the
 left (those below the fold once they scroll into view); a section picked there comes in as the plan's does. With "reduce motion" on, nothing moves.
@@ -298,8 +317,10 @@ Buttons and switches answer with a light tick under the finger: in the app it is
 kind its keyboard gives), so it follows Settings, Sound and vibration, and needs no permission. A switch ticks only
 when its choice moves, and a held stepper ticks with each step.
 
-The font is Futura 100 when it is installed on the device, and otherwise Jost (bundled, SIL OFL; see
-`fonts/JOST-OFL.txt`). Futura 100 is not redistributed.
+The font is Futura 100: in the APK, its own copy (unlocked by the build, see "The typeface"), or one installed on the
+device; otherwise Jost (bundled, SIL OFL; see `fonts/JOST-OFL.txt`). Futura 100 draws larger than Jost at the same
+size, so it is scaled to Jost's capital height (`size-adjust: 92.8%`) and every size, row and bar keeps its
+proportions in either face. Futura 100 is never readable in the repository.
 
 ## Files
 

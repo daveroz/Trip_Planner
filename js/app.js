@@ -109,10 +109,10 @@
     if (size && size <= 16) return '';
     return `<span class="flag" aria-hidden="true"${size ? ` style="--s:${size}px"` : ''}>${esc(String(code).slice(0, 3))}</span>`;
   }
-  /** The switch, after the car's mode selector: options [{val, label}], a lit frame on the chosen one. */
+  /** The switch, after the car's mode selector: options [{val, label}], the chosen one's cell lighter (css/app.css). */
   function seg(options, current, attrs, cls) {
     const at = Math.max(0, options.findIndex((o) => String(o.val) === String(current)));
-    return `<div class="seg ${cls || ''}" style="--n:${options.length};--at:${at}" role="group"><span class="seg-pill" aria-hidden="true"><span class="glint"></span></span>` +
+    return `<div class="seg ${cls || ''}" role="group">` +
       options.map((o, i) => `<button type="button" ${attrs} data-val="${esc(o.val)}" aria-pressed="${i === at}"${o.aria ? ` aria-label="${esc(o.aria)}"` : ''}>${o.label}</button>`).join('') + '</div>';
   }
   const moneyWell = (cur, attrs, value, placeholder) =>
@@ -123,7 +123,7 @@
 
   // ---------------------------------------------------------------- state
   // sec: the section open on the plan; exSec: the one open on the Expenses page
-  const ui = { tab: 'plan', dialog: null, scroll: {}, frame: null, sec: 'flights', exSec: 'flights' };
+  const ui = { tab: 'plan', dialog: null, scroll: {}, sec: 'flights', exSec: 'flights' };
   const wideMQ = matchMedia('(min-width: 1180px)');
   let r = null; // the active trip, computed
 
@@ -135,13 +135,11 @@
   const tabOrder = () => (wideMQ.matches ? ['plan', 'expenses', 'trips', 'rates'] : ['plan', 'summary', 'expenses', 'trips', 'rates']);
 
   // ---------------------------------------------------------------- the plan
-  /** The saved trips side by side, cells stepping from black to grey; a lit frame sits on the open one. */
+  /** The saved trips side by side on one ground, the open one's cell lighter (css/app.css). */
   function tripBar() {
-    const cur = S.active.id, n = S.trips.length;
-    const shade = (i) => { const v = (n < 2 ? 0x14 : Math.round(0x12 + ((0x23 - 0x12) * i) / (n - 1))).toString(16).padStart(2, '0'); return `#${v}${v}${v}`; };
-    const chips = S.trips.map((x, i) => `<button class="chip${x.id === cur ? ' on' : ''}" data-act="switch-trip" data-id="${esc(x.id)}" data-key="chip-${esc(x.id)}" aria-pressed="${x.id === cur}" style="background:${shade(i)}"><span class="chip-name">${esc(x.name.trim() || T('New trip'))}</span></button>`).join('');
-    const f = ui.frame; // where the frame was last placed, so a redraw leaves it there (placeFrames moves it)
-    return `<nav class="strip" data-key="strip" aria-label="${T('Your trips')}">${chips}<span class="strip-frame" data-key="strip-frame" aria-hidden="true"${f ? ` style="transform:translateX(${f.x}px);width:${f.w}px"` : ''}><span class="glint"></span></span></nav>`;
+    const cur = S.active.id;
+    const chips = S.trips.map((x, i) => `<button class="chip${x.id === cur ? ' on' : ''}" data-act="switch-trip" data-id="${esc(x.id)}" data-key="chip-${esc(x.id)}" aria-pressed="${x.id === cur}"><span class="chip-name">${esc(x.name.trim() || T('New trip'))}</span></button>`).join('');
+    return `<nav class="strip" data-key="strip" aria-label="${T('Your trips')}">${chips}</nav>`;
   }
 
   /** Brings the open trip's chip into view, in the middle of the strip where it can. */
@@ -151,23 +149,6 @@
       if (!on || strip.scrollWidth <= strip.clientWidth) return;
       strip.scrollTo({ left: on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
     });
-  }
-
-  /** Puts each visible strip's lit frame on its open trip: gliding there, or straight there the first time. */
-  function placeFrames() {
-    for (const strip of $$('.strip')) {
-      if (!strip.offsetParent) continue; // on a hidden page
-      const on = $('.chip.on', strip), fr = $('.strip-frame', strip);
-      if (!on || !fr) continue;
-      const x = on.offsetLeft, w = on.offsetWidth;
-      ui.frame = { x, w };
-      if (fr.style.width === w + 'px' && fr.style.transform === `translateX(${x}px)`) continue;
-      const first = !fr.style.width;
-      if (first) fr.classList.add('still');
-      fr.style.transform = `translateX(${x}px)`;
-      fr.style.width = w + 'px';
-      if (first) { void fr.offsetWidth; fr.classList.remove('still'); }
-    }
   }
 
   /*
@@ -243,7 +224,7 @@
       </div>
       ${sectionStrip()}
       ${renderPanel(t, catOf(ui.sec) || D.CATEGORIES[0])}
-      <p class="hint" style="padding-top:18px">${T('~ marks an estimate from typical airline and platform fees: tap it to put in the real price. Switching a section between {home} and {trip} converts its prices at the market rate, so only the fee changes.', { home: esc(h), trip: esc(t.currency) })}</p>`;
+      <p class="hint">${T('~ marks an estimate from typical airline and platform fees: tap it to put in the real price. Switching a section between {home} and {trip} converts its prices at the market rate, so only the fee changes.', { home: esc(h), trip: esc(t.currency) })}</p>`;
   }
 
   const rowName = (row) => (row.kind === 'item' ? row.item.name || T('Untitled cost') : T(row.name));
@@ -262,16 +243,16 @@
   const shareOf = (id) => (r.totalHome > 0 && isFinite(r.sections[id].home) ? r.sections[id].home / r.totalHome : 0);
 
   /**
-   * The six sections side by side, each its icon and its share of the trip, cells stepping from black to grey; the lit
-   * frame sits on the open one and slides to the next, as a switch's does (tap one, or swipe across).
+   * The six sections side by side, each its icon and its share of the trip, on one ground; the open one's cell is lighter,
+   * as on a switch (tap one, or swipe across).
    */
   function sectionStrip() {
-    const n = D.CATEGORIES.length, at = Math.max(0, D.CATEGORIES.findIndex((c) => c.id === ui.sec));
+    const at = Math.max(0, D.CATEGORIES.findIndex((c) => c.id === ui.sec));
     const cells = D.CATEGORIES.map((c, i) => {
-      const v = Math.round(0x12 + ((0x23 - 0x12) * i) / (n - 1)).toString(16).padStart(2, '0'), p = pct(shareOf(c.id));
-      return `<button type="button" data-act="pick-sec" data-val="${c.id}" aria-pressed="${i === at}" aria-label="${esc(T('{name}, {p} of the trip', { name: T(c.name), p }))}" style="background:#${v}${v}${v}">${icon(c.icon)}<span>${p}</span></button>`;
+      const p = pct(shareOf(c.id));
+      return `<button type="button" data-act="pick-sec" data-val="${c.id}" aria-pressed="${i === at}" aria-label="${esc(T('{name}, {p} of the trip', { name: T(c.name), p }))}">${icon(c.icon)}<span>${p}</span></button>`;
     }).join('');
-    return `<nav class="seg secs" data-key="secs" style="--n:${n};--at:${at}" aria-label="${T('Sections')}"><span class="seg-pill" aria-hidden="true"><span class="glint"></span></span>${cells}</nav>`;
+    return `<nav class="seg secs" data-key="secs" aria-label="${T('Sections')}">${cells}</nav>`;
   }
 
   /*
@@ -517,8 +498,8 @@
         <div class="sp">${split}${spend}
         </div>
       </section>
-      ${before.ids.length ? `<div class="sum-head"><h2 class="section">${T('Before you go')}</h2><span>${T('Booked from home')}</span></div>${list(before, false)}` : ''}
-      ${there.ids.length ? `<div class="sum-head"><h2 class="section">${T("While you're there")}</h2><span>${num(there.amount, there.cur)} ${esc(there.cur)}</span></div>${list(there, true)}` : ''}
+      ${before.ids.length ? `<div class="sec-head sum-head"><h2 class="section">${T('Before you go')}</h2><span>${T('Booked from home')}</span></div>${list(before, false)}` : ''}
+      ${there.ids.length ? `<div class="sec-head sum-head"><h2 class="section">${T("While you're there")}</h2><span>${num(there.amount, there.cur)} ${esc(there.cur)}</span></div>${list(there, true)}` : ''}
       ${cashAbroad ? `<p class="hint">${cashHint(cashAbroad)}</p>` : ''}`;
   }
 
@@ -590,7 +571,7 @@
       </section>
       ${expenseStrip(a)}
       ${renderExPanel(catOf(ui.exSec) || D.CATEGORIES[0], a)}
-      <p class="hint" style="padding-top:18px">${T("Budgets are the plan's. Amounts are in the currency each section is priced in, and the totals at the top in {cur}, with the card fee or the cash rate as planned.", { cur: esc(disp) })}</p>`;
+      <p class="hint">${T("Budgets are the plan's. Amounts are in the currency each section is priced in, and the totals at the top in {cur}, with the card fee or the cash rate as planned.", { cur: esc(disp) })}</p>`;
   }
 
   /**
@@ -598,14 +579,14 @@
    * it (past the budget, in the warning colour); the lit frame sits on the open one. Tap one, or swipe across.
    */
   function expenseStrip(a) {
-    const n = D.CATEGORIES.length, at = Math.max(0, D.CATEGORIES.findIndex((c) => c.id === ui.exSec));
+    const at = Math.max(0, D.CATEGORIES.findIndex((c) => c.id === ui.exSec));
     const cells = D.CATEGORIES.map((c, i) => {
-      const x = a.sections[c.id], v = Math.round(0x12 + ((0x23 - 0x12) * i) / (n - 1)).toString(16).padStart(2, '0');
+      const x = a.sections[c.id];
       const p = x.budget > 0 ? pct(x.spent / x.budget) : '—';
       const label = x.budget > 0 ? T('{name}, {p} of its budget spent', { name: T(c.name), p }) : T('{name}, nothing planned', { name: T(c.name) });
-      return `<button type="button" data-act="pick-exsec" data-val="${c.id}" aria-pressed="${i === at}" aria-label="${esc(label)}" style="background:#${v}${v}${v}">${icon(c.icon)}<span>${p}</span>${track(x.spent, x.budget)}</button>`;
+      return `<button type="button" data-act="pick-exsec" data-val="${c.id}" aria-pressed="${i === at}" aria-label="${esc(label)}">${icon(c.icon)}<span>${p}</span>${track(x.spent, x.budget)}</button>`;
     }).join('');
-    return `<nav class="seg secs ex-secs" data-key="ex-secs" style="--n:${n};--at:${at}" aria-label="${T('Sections')}"><span class="seg-pill" aria-hidden="true"><span class="glint"></span></span>${cells}</nav>`;
+    return `<nav class="seg secs ex-secs" data-key="ex-secs" aria-label="${T('Sections')}">${cells}</nav>`;
   }
 
   /*
@@ -727,7 +708,7 @@
     } else {
       drive = driveCard(st);
     }
-    return `<div class="sec-head" style="padding-top:8px"><h2 class="section">${T('Google Drive backup')}</h2></div>
+    return `<div class="sec-head"><h2 class="section">${T('Google Drive backup')}</h2></div>
       <div class="card">${drive}</div>
       <p class="hint">${T('Like a chat app: a copy of every trip goes to your own Google Drive, in a Trip planner folder, as often as you choose. Android also keeps it in its own phone backup.')}</p>
       <div class="sec-head"><h2 class="section">${T('Backup file')}</h2></div>
@@ -771,26 +752,26 @@
     const errText = (e) => String(e).replace('Daily rates', T('Daily rates')).replace('no answer', T('no answer'));
     return `
       <div class="head"><div class="head-text"><span class="kicker">${T('Trip planner')}</span><h1 class="title">${T('Rates')}</h1><p class="sub">${T("From the same sources as Worldly's converter")}</p></div>${backupBtn()}</div>
-      <h2 class="section sec-title" style="padding-top:8px">${T('Home currency')}</h2>
-      <div class="card list" style="margin-top:10px">
+      <div class="sec-head"><h2 class="section">${T('Home currency')}</h2></div>
+      <div class="card list">
         <button class="row" data-act="open" data-dlg="currency" data-for="home">${flag(h)}<div class="words"><div class="name">${esc(curName(h, c.name))}</div><div class="detail">${esc(h)}</div></div>${icon('chevron', { cls: 'chev' })}</button>
       </div>
       <p class="hint">${T('Totals add up in it, and what you pay in it carries no fee.')}</p>
-      <h2 class="section sec-title">${T('This trip')}</h2>
-      <div class="card list" style="margin-top:10px">
+      <div class="sec-head"><h2 class="section">${T('This trip')}</h2></div>
+      <div class="card list">
         <button class="row" data-act="open" data-dlg="currency" data-for="trip">${flag(t.currency)}<div class="words"><div class="name">${esc(curName(t.currency, tc.name))}</div><div class="detail">${esc(t.currency)} · ${esc(t.name)}</div></div><span class="value">${t.currency === h ? '' : price(r.rate(t.currency, h), h) + ' ' + esc(h)}</span>${icon('chevron', { cls: 'chev' })}</button>
       </div>
       ${t.currency === h ? '' : `
-      <h2 class="section sec-title">${T('Rate used')}</h2>
-      <div style="margin-top:10px">${seg([{ val: 'live', label: icon('wave') + T('Market') }, { val: 'manual', label: icon('pencil') + T('Your own') }], t.rateMode, 'data-act="rate-mode"')}</div>
-      ${t.rateMode === 'manual' ? `<div class="card list" style="margin-top:var(--gap)"><div class="row"><div class="words"><div class="name">${T('1 {cur} in {home}', { cur: esc(t.currency), home: esc(h) })}</div><div class="detail">${T('As your bank quotes it (market {rate})', { rate: price(market, h) })}</div></div><input class="well inline" inputmode="decimal" autocomplete="off" data-num data-target="trip" data-field="manualRate" value="${shown(t.manualRate)}" placeholder="${shown(roundTo(market, h))}" aria-label="${T('Your rate')}"></div></div>` : ''}
+      <div class="sec-head"><h2 class="section">${T('Rate used')}</h2></div>
+      <div>${seg([{ val: 'live', label: icon('wave') + T('Market') }, { val: 'manual', label: icon('pencil') + T('Your own') }], t.rateMode, 'data-act="rate-mode"')}</div>
+      ${t.rateMode === 'manual' ? `<div class="card list" style="margin-top:var(--block)"><div class="row"><div class="words"><div class="name">${T('1 {cur} in {home}', { cur: esc(t.currency), home: esc(h) })}</div><div class="detail">${T('As your bank quotes it (market {rate})', { rate: price(market, h) })}</div></div><input class="well inline" inputmode="decimal" autocomplete="off" data-num data-target="trip" data-field="manualRate" value="${shown(t.manualRate)}" placeholder="${shown(roundTo(market, h))}" aria-label="${T('Your rate')}"></div></div>` : ''}
       <p class="hint">${t.rateMode === 'manual' ? T("Your rate is used for card payments, with the card fee on top. Cash uses the exchange house's rate below.") : T("Market: the mid-market rate, as Worldly shows it. Card payments add your bank's fee; cash uses the exchange house's rate below.")}</p>`}
-      <h2 class="section sec-title">${T('Card fee')}</h2>
-      <div class="card list" style="margin-top:10px"><div class="row"><div class="words"><div class="name">${T("Your bank's fee")}</div><div class="detail">${T('Added to card purchases in another currency')}</div></div><input class="well inline" inputmode="decimal" autocomplete="off" data-num data-target="settings" data-field="cardFee" value="${shown(S.settings.cardFee)}" placeholder="0" aria-label="${T('Card fee, percent')}"><span class="suffix">%</span></div></div>
-      <h2 class="section sec-title">${T('Cash')}</h2>
+      <div class="sec-head"><h2 class="section">${T('Card fee')}</h2></div>
+      <div class="card list"><div class="row"><div class="words"><div class="name">${T("Your bank's fee")}</div><div class="detail">${T('Added to card purchases in another currency')}</div></div><input class="well inline" inputmode="decimal" autocomplete="off" data-num data-target="settings" data-field="cardFee" value="${shown(S.settings.cardFee)}" placeholder="0" aria-label="${T('Card fee, percent')}"><span class="suffix">%</span></div></div>
+      <div class="sec-head"><h2 class="section">${T('Cash')}</h2></div>
       ${cashSection(t)}
-      <h2 class="section sec-title">${T('Live data')}</h2>
-      <div class="card list" style="margin-top:10px">
+      <div class="sec-head"><h2 class="section">${T('Live data')}</h2></div>
+      <div class="card list">
         <div class="row"><span class="dot${srcDot}"></span><div class="words"><div class="name">${srcName}</div><div class="detail">${srcDetail}</div></div></div>
         <div class="row"><span class="dot${live ? '' : ' off'}"></span><div class="words"><div class="name">${T('Wise live rate')}</div><div class="detail">${live ? T('Mid-market {cur} right now · {when}', { cur: esc(t.currency), when: ago(live) }) : T("Wise didn't answer this page, so the daily rate is used")}</div></div></div>
         ${st.error ? `<div class="row"><span class="dot attention"></span><div class="words"><div class="name">${T('Last refresh')}</div><div class="detail">${T('{error}. The last rates stay in use.', { error: esc(errText(st.error)) })}</div></div></div>` : ''}
@@ -851,8 +832,8 @@
   /** The Rates page's cash part: the route for this trip, then the rates it uses. */
   function cashSection(t) {
     const route = cashRouteSeg(t), rows = cashRows(t);
-    return `${route ? `<div class="route-wrap" style="margin-top:10px">${route}</div>` : ''}
-      <div class="card list"${route ? '' : ' style="margin-top:10px"'}>${rows}
+    return `${route ? `<div class="route-wrap">${route}</div>` : ''}
+      <div class="card list">${rows}
         <button class="row" data-act="open" data-dlg="fees" data-pay="cash">${icon('info', { cls: 'lead' })}<div class="words"><div class="name">${T('How cash and card compare')}</div><div class="detail">${T("Today's rate for 1 {cur} each way", { cur: esc(t.currency) })}</div></div>${icon('chevron', { cls: 'chev' })}</button></div>
       <p class="hint">${route ? T('How you get cash for {name}. ', { name: esc(t.name) }) : ''}${cashNote(t)}</p>`;
   }
@@ -1152,31 +1133,34 @@
     renderTabs();
     renderPill();
     renderDialog(t);
-    placeFrames();
     fitSwitches();
     watchParts();
+    rollChanged();
   }
 
-  /** Whether a switch cell's words (and icon) are wider than the room inside it. */
+  /** Whether a switch cell's words (and icon) are wider than the room inside it, or have wrapped onto a second line. */
   function tight(btn) {
     const cs = getComputedStyle(btn), range = document.createRange();
     range.selectNodeContents(btn);
     // the page's zoom (on a wide screen) is in the rectangles but not in clientWidth: measure both alike
-    const k = btn.offsetWidth ? btn.getBoundingClientRect().width / btn.offsetWidth : 1;
-    return range.getBoundingClientRect().width > (btn.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * k + 0.5;
+    const k = btn.offsetWidth ? btn.getBoundingClientRect().width / btn.offsetWidth : 1, words = range.getBoundingClientRect();
+    return words.width > (btn.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * k + 0.5 || words.height > parseFloat(cs.fontSize) * 1.8 * k;
   }
   /**
-   * The open section's switches fit their words: price in and paid by sit side by side when they fit, else one under
-   * the other (Spanish's TARJETA and EFECTIVO on a phone), and the stay platforms close up their letters when they must.
+   * Switches fit their words: the open section's price in and paid by sit side by side when they fit, else one under
+   * the other (Spanish's TARJETA and EFECTIVO on a phone), and any switch on view closes up its letters when its words
+   * would otherwise wrap or not fit (Spanish's CADA NOCHE in a dialog on a small phone).
    */
   function fitSwitches() {
     const panel = $('#page-plan .sec-panel');
-    if (!panel || !panel.offsetParent) return; // on a hidden page: fitted when it shows
-    for (const pay of $$('.pay:not(.one)', panel)) {
-      pay.classList.remove('stacked');
-      if ($$('.seg button', pay).some(tight)) pay.classList.add('stacked');
+    if (panel && panel.offsetParent) { // on a hidden page: fitted when it shows
+      for (const pay of $$('.pay:not(.one)', panel)) {
+        pay.classList.remove('stacked');
+        if ($$('.seg button', pay).some(tight)) pay.classList.add('stacked');
+      }
     }
-    for (const sw of $$('.chooser .seg', panel)) {
+    for (const sw of $$('.page:not([hidden]) .seg:not(.secs), #side .seg, #layer:not([hidden]) .seg')) {
+      if (!sw.offsetParent) continue;
       sw.classList.remove('tight');
       if ($$('button', sw).some(tight)) sw.classList.add('tight');
     }
@@ -1195,7 +1179,10 @@
       const busy = R.state.loading;
       html = `<button class="pill float-pill${busy ? ' working' : ''}" data-act="refresh">${busy ? T('Refreshing') : T('Refresh')} ${icon('refresh', { w: 2 })}</button>`;
     }
+    const had = $('#pill-slot .pill');
     morph($('#pill-slot'), html);
+    // it grows out from its centre as it appears (with its page, or as a dialog over it closes)
+    if (html && !had) MO.spread($('#pill-slot .pill'), 260, 480);
   }
 
   function renderDialog(t) {
@@ -1216,6 +1203,11 @@
       MO.pageIn($('.dialog', layer), 0);
       countIn($('.dialog', layer), 120, 720, true);
       fillIn($('.dialog', layer), 120, 720, true);
+      // and it puts itself together: its title wipes in, its parts arrive one after another, its button grows out
+      MO.wipe($('#dlg-title', layer), 40, 520);
+      const parts = $$('#dlg-body > *', layer);
+      MO.cascade(parts, 90, Math.min(50, 300 / Math.max(1, parts.length)), 380);
+      MO.spread($('#dlg-body .actions .btn.lit', layer), 320, 420, 0);
       const first = ui.dialog.focus && $(ui.dialog.focus, layer);
       requestAnimationFrame(() => (first || $('.dialog', layer)).focus({ preventScroll: true }));
     }
@@ -1250,13 +1242,45 @@
     const bar = $('.ex-parts', panel);
     if (bar) spentParts(bar, 150, 950);
   }
-  /** What a page does as it comes into view, after rising: its amounts count up. */
+  /** What a page does as it comes into view, after rising: its amounts count up, and it puts itself together. */
   function arrive(tab) {
     const page = $('#page-' + tab);
     if (tab === 'plan') bootHero();
     if (tab === 'summary') summaryIn(page);
     else if (tab === 'expenses') expensesIn(page);
     else countIn(page, 300, MO.SETTLED);
+    assemble(page);
+  }
+  const inView = (el) => { const b = el.getBoundingClientRect(), y = lift(el); return b.height > 0 && b.top - y < viewFloor() && b.bottom - y > 0; };
+  /*
+   * A page putting itself together beside the lights (js/motion.js, "a screen assembling itself"): its title wipes in,
+   * its small type lights up (the strips have no motion of their own: they rise with the page as the cards do), the
+   * figures in view that don't start up with the total come into focus as they count, and the rows and trips in view
+   * arrive one after another. Done by SETTLED.
+   */
+  function assemble(page) {
+    if (!page) return;
+    MO.wipe($('.head .title', page), 60, 640);
+    MO.light($$('.head .kicker, .head .sub', page).filter(inView), 140, 90);
+    MO.light($$('.sec-head .section, .sec-head > span, .pn-head > .lbl, .pn-head .field > .lbl', page).filter(inView), 200, 50);
+    MO.focus($$('.st-fig .fig, .trip-open .stat .fig', page).filter(inView), 300, 560);
+    const items = $$('.card .row, .trip-list > *', page).filter(inView), step = Math.min(55, 320 / Math.max(1, items.length - 1));
+    MO.cascade(items, 380, step, 420);
+  }
+  /*
+   * A figure that changes where it stands (a person added, a cost typed, a dialog closed on a new amount) rolls from what
+   * it showed to what it shows. Not while a dialog is open: the page behind it waits, and rolls once it closes. A page or
+   * section coming in counts from nothing instead (countIn), which takes over from this.
+   */
+  const lastShown = new WeakMap();
+  function rollChanged() {
+    if (ui.dialog) return;
+    for (const el of $$('.page:not([hidden]) [data-n], #side [data-n]')) {
+      const n = +el.dataset.n, was = lastShown.get(el);
+      lastShown.set(el, n);
+      if (was == null || was === n || el.dataset.n === '' || !isFinite(n) || !isFinite(was)) continue;
+      MO.countUp(el, fmtOf(el), 0, 600, was);
+    }
   }
   /*
    * The main amounts count up from nothing as a page, a section or a dialog comes in (`.num`, see num): those in view
@@ -1274,7 +1298,20 @@
     const bar = $('#tabbar'), box = bar && bar.getBoundingClientRect();
     return box && box.height > 0 && box.top > window.innerHeight / 2 ? box.top : window.innerHeight;
   }
-  /** Runs `now` for an element in view (or for every one, `all`), else holds `later` until half of it is in view. */
+  /**
+   * How far down an element still shows from where it will rest, in px: a page coming in is still rising (js/motion.js
+   * pageIn, rise) when what is in view is decided, so where it shows then is lower than where it lands.
+   */
+  function lift(el) {
+    let y = 0;
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const tf = getComputedStyle(a).transform;
+      if (tf && tf !== 'none') y += new DOMMatrixReadOnly(tf).m42;
+    }
+    return y;
+  }
+  /** Runs `now` for an element in view where it will rest (or for every one, `all`), else holds `later` until half of
+   *  it is in view. */
   function whenShown(el, all, floor, now, later) {
     if (!figIO && !all && 'IntersectionObserver' in window) {
       figIO = new IntersectionObserver((es) => {
@@ -1286,9 +1323,9 @@
       }, { threshold: 0.5, rootMargin: `0px 0px -${Math.max(0, Math.round(window.innerHeight - floor))}px 0px` });
     }
     if (heldFigs.has(el)) { heldFigs.delete(el); figIO.unobserve(el); }
-    const r = el.getBoundingClientRect();
+    const r = el.getBoundingClientRect(), y = all ? 0 : lift(el);
     if (!(r.height > 0)) return; // not shown
-    if (all || !figIO || (r.top < floor && r.bottom > 0)) now();
+    if (all || !figIO || (r.top - y < floor && r.bottom - y > 0)) now();
     else { heldFigs.set(el, MO.hold(later)); figIO.observe(el); }
   }
   function countIn(root, delay, end, all) {
@@ -1326,13 +1363,15 @@
     MO.ignite(bar.children, delay, step, (i) => end - delay - i * step);
   }
   // the open section's bar lights up once as it comes into view, and again for each trip opened
+  let lastTap = -Infinity; // when the last tap that changed something happened (js/app.js act)
   let litParts = new WeakSet();
   const partsIO = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting || litParts.has(e.target)) continue;
       litParts.add(e.target);
       partsIO.unobserve(e.target);
-      lightParts(e.target, 120, 1100); // done within 1.2 s, however many costs
+      // done within 1.2 s, however many costs: of the tap, when a tap just now brought it in (another trip opened)
+      MO.at(performance.now() - lastTap < 500 ? lastTap : NaN, () => lightParts(e.target, 120, 1100));
     }
   }) : null;
   /**
@@ -1459,7 +1498,7 @@
   function act(el, e) {
     const a = el.dataset.act, t = trip();
     // when the tap happened: the motion it starts is timed from then, however long the redraw takes
-    const tap = tappedAt(el, e);
+    const tap = lastTap = tappedAt(el, e);
     switch (a) {
       case 'tab': {
         const to = el.dataset.tab, from = ui.tab;
@@ -1641,9 +1680,13 @@
         centreChip(true);
         relightParts();
         const page = $('#page-' + ui.tab);
-        MO.glint($('.strip-frame', page));
         MO.at(tap, () => {
           MO.rise(Array.from(page.children).slice(2, 10), 60);
+          for (const bar of $$('.parts', page).filter(inView)) {
+            litParts.add(bar);
+            if (partsIO) partsIO.unobserve(bar);
+            lightParts(bar, 120, 1100);
+          }
           arrive(ui.tab);
           if (wideMQ.matches) summaryIn($('#side'));
         });
@@ -1759,12 +1802,10 @@
     feelTap(el, e);
     const round = e.target.closest('.btn.round');
     if (round && !round.disabled) MO.ring(round);
-    const sw = el.closest('.seg');
     act(el, e);
-    if (sw && sw.isConnected) MO.glint($('.seg-pill', sw));
   });
 
-  // a switch can be swiped across: the lit frame moves one place towards the swipe
+  // a switch can be swiped across: the choice moves one place towards the swipe
   let swipe = null;
   document.addEventListener('pointerdown', (e) => {
     const sw = e.target.closest && e.target.closest('.seg');
@@ -1783,7 +1824,6 @@
     if (!next || next === btns[at] || next.disabled || (ui.dialog && !sw.closest('.layer'))) return;
     feel('switch');
     act(next, e);
-    if (sw.isConnected) MO.glint($('.seg-pill', sw));
   });
   document.addEventListener('pointercancel', () => { swipe = null; });
 
@@ -1872,7 +1912,7 @@
   });
 
   wideMQ.addEventListener('change', render);
-  window.addEventListener('resize', () => { placeFrames(); fitSwitches(); });
+  window.addEventListener('resize', fitSwitches);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSwitches); // measured again in the app's own type
   R.onChange(() => render());
   window.addEventListener('pagehide', () => S.saveNow());
@@ -1887,7 +1927,6 @@
   }
   render();
   centreChip(false);
-  placeFrames();
   MO.pageIn($('#page-' + ui.tab));
   arrive(ui.tab);
   if (wideMQ.matches) summaryIn($('#side'));
