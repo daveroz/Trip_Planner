@@ -309,13 +309,15 @@ test('cash route edge cases: dollar trips, dollar homes, home-currency trips', (
   assert.equal(s.cashRate, null);
 });
 
-test("each section's colour family starts at its lamp and keeps to the palette", () => {
+test("each section's colour family holds its lamp, and no two sections share a colour", () => {
   D.CATEGORIES.forEach((c, i) => {
     const f = D.FAMILIES[c.id];
     assert.ok(Array.isArray(f) && f.length >= 3, c.id);
-    assert.equal(f[0], D.LAMPS[i], c.id);
+    assert.ok(f.includes(D.LAMPS[i]), c.id);
     f.forEach((h) => assert.match(h, /^#[0-9A-F]{6}$/));
   });
+  const all = Object.values(D.FAMILIES).flat();
+  assert.equal(new Set(all).size, all.length);
 });
 
 /** A made-up trip to Lisbon: 2 people, 8 days, flights and the stay booked in pesos, the rest in euros by card. */

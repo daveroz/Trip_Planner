@@ -2,7 +2,7 @@
 
 Plan what a trip will cost before you go: flights, stays, food, getting around, experiences and insurance. Each section
 says whether you pay in your own currency or theirs, by card or in cash. The total shows in either currency, for the
-whole group, a person or a day. It is built on the **Trip** tab of `Finance_Book_2.xlsx`, in a black-and-grey style
+whole group, a person or a day. It is built on the **Trip** tab of `Finance_Book_2.xlsx`, in Nova's black, ecru and burnt sienna
 with the car's lights in its motion.
 
 ## Run it
@@ -281,14 +281,20 @@ you will normally see. The Android app gets Wise's live rate.
 
 ## Look and motion
 
-Black and steps of grey for every surface, square edges, round buttons (a disc for an icon, a pill for words, the
-shape of the floating New trip), bold capitals for a page's title and
-medium capitals for a section's. Nothing has
-a frame: what you can tap sits on a lighter ground (`#171717`), and what is chosen or held on a lighter one still
-(`#2C2C2C`); the open trip's card is a step lighter than the others. A box you type in has a grey bar along its foot,
-clay while you type. Colour appears only where it means something, from one palette: the accent (clay, `#C18B68`) on a
-chosen switch's word and by the open trip's name, and one colour a category on the plan's bar and each saved trip's
-small bar.
+Nova's colours, 60 / 30 / 10, muted and earthy. The ground is dark (60%): the page black, its cards and buttons a step or
+two up from it, in a warm black. Ecru is its opposite (30%, with the open section's colour): the words and figures, the tab
+bar, a switch's chosen cell, and the total a page leads with. Burnt sienna (`#8B5333`) is the accent (10% at most): the
+chosen cell of a strip and the floating button; its lighter step, clay (`#C18B68`), draws lines and words on black, such
+as what went over its budget. It is never a section's colour.
+
+Square edges, round buttons (a disc for an icon, a pill for words), bold capitals for a page's title and medium capitals
+for a section's. Nothing has a frame: what you can tap sits on a lighter ground (`#1B1A17`), what is held on a lighter one
+still (`#36332D`); the open trip's card is a step lighter than the others. A box you type in has a bar along its foot,
+clay while you type.
+
+Each section has one family of colour, on every bar and on its own total: flights navy, stays ochre, food olive, getting
+around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Bars stay on the black. All
+twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 
 - **The plan's total** reads left to right like a headline, with the other currency under it: tap "≈ 13,804 EUR" to
   show every figure in that currency. Under it, a bar of where the money goes (each section in its own colour, as on
@@ -299,21 +305,21 @@ small bar.
   more day and one more person) at 20, and a list's sum beside its title at 16, the same size as the rows it adds up.
   The trip's total alone is bold, the one figure the whole plan adds up to. The currency beside one is quiet,
   in the labels' grey, and each sits 12 px under its label.
-- **Switches** and the strips of trips and sections: every cell on one ground, the chosen one lighter with its word
-  in clay at the same weight, the change fading from one cell to the next. Every one is 44 px tall in 12 px type, and
-  a switch whose words would wrap closes up its letters. Tap a word or swipe across.
+- **Switches** and the strips of trips and sections: every cell on one ground, the chosen one filled at the same weight,
+  ecru with a black word in a switch, burnt sienna with an ecru one in a strip, the change fading from one cell to the
+  next. Every one is 44 px tall in 12 px type, and a switch whose words would wrap closes up its letters. Tap a word or
+  swipe across.
 - **Spacing:** one rhythm down every page: 20 px under the head, 16 px between any two blocks (a strip, a card, the
   total), a section's title 32 px under what is above it and 12 px over its block, a note 12 px under its card.
 - **The open section** shows what it is made of: a bar with a part for each cost, each a step of the section's
-  colour family from light to dark (clay to dark rust, dusty blue to deep navy, sage to deep olive, sand to taupe,
-  cognac to dark rust, taupe to espresso; `FAMILIES` in `js/data.js`), matching the square beside each cost.
-- **The categories' colours:** clay, slate, sage, sand, rust and taupe, one a category and fixed, on the plan's bar
-  and each saved trip's small bar.
+  colour family from light to dark (`FAMILIES` in `js/data.js`), matching the square beside each cost.
+- **The categories' colours:** navy, ochre, olive, spruce, plum and stone, one a category and fixed, on the plan's bar
+  and each saved trip's small bar: the six steps that stay furthest apart, to colour-blind eyes too.
 
 The motion (`js/motion.js`) follows the car's lights. At start-up the total counts up while the bar of where the
 money goes lights up from the left, part after part; on the summary, what one more day and one more person would add
 count up while the bar of before you go and while you're there lights up. Pages rise from the bottom while a light
-opens along the top and glides along the tab bar, in white. A light runs once round a pressed round button, and bars
+opens along the top and glides along the tab bar, in ecru and sienna. A light runs once round a pressed round button, and bars
 light up from the left. Beside the lights, a page puts itself together: its title wipes in behind a soft edge, its
 small type lights up, a section's figure comes into focus as it counts, and its rows and trips arrive one after
 another; a dialog does the same, its button growing out from its centre, as the floating button does. A figure that
