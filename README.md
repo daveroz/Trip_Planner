@@ -278,7 +278,8 @@ you will normally see. The Android app gets Wise's live rate.
 
 ## Look and motion
 
-Black and steps of grey for every surface, square edges, round icon buttons, bold capitals for a page's title and
+Black and steps of grey for every surface, square edges, round buttons (a disc for an icon, a pill for words, the
+shape of the floating New trip), bold capitals for a page's title and
 medium capitals for a section's. Nothing has
 a frame: what you can tap sits on a lighter ground (`#171717`), and what is chosen or held on a lighter one still
 (`#2C2C2C`); the open trip's card is a step lighter than the others. A box you type in has a grey bar along its foot,
