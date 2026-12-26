@@ -483,6 +483,8 @@
         <div class="sp-note">${t.people > 1 ? T('{a} a day for {people} · {b} for {days}', { a, people: t.people, b, days }) : T('{b} for {days}', { b, days })}</div>`;
     }
     const list = (g, there) => `<div class="card list">${g.ids.map((id) => summaryRow(t, id, there)).join('')}</div>`;
+    // each part's sum beside its title, in its own currency, as Budgetwise's sections show theirs
+    const secSum = (g) => `<span class="sec-sum">${num(g.amount, g.cur)}<small>${esc(g.cur)}</small></span>`;
     const cashAbroad = r.payments.find((p) => p.pay === 'cash' && p.cur !== h);
     return `
       <div class="head">
@@ -498,8 +500,8 @@
         <div class="sp">${split}${spend}
         </div>
       </section>
-      ${before.ids.length ? `<div class="sec-head sum-head"><h2 class="section">${T('Before you go')}</h2><span>${T('Booked from home')}</span></div>${list(before, false)}` : ''}
-      ${there.ids.length ? `<div class="sec-head sum-head"><h2 class="section">${T("While you're there")}</h2><span>${num(there.amount, there.cur)} ${esc(there.cur)}</span></div>${list(there, true)}` : ''}
+      ${before.ids.length ? `<div class="sec-head"><h2 class="section">${T('Before you go')}</h2>${secSum(before)}</div>${list(before, false)}` : ''}
+      ${there.ids.length ? `<div class="sec-head"><h2 class="section">${T("While you're there")}</h2>${secSum(there)}</div>${list(there, true)}` : ''}
       ${cashAbroad ? `<p class="hint">${cashHint(cashAbroad)}</p>` : ''}`;
   }
 
@@ -1262,8 +1264,8 @@
     if (!page) return;
     MO.wipe($('.head .title', page), 60, 640);
     MO.light($$('.head .kicker, .head .sub', page).filter(inView), 140, 90);
-    MO.light($$('.sec-head .section, .sec-head > span, .pn-head > .lbl, .pn-head .field > .lbl', page).filter(inView), 200, 50);
-    MO.focus($$('.st-fig .fig, .trip-open .stat .fig', page).filter(inView), 300, 560);
+    MO.light($$('.sec-head .section, .sec-head > span:not(.sec-sum), .pn-head > .lbl, .pn-head .field > .lbl', page).filter(inView), 200, 50);
+    MO.focus($$('.st-fig .fig, .trip-open .stat .fig, .sec-head .sec-sum', page).filter(inView), 300, 560);
     const items = $$('.card .row, .trip-list > *', page).filter(inView), step = Math.min(55, 320 / Math.max(1, items.length - 1));
     MO.cascade(items, 380, step, 420);
   }

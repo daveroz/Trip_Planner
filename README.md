@@ -155,8 +155,8 @@ done, connecting says so and shows the two values to register.
 - **Summary:** one card that starts with what one more day and one more person would add to the total. Under it,
   quieter, the split between what's booked from home and what's spent there (a bar, with each part's amount and
   share), and the money a person needs a day there, in the trip's currency. Below the card, the sections in two
-  lists, before you go and while you're there, each in the currency it's paid in, with how it's paid and, for what's
-  spent there, its part a day, a night or a person. Each saved trip shows a small bar of its own on its tile.
+  lists, before you go and while you're there, each with its sum beside its title in the currency it's paid in, with
+  how it's paid and, for what's spent there, its part a day, a night or a person. Each saved trip shows a small bar of its own on its tile.
 - **Expenses:** the plan as it goes, after the Summary: what you have paid against what you planned. At the top,
   what's been spent so far, a bar of each section's part of it against the budget (past the budget, a mark where it
   ended), then the budget and what's left of it, or how far over it went. Below, laid out as the plan is, the six
@@ -289,6 +289,10 @@ small bar.
   show every figure in that currency. Under it, a bar of where the money goes (each section in its own colour, as on
   the saved trips' small bars, named with its share in the key) and a strip with a person's and a day's part.
   People, days and the trip's currency sit together in one card below, the things that change the total.
+- **Totals** are drawn as Budgetwise draws them, in the figures' cut at medium weight, never bold: a tab's main total
+  (the trip's, what's been spent) at 34 px, a section's or a saved trip's at 30, two side by side (a person and a day,
+  one more day and one more person) at 20, and a list's sum beside its title at 15. The currency beside one is quiet,
+  in the labels' grey, and each sits 12 px under its label.
 - **Switches** and the strips of trips and sections: every cell on one ground, the chosen one lighter with its word
   in clay at the same weight, the change fading from one cell to the next. Every one is 44 px tall in 12 px type, and
   a switch whose words would wrap closes up its letters. Tap a word or swipe across.

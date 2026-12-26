@@ -272,7 +272,7 @@
     'Paid before you go {a}, spent there {b}': 'Pagado antes de viajar {a}, gastado allá {b}',
     'Spending money there': 'Dinero para gastar allá', '{amount} a person a day': '{amount} por persona al día',
     '{a} a day for {people} · {b} for {days}': '{a} al día para {people} · {b} en {days}', '{b} for {days}': '{b} en {days}',
-    'Before you go': 'Antes de viajar', 'Booked from home': 'Reservado desde casa', "While you're there": 'Durante el viaje',
+    'Before you go': 'Antes de viajar', "While you're there": 'Durante el viaje',
     'Card, in {cur} · no fees': 'Tarjeta, en {cur} · sin comisiones', 'Cash, in {cur} · no fees': 'Efectivo, en {cur} · sin comisiones',
     '{amount} a day': '{amount} al día', '{amount} a night': '{amount} por noche', '{amount} a person': '{amount} por persona',
     'card, +{pct}% fee': 'tarjeta, +{pct}% de comisión', 'card, no fees': 'tarjeta, sin comisiones', 'cash, no fees': 'efectivo, sin comisiones',
