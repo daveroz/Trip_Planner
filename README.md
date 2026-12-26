@@ -331,8 +331,8 @@ another; a dialog does the same, its button growing out from its centre, as the 
 changes where it stands (a person added, a cost typed) rolls from what it showed to what it shows. The strips have no
 motion of their own: they rise with the page, as the cards do. The plan's start-up and the summary's both end 1.2 s after your finger
 touches the screen: the counts' last figures and every part of the bar together. The expenses' start-up ends then
-too: what's been spent counts up while its bar lights up, and each cost's bar of spent against budget fills from the
-left (those below the fold once they scroll into view); a section picked there comes in as the plan's does. With "reduce motion" on, nothing moves.
+too: what's been spent counts up while its bar lights up, and so does each cost's bar of spent
+against budget (those below the fold once they scroll into view); a section picked there comes in as the plan's does. With "reduce motion" on, nothing moves.
 
 Buttons and switches answer with a light tick under the finger: in the app it is the phone's own touch feedback (the
 kind its keyboard gives), so it follows Settings, Sound and vibration, and needs no permission. A switch ticks only

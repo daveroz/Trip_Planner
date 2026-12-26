@@ -1164,7 +1164,6 @@
     renderPill();
     renderDialog(t);
     fitSwitches();
-    watchParts();
     rollChanged();
   }
 
@@ -1232,7 +1231,7 @@
       document.body.style.overflow = 'hidden';
       MO.pageIn($('.dialog', layer), 0);
       countIn($('.dialog', layer), 120, 720, true);
-      fillIn($('.dialog', layer), 120, 720, true);
+      lightBars($('.dialog', layer), 'panel', true);
       // and it puts itself together: its title wipes in, its parts arrive one after another, its button grows out
       MO.wipe($('#dlg-title', layer), 40, 520);
       const parts = $$('#dlg-body > *', layer);
@@ -1249,33 +1248,25 @@
   /** What one more day and one more person add count up, and the bar of before you go and while you're there lights up;
    *  the amounts under them count up too. */
   const summaryIn = (root) => { MO.summary(root, money); countIn(root, 300, MO.SETTLED); };
-  /** What's been spent so far counts up and its bar lights up from the left, part after part; each cost's bar of what
-   *  was paid against its budget fills from the left, all of it landing as the other pages' start-ups do. */
+  /** What's been spent so far counts up and its bar lights up from the left, part after part, and so does each cost's
+   *  bar of what was paid against its budget, all of it landing as the other pages' start-ups do. */
   function expensesIn(root) {
     countIn(root, 300, MO.SETTLED);
-    fillIn(root, 300, MO.SETTLED);
-    for (const bar of $$('.ex-bar, .ex-parts', root)) spentParts(bar, 315, MO.SETTLED);
+    lightBars(root, 'page');
   }
-  /** A bar of what's been spent lights up from the left, part after part (not the budget left), landing at `end`. */
-  function spentParts(bar, delay, end) {
-    const parts = $$(':scope > span:not(.rest)', bar), step = Math.min(80, 420 / Math.max(1, parts.length));
-    MO.ignite(parts, delay, step, (i) => end - delay - i * step);
-  }
-  /** The Expenses page's section just picked comes in as the plan's does, settled by 1 s from the tap: its words and
-   *  costs rise, its figures count up, its bars fill and its bar of what's been paid lights up from the left. */
+  /** The Expenses page's section just picked comes in as the plan's does, settled by 0.9 s from the tap: its words and
+   *  costs rise, its figures count up and its bars light up from the left. */
   function exPanelIn(panel) {
     if (!panel) return;
     MO.rise($$('.pn-lead > h2, .pn-lead > .st-fig, .pn-lead > .st-note', panel), 0);
-    MO.rise($$('.pn-rows > .row', panel).slice(0, 8), 90);
-    countIn(panel, 60, 820);
-    fillIn(panel, 60, 820);
-    const bar = $('.ex-parts', panel);
-    if (bar) spentParts(bar, 150, 950);
+    MO.rise($$('.pn-rows > .row', panel).slice(0, 8), 60);
+    countIn(panel, 100, 900);
+    lightBars(panel, 'panel');
   }
   /** What a page does as it comes into view, after rising: its amounts count up, and it puts itself together. */
   function arrive(tab) {
     const page = $('#page-' + tab);
-    if (tab === 'plan') bootHero();
+    if (tab === 'plan') { bootHero(); lightBars(page, 'page'); }
     if (tab === 'summary') summaryIn(page);
     else if (tab === 'expenses') expensesIn(page);
     else countIn(page, 300, MO.SETTLED);
@@ -1366,15 +1357,19 @@
       whenShown(el, all, floor, () => MO.countUp(el, fmtOf(el), delay, end - MO.EARLY - delay), () => MO.countUp(el, fmtOf(el), 0, 700));
     }
   }
-  /** The bars of what was paid against a budget (.track) fill from the left the same way, landing at `end`. */
-  function fillIn(root, delay, end, all) {
+  /**
+   * Every bar of a page or a section lights up from the left with a flash (js/motion.js SPEED): a bar in parts part after
+   * part (not the budget left), the thin ones of what was paid against a budget one after another. Those in view land
+   * together (or every one, `all`: a dialog's); the rest wait until half of them is scrolled into view.
+   */
+  function lightBars(root, when, all) {
     if (!root) return;
-    const floor = viewFloor();
-    for (const el of $$('.track', root)) {
-      const bar = el.firstElementChild;
-      if (!bar || !(parseFloat(bar.style.width) > 0)) continue;
-      whenShown(el, all, floor, () => MO.fill([bar], delay, 0, end - delay), () => MO.fill([bar], 0, 0, 700));
+    const floor = viewFloor(), thin = $$('.track', root).filter((el) => el.firstElementChild && parseFloat(el.firstElementChild.style.width) > 0);
+    for (const bar of $$('.parts, .ex-bar, .ex-parts', root)) {
+      const parts = $$(':scope > :not(.rest)', bar);
+      whenShown(bar, all, floor, () => MO.lightBar(parts, when), () => MO.lightBar(parts, 'seen'));
     }
+    thin.forEach((el, i) => whenShown(el, all, floor, () => MO.lightThin(el.firstElementChild, when, MO.thinWait(i, thin.length)), () => MO.lightThin(el.firstElementChild, 'seen')));
   }
   /** Moving to another page: it rises from the bottom, a light opens along the top and glides along the tab bar. */
   function goTo(tab, from) {
@@ -1387,47 +1382,16 @@
     }
     arrive(tab);
   }
-  /** A section's bar lights up from the left, part after part, every part landing at `end` ms (from `delay`). */
-  function lightParts(bar, delay, end) {
-    const n = bar.children.length, step = Math.min(80, 420 / Math.max(1, n));
-    MO.ignite(bar.children, delay, step, (i) => end - delay - i * step);
-  }
-  // the open section's bar lights up once as it comes into view, and again for each trip opened
-  let lastTap = -Infinity; // when the last tap that changed something happened (js/app.js act)
-  let litParts = new WeakSet();
-  const partsIO = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting || litParts.has(e.target)) continue;
-      litParts.add(e.target);
-      partsIO.unobserve(e.target);
-      // done within 1.2 s, however many costs: of the tap, when a tap just now brought it in (another trip opened)
-      MO.at(performance.now() - lastTap < 500 ? lastTap : NaN, () => lightParts(e.target, 120, 1100));
-    }
-  }) : null;
   /**
-   * The section just picked comes in, all of it settled by 1 s from the tap: its words and costs rise, its figure
+   * The section just picked comes in, all of it settled by 0.9 s from the tap: its words and costs rise, its figure
    * counts up and its bar lights up from the left.
    */
   function panelIn(panel) {
     if (!panel) return;
     MO.rise($$('.pn-lead > h2, .pn-lead > .st-fig, .pn-lead > .st-note, .pn-lead > .st-explain', panel), 0);
-    MO.rise($$('.pn-rows > .row', panel).slice(0, 8), 90);
-    countIn(panel, 60, 820); // its figure and its costs
-    const bar = $('.parts', panel);
-    if (!bar) return;
-    litParts.add(bar);
-    if (partsIO) partsIO.unobserve(bar);
-    lightParts(bar, 150, 950);
-  }
-  function watchParts() {
-    if (!partsIO) return;
-    for (const p of $$('.parts')) if (!litParts.has(p)) partsIO.observe(p);
-  }
-  function relightParts() {
-    if (!partsIO) return;
-    litParts = new WeakSet();
-    partsIO.disconnect();
-    watchParts();
+    MO.rise($$('.pn-rows > .row', panel).slice(0, 8), 60);
+    countIn(panel, 100, 900); // its figure and its costs
+    lightBars(panel, 'panel');
   }
   /** A stepped number rolls up into place. */
   function rollValue(field) {
@@ -1505,7 +1469,6 @@
     if (id) S.open(id);
     ui.tab = 'plan'; ui.scroll.plan = 0;
     render(); window.scrollTo(0, 0); centreChip(false);
-    relightParts();
     MO.at(tap, () => {
       goTo('plan', from);
       if (wideMQ.matches) summaryIn($('#side'));
@@ -1528,7 +1491,7 @@
   function act(el, e) {
     const a = el.dataset.act, t = trip();
     // when the tap happened: the motion it starts is timed from then, however long the redraw takes
-    const tap = lastTap = tappedAt(el, e);
+    const tap = tappedAt(el, e);
     switch (a) {
       case 'tab': {
         const to = el.dataset.tab, from = ui.tab;
@@ -1708,15 +1671,9 @@
         render();
         window.scrollTo(0, 0);
         centreChip(true);
-        relightParts();
-        const page = $('#page-' + ui.tab);
+            const page = $('#page-' + ui.tab);
         MO.at(tap, () => {
           MO.rise(Array.from(page.children).slice(2, 10), 60);
-          for (const bar of $$('.parts', page).filter(inView)) {
-            litParts.add(bar);
-            if (partsIO) partsIO.unobserve(bar);
-            lightParts(bar, 120, 1100);
-          }
           arrive(ui.tab);
           if (wideMQ.matches) summaryIn($('#side'));
         });
