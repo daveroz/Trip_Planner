@@ -102,14 +102,13 @@
   const SETTLED = 1200;
   // figures land this much before what moves beside them, so their last digit is never seen to change after it has stopped
   const EARLY = 40;
-  const SUM = { words: 120, count: 225, bar: 315, barStep: 70, keys: 420, spend: 480 };
-  const until = (start, step) => (i) => SETTLED - start - i * step; // the duration that ends piece i at SETTLED
+  const SUM = { words: 120, count: 300, keys: 420, spend: 480 };
   function summary(root, format) {
     if (!root) return;
     for (const w of root.querySelectorAll('.om-cell .lbl, .om-note')) play(w, fadeIn, { duration: 300, easing: 'ease', delay: SUM.words });
     for (const f of root.querySelectorAll('.om-fig')) play(f, lightUp, { duration: 390, easing: 'ease', delay: SUM.count });
     for (const f of root.querySelectorAll('.om-n')) countUp(f, format, SUM.count, SETTLED - EARLY - SUM.count);
-    ignite(root.querySelectorAll('.sp-bar span'), SUM.bar, SUM.barStep, until(SUM.bar, SUM.barStep));
+    lightBar(root.querySelectorAll('.sp-bar span'), 'page');
     Array.from(root.querySelectorAll('.sp-key')).forEach((k, i) => play(k, fadeIn, { duration: 300, easing: 'ease', delay: SUM.keys + i * 40 }));
     for (const s of root.querySelectorAll('.sp-spend, .sp-note')) play(s, fadeIn, { duration: 300, easing: 'ease', delay: SUM.spend });
   }
@@ -120,7 +119,7 @@
    * the summary's does; the key and the strip under it come in. The count and every part of the bar land together at
    * SETTLED, as the summary's do, so the plan's start-up ends 1.2 s after the tap.
    */
-  const TOTAL = { words: 120, fig: 300, bar: 315, barStep: 70, keys: 420, strip: 480 };
+  const TOTAL = { words: 120, fig: 300, keys: 420, strip: 480 };
   function total(root, format) {
     if (!root) return;
     for (const w of root.querySelectorAll('.tt-lbl, .tt-head .unit')) play(w, fadeIn, { duration: 300, easing: 'ease', delay: TOTAL.words });
@@ -128,7 +127,7 @@
     play(fig, lightUp, { duration: 390, easing: 'ease', delay: TOTAL.fig });
     countUp(fig, format, TOTAL.fig, SETTLED - EARLY - TOTAL.fig);
     play(root.querySelector('.tt-swap'), fadeIn, { duration: 300, easing: 'ease', delay: TOTAL.fig + 60 });
-    ignite(root.querySelectorAll('.tt-bar span'), TOTAL.bar, TOTAL.barStep, until(TOTAL.bar, TOTAL.barStep));
+    lightBar(root.querySelectorAll('.tt-bar span'), 'page');
     Array.from(root.querySelectorAll('.tt-keys > span')).forEach((k, i) => play(k, fadeIn, { duration: 300, easing: 'ease', delay: TOTAL.keys + i * 40 }));
     for (const w of root.querySelectorAll('.tt-cell .lbl')) play(w, fadeIn, { duration: 300, easing: 'ease', delay: TOTAL.strip });
     for (const v of root.querySelectorAll('.tt-val')) {
@@ -175,14 +174,30 @@
   // ---------------------------------------------------------------- charts
   // a duration in ms, or for each bar its own: (i) => ms
   const lasting = (duration, i, ms) => typeof duration === 'function' ? duration(i) : duration || ms;
-  /** Bars light up one after another, left to right, with a brief bright flash. */
+  /** The flash every chart starts with: it comes in bright, is whole a little past halfway, and settles to its own colours. */
+  const flash = (from, whole) => [{ ...from, filter: 'brightness(2.6)' }, { ...whole, filter: 'brightness(2.2)', offset: 0.55 }, { ...whole, filter: 'brightness(1)' }];
+  /** Bars light up one after another, left to right, with that flash. */
   function ignite(spans, delay, step, duration) {
-    Array.from(spans).forEach((s, i) => play(s, [{ transform: 'scaleX(0)', filter: 'brightness(2.6)' }, { transform: 'scaleX(1)', filter: 'brightness(2.2)', offset: 0.55 },
-      { transform: 'scaleX(1)', filter: 'brightness(1)' }], { duration: lasting(duration, i, 760), easing: LAND, delay: (delay || 0) + i * (step == null ? 110 : step) }));
+    Array.from(spans).forEach((s, i) => play(s, flash({ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }),
+      { duration: lasting(duration, i, 760), easing: LAND, delay: (delay || 0) + i * (step == null ? 110 : step) }));
   }
-  /** Bars fill from the left. */
-  function fill(spans, delay, step, duration) {
-    Array.from(spans).forEach((s, i) => play(s, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: lasting(duration, i, 820), easing: LAND, delay: (delay || 0) + i * (step == null ? 90 : step) }));
+  /*
+   * Every chart starts at the same speed (Nova visual rules, chapter 11): with its page from 380 ms, landing at SETTLED;
+   * with a section just picked from 160, landing at 900; scrolled into view, at once, in 700. A bar's parts light at most
+   * 80 ms apart, all within the first half; thin bars down a page at most 40 apart, all within 360.
+   */
+  const SPEED = { page: [380, SETTLED], panel: [160, 900], seen: [0, 700] };
+  /** The parts of one bar light up from the left, part after part, all landing together. `when` is one of SPEED's. */
+  function lightBar(parts, when) {
+    const n = parts.length, [from, end] = SPEED[when], step = Math.min(80, (end - from) / 2 / Math.max(1, n));
+    ignite(parts, from, step, (i) => end - from - i * step);
+  }
+  /** How long the thin bar `i` of `n` down a page waits after the first. */
+  const thinWait = (i, n) => i * Math.min(40, 360 / Math.max(1, n));
+  /** One thin bar lights up the same way, `wait` ms after the first. */
+  function lightThin(bar, when, wait) {
+    const [from, end] = SPEED[when];
+    ignite([bar], from + (wait || 0), 0, end - from - (wait || 0));
   }
 
   // ---------------------------------------------------------------- a screen assembling itself
@@ -222,6 +237,6 @@
       { duration: duration || 480, easing: LAND, delay: delay || 0 });
   }
 
-  root.Motion = { at, hold, total, summary, countUp, pageIn, rise, navigate, ring, roll, ignite, fill, still, SETTLED, EARLY,
+  root.Motion = { at, hold, total, summary, countUp, pageIn, rise, navigate, ring, roll, ignite, lightBar, lightThin, thinWait, still, SETTLED, EARLY,
     wipe, light, focus, cascade, spread };
 })(typeof window !== 'undefined' ? window : globalThis);
