@@ -140,7 +140,7 @@
 
     // trips
     'Open {name}': 'Abrir {name}', 'saved {when}': 'guardado {when}', 'Duplicate {name}': 'Duplicar {name}',
-    'Delete {name}': 'Eliminar {name}', '{trips} saved on this device': '{trips} guardados en este dispositivo',
+    'Delete {name}': 'Eliminar {name}', '{trips} saved on this device': '{trips} en este dispositivo',
     'Tap a trip to plan it. Each one keeps its own people, days, currency and costs; totals here are in {home}.':
       'Toca un viaje para planearlo. Cada uno guarda sus propias personas, días, moneda y gastos; aquí los totales están en {home}.',
     'Saved trips': 'Viajes guardados',
@@ -309,6 +309,14 @@
       'Ese archivo no es una copia de seguridad de viajes. Guarda una en la página Viajes e inténtalo de nuevo.',
 
     // Google Drive backups (the Android app)
+    'Backups': 'Copias', 'Android only': 'Solo en Android', 'Save a backup file': 'Guardar un archivo de copia',
+    'Not connected': 'Sin conectar', 'Connect it once, then backups run on their own.': 'Conéctala una vez y las copias se hacen solas.',
+    'Last backup': 'Última copia', 'None yet': 'Ninguna aún', '{size} in your Google Drive': '{size} en tu Google Drive',
+    'Nothing backed up yet': 'Aún no se ha copiado nada', 'Back up': 'Copia automática', 'Network': 'Red',
+    'Restore from Google Drive': 'Restaurar de Google Drive', 'Signed in as {a}': 'Con la cuenta {a}',
+    'Signed in to Google Drive': 'Conectado a Google Drive',
+    'Off: it backs up only when you tap Back up now.': 'Nunca: solo copia cuando tocas Copiar ahora.',
+    "Wi-Fi only waits for Wi-Fi, so it won't use mobile data.": 'Solo Wi-Fi espera al Wi-Fi, así no usa datos móviles.',
     'Google Drive backup': 'Copia en Google Drive', 'Google Drive': 'Google Drive', 'Working…': 'Trabajando…',
     'Not connected. Connect it once, then backups run on their own.': 'Sin conectar. Conéctalo una vez y las copias se hacen solas.',
     "Couldn't connect: {e}": 'No se pudo conectar: {e}', 'Last try failed: {e}': 'Falló el último intento: {e}', 'Last backup {when} · {size}': 'Última copia {when} · {size}',

@@ -86,7 +86,10 @@ out whole. Without the key the APK shows Jost, as the web app does.
 Like a chat app's backups: connect a Google account once, on the Trips page, and the app keeps a copy of every trip
 in your own Google Drive, in a folder called **Trip planner**, as often as you choose (daily, weekly or monthly, on
 Wi-Fi only or any network). Each backup replaces the one before, so Drive holds one file, `Trip planner backup.json`,
-the same file Export makes. **Back up now** sends one straight away and **Restore** brings the Drive copy back.
+the same file Export makes. Everything sits in one **Backups** card: when the last backup went, as its figure, with
+**Back up now** under it; then rows to tap: how often and on which network (each opens its switch), **Save a backup
+file**, **Restore from Google Drive** and **Restore from a file**. Who is signed in, and **Disconnect**, sit under the
+card. Until Drive is connected, **Connect Google Drive** leads the card; in a browser, saving a backup file does.
 Every page also has a round back-up button at the top right (on the plan, beside the +): it backs up to Drive at once,
 shows a tick when the copy has landed, and says why if it failed. Until Drive is connected it opens the Trips page; in a
 browser it saves a backup file.
@@ -149,8 +152,8 @@ done, connecting says so and shows the two values to register.
   optional city tax per person per night. A listing's price a night changes with the number of guests searched for,
   so the price is typed for the trip's people, and for any other number of people you look up; the plan uses the one
   for the trip's people and estimates the rest, the way most hosts charge for guests (below), until you type them.
-- **Trips:** the backups first, laid out as Monthwise's Settings: Google Drive (the Android app backs up on a
-  schedule, below), then a backup file to save or restore from. Under them, your saved trips: as many as you like,
+- **Trips:** the backups first, in one card as Budgetwise's Settings: Google Drive (the Android app backs up on a
+  schedule, below) and a backup file to save or restore from. Under it, your saved trips: as many as you like,
   duplicate one to compare versions. Trips are kept on the device (localStorage).
 - **Summary:** one card that starts with what one more day and one more person would add to the total. Under it,
   quieter, the split between what's booked from home and what's spent there (a bar, with each part's amount and
