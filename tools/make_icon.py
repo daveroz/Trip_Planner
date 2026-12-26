@@ -1,5 +1,5 @@
 """The trip planner's app icon, in the driver-display style the app is drawn in: on black, an upright travel case drawn
-in one light grey line (its pull handle up, two square wheels) and the display's clay line across it, as under the
+in one ecru line (its pull handle up, two square wheels) and a burnt sienna line across it, as under the
 plan's total. Square ends and square corners, nothing else: no glow, no shine. (Until December 2026 a small bright
 point of light sat at the top of the handle; it read as a speck on the phone.)
 
@@ -17,15 +17,15 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-LINE = (0xF2, 0xF2, 0xF2)      # the line the case is drawn in
-CLAY = (0xC1, 0x8B, 0x68)      # the accent
+LINE = (0xE9, 0xE0, 0xD0)      # ecru: the line the case is drawn in
+SIENNA = (0x8B, 0x53, 0x33)    # burnt sienna: the total's line
 BACK = (0x00, 0x00, 0x00)
 W = 3.2                        # the line's width, dp
 
 CASE = (40, 42, 68, 74)                         # the case's frame, on the line's middle: left, top, right, bottom
 HANDLE = [(48, 42), (48, 30), (60, 30), (60, 42)]
 WHEELS = [(42, 75.6, 47, 79.6), (61, 75.6, 66, 79.6)]
-BAR = (46, 61, 62, 64.2)                        # the clay line
+BAR = (46, 61, 62, 64.2)                        # the sienna line
 
 
 def polyline_rects(points, w):
@@ -47,7 +47,7 @@ def frame_rects(box, w):
 def layers():
     """Each colour's shapes, as rectangles on the 108 grid."""
     line = frame_rects(CASE, W) + polyline_rects(HANDLE, W) + WHEELS
-    return [(LINE, line), (CLAY, [BAR])]
+    return [(LINE, line), (SIENNA, [BAR])]
 
 
 def render(px, view=(0, 0, 108, 108), background=None, shape=None):
