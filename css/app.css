@@ -33,10 +33,10 @@
   --heather-100: #EEE9F1; --heather-200: #D8D1DE; --heather-300: #BDB3C6; --heather-400: #A296AD; --heather-500: #847790; --heather-600: #665B72; --heather-700: #483F51; --heather-800: #2E2935; --heather-900: #1B1820;
   --plum-100: #F3E8EC; --plum-200: #E2CED6; --plum-300: #CAAFBA; --plum-400: #B1919F; --plum-500: #947282; --plum-600: #755665; --plum-700: #533B47; --plum-800: #36262E; --plum-900: #20161B;
   --ecru: #E9E0D0;
-  /* 60: a black page, its cards and buttons a step or two up from it, ecru let down into black. No frames: what can be
+  /* 60: deep taupe, let down almost to black: the page, its cards and buttons a step or two up from it. No frames: what can be
      tapped sits a step up, a box to type in one more, what's held lighter still */
-  --bg: #000000; --card: #12110F; --sunk: #0B0A09; --ground: #1B1A17; --press: #1B1A17; --raised: #22201D; --well-on: #2B2925; --chosen: #36332D; --picked: #4A463E;
-  --div: #2A2824; --edge: #3A3731; --track: #3A3731; --ring: #5C574E;
+  --bg: #0F0C0B; --card: #1A1513; --ground: #241F1D; --press: #241F1D; --raised: #2A2421; --chosen: #37302D; --picked: #49413E;
+  --div: #2C2624; --edge: #37302D; --track: #393230; --ring: #635C5A;
   /* 30: ecru and its quieter steps, for words and figures only, never a fill */
   --ink: var(--ecru); --soft: #BDB6A9; --label: #9C958A; --tick: #7F796F;
   /* 10: burnt sienna filled; clay, its lighter step, for lines and words on black. Never a section's colour */
@@ -47,7 +47,11 @@
   /* type */
   --font: 'Futura 100 Installed', 'Jost', 'Futura', 'Century Gothic', system-ui, sans-serif;
   --fig: 'Futura 100 Figures', 'Futura 100 Installed', 'Jost', 'Futura', 'Century Gothic', system-ui, sans-serif;
+  --sizes: 44 34 22 16 14 12 11; /* every size of type there is (Nova docs/03) */
   /* space and motion */
+  --r: 12px; --least: 4px;       /* the one curve, and the smallest it gets inside others */
+  --pad: 16px;
+  --under: 8px;    /* from the status bar to the first thing on a page */
   --page: clamp(16px, 5.6vw, 24px);
   --gap: 12px;
   --block: 16px;   /* between any two blocks down a page: a switch, a card, a chart */
@@ -74,11 +78,40 @@ h1, h2, p { margin: 0; }
 /* ------------------------------------------------------------------ the frame: one column, two on a wide screen */
 .shell { position: relative; max-width: var(--col); margin: 0 auto; }
 .col.side { display: none; }
-.page { position: relative; padding: calc(var(--inset-top) + 20px) var(--page) calc(var(--tabbar) + var(--inset-bottom) + 96px); }
+.page { position: relative; padding: calc(var(--inset-top) + var(--under)) var(--page) calc(var(--tabbar) + var(--inset-bottom) + 96px); }
 .page-shade { position: fixed; left: 0; right: 0; top: 0; height: calc(var(--inset-top) + 14px); z-index: 5; pointer-events: none;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.94), rgb(0 0 0 / 0.6) 60%, transparent); }
+  background: linear-gradient(180deg, rgb(15 12 11 / 0.94), rgb(15 12 11 / 0.6) 60%, transparent); opacity: 0; transition: opacity 0.2s; }
+.scrolled .page-shade { opacity: 1; } /* only once words pass under the clock: at rest the picture runs to the top edge */
 .page-fade { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--tabbar) + var(--inset-bottom) + 40px); z-index: 5; pointer-events: none;
   background: linear-gradient(180deg, transparent, var(--bg) 40px); }
+/* the stage: a page's top, down to its switch and the round buttons on its line, on the picture (assets/ground.webp), which runs corner
+   to corner from the top of the screen. It ends halfway down the stage's last piece (44 tall), the page's solid ground
+   rising over it with the one curve. Scrolled, the page goes up over it
+   and the picture drifts after it a fifth as far, as in Koma */
+.stage { position: relative; isolation: isolate; }
+.scene, .stage::after { position: absolute; z-index: -1; left: calc(50% - 50vw); width: 100vw; }
+.scene { top: calc(0px - var(--under) - var(--inset-top)); bottom: calc(22px - var(--r)); overflow: hidden; pointer-events: none; }
+.scene i { position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.42), transparent 75%), url('../assets/ground.webp') top / 100% auto no-repeat var(--bg); }
+.stage::after { content: ''; bottom: calc(20px - var(--r)); height: calc(var(--r) + 2px); /* 2 past the picture's foot, so no hairline of it shows */ border-radius: var(--r) var(--r) 0 0; background: var(--bg); }
+/* it follows the finger itself, not a clock: let down four fifths of the way the page goes up. An older WebView lets it go with the page */
+@supports (animation-timeline: scroll()) { .scene i { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 1000px; } }
+@keyframes drift { to { transform: translateY(800px); } }
+@media (prefers-reduced-motion: reduce) { .scene i { animation: none; } }
+.lead-line { display: flex; gap: 8px; margin-bottom: var(--block); }
+.stage .lead-line > nav { flex: 1; min-width: 0; margin: 0; }
+.lead-line nav .icon { width: 12px; height: 12px; margin-left: 7px; }
+.stage > :is(.trip-total, .sum-card) { margin-bottom: var(--block); }
+/* when the last backup went (Trips), or this trip's rate (Rates): a card on the picture */
+.last { margin-bottom: var(--block); padding: var(--pad); }
+.last .lbl, .last-say { display: block; }
+.last-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 10px; }
+.last-when { font: 500 22px/1.1 var(--font); color: var(--ink); }
+.last-more, .last-say { font: 400 14px/1.4 var(--font); color: var(--soft); }
+.last-say { margin-top: 6px; overflow-wrap: anywhere; }
+.last-say .icon { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; color: var(--warn); }
+.stage > .btn.seam { display: flex; width: 100%; margin-bottom: var(--block); }
+.stage > .btn.seam:disabled { opacity: 1; background: var(--rust-800); color: var(--soft); } /* solid: the edge runs behind it */
 /* the light that opens along the top when the page changes (js/motion.js) */
 .nav-sweep { position: fixed; left: 0; right: 0; top: 0; height: 1px; z-index: 8; opacity: 0; pointer-events: none;
   background: linear-gradient(90deg, rgb(193 139 104 / 0), var(--accent) 35%, var(--accent) 65%, rgb(193 139 104 / 0)); }
@@ -91,6 +124,11 @@ h1, h2, p { margin: 0; }
   .col.side { display: block; position: sticky; top: 0; align-self: start; max-height: calc(100vh / 1.18); overflow-y: auto; scrollbar-width: none; }
   .col.side::-webkit-scrollbar { display: none; }
   .tabbar .tab-summary { display: none; }
+  /* the summary beside the page stands on the page's own ground, so its lists' titles are never on the picture */
+  #side { margin: calc(var(--inset-top) + var(--under)) 0 0; border-radius: var(--r) var(--r) 0 0; background: var(--bg); }
+  #side .page { padding-top: var(--pad); }
+  /* two columns: the picture still runs from side to side of the screen, behind both */
+  .stage > .scene, .stage::after { left: calc(50% + (var(--col) + 34px) / 2 - 50vw); }
 }
 
 /* ------------------------------------------------------------------ text */
@@ -98,29 +136,18 @@ h1, h2, p { margin: 0; }
 .title { font: 700 34px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
 .sub { font: 400 14px/1.35 var(--font); color: var(--soft); margin-top: 10px; }
 /* a section's title names a block, so it is medium, not bold: the page's title is the one bold heading */
-.section { font: 500 13px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
-.hint { font: 400 13px/1.5 var(--font); color: var(--label); padding: 12px 2px 0; }
+.section { font: 500 14px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
+.hint { font: 400 14px/1.5 var(--font); color: var(--label); padding: 12px 0 0; }
 /* the currency beside a total: quiet, as Budgetwise's words beside a figure are */
 .unit { font: 500 12px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
 .fig { font-family: var(--fig); font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
-
-/* ------------------------------------------------------------------ the head: what page, what trip, and its + */
-.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
-.head-words { all: unset; display: block; flex: 1; min-width: 0; cursor: pointer; }
-.head-words:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 4px; }
-.head-text { flex: 1; min-width: 0; }
-.head .kicker, .head .sub { display: block; }
-/* boxes that cut off long words also leave room for what hangs below the line (a J, a comma), padding it in and taking
-   it back out with the margin so nothing moves */
-.head .title { margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 0.3em; margin-bottom: -0.3em; }
-.head .kicker .icon { width: 12px; height: 12px; vertical-align: -1px; margin-left: 5px; color: var(--label); }
 
 /* ------------------------------------------------------------------ the totals */
 /* the open section's total wears its colour, as its part of the bar does, in words of ecru: one sweep of light from the
    top right, the same shape for all (assets/glow, drawn by tools/glow.py); the words' side stays near black, and
    the picture is a quarter wider than the card, so the longest heading ends before the light. The thin
    bars under its costs are in the same family */
-.pn-lead { --ink: var(--ecru); --warn: var(--ecru); --accent: var(--ecru); padding: 16px; color: var(--ink);
+.pn-lead { --ink: var(--ecru); --warn: var(--ecru); --accent: var(--ecru); padding: 14px 16px; color: var(--ink);
   background: var(--card) var(--glow) left top / max(125%, 436px) max(100%, 220px) no-repeat; }
 .tone-flights > .pn-lead { --card: var(--navy-800); --glow: url('../assets/glow/navy.png'); --soft: var(--navy-200); --label: var(--navy-300); }
 .tone-stays > .pn-lead { --card: var(--sand-800); --glow: url('../assets/glow/sand.png'); --soft: var(--sand-200); --label: var(--sand-200); }
@@ -153,8 +180,6 @@ h1, h2, p { margin: 0; }
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
           mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); }
 .btn.round .icon { width: 16px; height: 16px; }
-/* the head's two buttons side by side: Back up now, then New */
-.head-acts { display: flex; gap: 10px; flex: none; }
 /* Back up now, landed: a tick in the accent for a moment */
 .btn.round.done { color: var(--accent); }
 .btn:disabled { opacity: 0.35; cursor: default; }
@@ -171,30 +196,33 @@ h1, h2, p { margin: 0; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
 /* ------------------------------------------------------------------ the switch, after the car's mode selector */
-/* every cell on one ground, no edges: only the chosen one lighter, its word in ecru at the same weight (the change
-   fades from the old cell to the new); tap a word or swipe across. Every switch and strip is 44 px tall in 12 px type */
-.seg { position: relative; display: flex; height: 44px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.seg button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 6px; border: 0;
-  background: var(--ground); color: var(--label); font: 500 12px/1.15 var(--font); letter-spacing: 0.1em; text-transform: uppercase;
-  transition: color 480ms ease, background-color 360ms ease; }
-.seg button[aria-pressed='true'] { color: var(--ink); background: var(--picked); }
-.seg button .icon { width: 16px; height: 16px; }
-.seg button:focus-visible { outline-offset: -3px; }
-/* a switch whose words would wrap or not fit closes up its letters (js/app.js fitSwitches) */
-.seg.tight button { padding: 0 2px; letter-spacing: 0.03em; }
-
-/* ------------------------------------------------------------------ the trips, side by side at the top */
-.strip { position: relative; display: flex; height: 44px; margin-bottom: var(--block);
-  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+/* one track on the ground; the chosen word stands on a lighter piece that slides to the next choice (--n cells, standing at
+   --k). Tap a word or swipe across. Words read as sentences, at one weight chosen or not. A page's own switch (.lead: the
+   trip, the section) has its piece filled in burnt sienna */
+.seg, .strip { position: relative; display: flex; height: 44px; padding: 4px; background: var(--ground); user-select: none; -webkit-user-select: none; }
+.seg { touch-action: pan-y; }
+.seg button, .chip { position: relative; border: 0; background: none; color: var(--label); font: 500 14px/1.15 var(--font); transition: color 320ms ease, background-color 320ms ease; }
+.seg button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+/* tapped anywhere in the track's 44 px, not only on the cell */
+.seg button::after { content: ''; position: absolute; top: -4px; bottom: -4px; left: 0; right: 0; }
+.seg button[aria-pressed='true'] { color: var(--ink); }
+.seg .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); background: var(--picked); pointer-events: none;
+  transform: translateX(calc(var(--k) * 100%)); transition: transform 320ms cubic-bezier(0.3, 0.8, 0.3, 1); }
+.seg.lead .thumb { background: var(--fill); }
+.seg.lead button[aria-pressed='true'], .chip.on { color: var(--on-accent); }
+/* a switch whose words would wrap or not fit closes up (js/app.js fitSwitches) */
+.seg.tight button { padding: 0 2px; font-size: 12px; }
+.seg button:focus-visible, .chip:focus-visible { outline-offset: -2px; }
+/* more choices than a switch holds (four trips or more): the same track, scrolling sideways, the chosen one filled */
+.strip { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 .strip::-webkit-scrollbar { display: none; }
-/* as on a switch: every cell on one ground, only the chosen one filled, in burnt sienna, its word ecru; the cells share the width
-   equally, a longer word taking just the room it needs (more trips than room scroll sideways) */
-.chip { position: relative; flex: 1 1 0; min-width: max-content; height: 100%; padding: 0 8px; border: 0; background: var(--ground); color: var(--label);
-  font: 500 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
-  transition: color 480ms ease, background-color 360ms ease; }
-.chip.on { color: var(--on-accent); background: var(--fill); }
-.chip-name { display: inline-block; vertical-align: middle; max-width: 160px; overflow: hidden; text-overflow: ellipsis; padding: 0.3em 0; margin: -0.3em 0; }
-.chip:focus-visible { outline-offset: -3px; }
+.chip { flex: 1 1 0; min-width: max-content; height: 100%; padding: 0 12px; white-space: nowrap; }
+.chip.on { background: var(--fill); }
+.chip-name { display: inline-block; vertical-align: middle; max-width: 160px; overflow: hidden; text-overflow: ellipsis; padding: 0.3em 0; margin: -0.3em 0; white-space: nowrap; }
+.strip, .seg.lead { margin-bottom: var(--block); }
+.seg button .icon { width: 16px; height: 16px; margin-right: 7px; }
+.lead-line :is(.seg, .strip) button .icon { width: 12px; height: 12px; margin: 0 0 0 7px; }
+.lead-line .chip { display: flex; align-items: center; justify-content: center; }
 
 /* ------------------------------------------------------------------ the total: a headline and a strip */
 /* the figure read left to right, the other currency under it, a bar of where the money goes (js/motion.js lights it up
@@ -212,15 +240,15 @@ h1, h2, p { margin: 0; }
 /* the trip's total, the one figure the whole plan adds up to, is bold: Futura's bold cut, at the same size */
 .tt-fig.trip { font-family: var(--font); font-weight: 700; }
 button.tt-swap { display: flex; align-items: center; gap: 6px; min-height: 30px; margin-top: 4px; padding: 0; border: 0; background: none;
-  color: var(--soft); font: 400 13px/1.4 var(--font); }
+  color: var(--soft); font: 400 14px/1.4 var(--font); }
 button.tt-swap .icon { width: 14px; height: 14px; }
 /* a bar in parts: each lit from its foot in its own colour, dark toward the top, where a thin line ends it (lit() in
    js/app.js) */
-:is(.tt-bar, .parts, .sp-bar, .ex-bar, .ex-parts) { height: 24px; display: flex; gap: 2px; }
-:is(.tt-bar, .parts, .sp-bar, .ex-bar, .ex-parts) > .lit { background: linear-gradient(var(--line), var(--line)) top / 100% 1.5px no-repeat, linear-gradient(to top, var(--lit), var(--dark)); }
+:is(.tt-bar, .sp-bar, .ex-bar) { height: 24px; display: flex; gap: 2px; }
+:is(.tt-bar, .sp-bar, .ex-bar) > .lit { background: linear-gradient(var(--line), var(--line)) top / 100% 1.5px no-repeat, linear-gradient(to top, var(--lit), var(--dark)); }
 .tt-bar { margin-top: 14px; }
 .tt-bar span { min-width: 3px; transform-origin: 0 50%; }
-.tt-keys { margin-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; font: 400 13px/1.25 var(--font); color: var(--soft); }
+.tt-keys { margin-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; font: 400 14px/1.25 var(--font); color: var(--soft); }
 .tt-keys > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tt-keys i { width: 9px; height: 9px; flex: none; }
 .tt-body > .tt-strip:first-child { margin-top: -16px; border-top: 0; }
@@ -228,7 +256,7 @@ button.tt-swap .icon { width: 14px; height: 14px; }
 .tt-cell { min-width: 0; padding: 12px 16px 14px; }
 .tt-cell + .tt-cell { border-left: 1px solid var(--div); }
 .tt-cell .lbl { display: block; }
-.tt-val { display: block; margin-top: 10px; font: 500 clamp(16px, 5.1vw, 20px)/1.15 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
+.tt-val { display: block; margin-top: 10px; font: 500 clamp(16px, 5.7vw, 22px)/1.15 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
 
 /* ------------------------------------------------------------------ people, days and the trip's currency: one card */
 .levers { margin-top: var(--block); background: var(--card); }
@@ -237,15 +265,15 @@ button.tt-swap .icon { width: 14px; height: 14px; }
 .fact + .fact { border-left: 1px solid var(--div); }
 .fact-words { flex: 1; min-width: 0; }
 .fact-words .lbl { display: block; }
-.fact-val { display: block; margin-top: 4px; overflow: hidden; font: 500 24px/1 var(--fig);
-  font-size: clamp(16px, calc((100cqw - 100px) / (var(--d, 2) * 0.62)), 24px); color: var(--ink); }
+.fact-val { display: block; margin-top: 4px; overflow: hidden; font: 500 22px/1 var(--fig);
+  font-size: clamp(16px, calc((100cqw - 100px) / (var(--d, 2) * 0.62)), 22px); color: var(--ink); }
 .fact-val span { display: inline-block; }
 /* on the narrowest phones the name goes above the number and its buttons, which give it a little room */
 @media (max-width: 359px) {
   .fact { flex-wrap: wrap; gap: 8px 4px; padding: 12px 8px 12px 12px; }
   .fact-words { display: contents; }
   .fact-words .lbl { flex-basis: 100%; }
-  .fact-val { flex: 1; margin-top: 0; font-size: clamp(16px, calc((100cqw - 84px) / (var(--d, 2) * 0.62)), 24px); }
+  .fact-val { flex: 1; margin-top: 0; font-size: clamp(16px, calc((100cqw - 84px) / (var(--d, 2) * 0.62)), 22px); }
   .fact .btn.round { width: 38px; height: 38px; min-height: 38px; }
 }
 /* and in Spanish at any width, where the word is too long to sit beside the buttons */
@@ -260,30 +288,28 @@ button.cur-row:active { background: var(--press); }
 .cur-row .words { flex: 1; min-width: 0; }
 .cur-row .name, .cur-row .detail { display: block; }
 .cur-row .name { font: 400 16px/1.25 var(--font); color: var(--ink); }
-.cur-row .detail { margin-top: 3px; font: 400 13px/1.4 var(--font); color: var(--soft); }
+.cur-row .detail { margin-top: 3px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .cur-row .btn.round { pointer-events: none; }
 
 /* square monograms stand for currencies and airlines */
 .flag { --s: 44px; flex: none; display: inline-grid; place-items: center; width: var(--s); height: var(--s); background: var(--raised);
-  font: 700 calc(var(--s) * 0.25)/1 var(--font); letter-spacing: 0.08em; color: var(--ink); }
+  font: 700 11px/1 var(--font); letter-spacing: 0.08em; color: var(--ink); }
 
 /* the one rhythm down every page: the head 20 px above what follows it, 16 px between any two blocks (a switch, a card,
    the total), a section title 32 px below what is above it and 12 px above its block, a note 12 px under its card */
 .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 15px; padding: 32px 0 12px; }
-.head + .sec-head { padding-top: 0; }
+.stage + .sec-head { padding-top: calc(32px - var(--block)); } /* under a page's top, which has its own space */
 
 /* ------------------------------------------------------------------ the sections, one open at a time */
 /* the six side by side, a switch like the others (44 px, the open one's cell burnt sienna): each its icon and its share of
    the trip on one line */
 .seg.secs { margin: var(--block) 0; }
-.seg.secs button { gap: 5px; padding: 0 2px; font: 500 12px/1 var(--fig); letter-spacing: 0.02em; }
-.seg.secs button .icon { width: 18px; height: 18px; }
-.seg.secs button[aria-pressed='true'] { color: var(--on-accent); background: var(--fill); }
+.seg.secs button { gap: 4px; padding: 0 1px; font: 500 12px/1 var(--fig); }
+.seg.secs button .icon { width: 16px; height: 16px; margin: 0; }
 /* the open one: its subtotal and share on its colour; on black, a bar of its costs, how it is paid, then its costs */
 .pn-head { padding: 16px; }
 .pn-head > :first-child { margin-top: 0; }
 .pn-lead > .lbl { display: block; }
-.pn-head .pay { margin-top: 18px; }
 .pay { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
 .pay.one, .pay.stacked { grid-template-columns: minmax(0, 1fr); } /* stacked: the words don't fit side by side (js/app.js) */
 .pay .field { margin-top: 0; min-width: 0; }
@@ -298,13 +324,13 @@ button.cur-row:active { background: var(--press); }
 
 /* lists: rows with a hairline between them */
 .card { position: relative; background: var(--card); }
-.list { padding: 2px 0; }
+.list { padding: 0; }
 .row { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 56px; }
 .row + .row::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--div); }
 .row .words { flex: 1; min-width: 0; }
 .row .name, .row .detail { display: block; }
 .row .name { font: 400 16px/1.25 var(--font); color: var(--ink); }
-.row .detail { margin-top: 4px; font: 400 13px/1.4 var(--font); color: var(--soft); }
+.row .detail { margin-top: 4px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .row .value { flex: none; font: 400 16px/1.2 var(--font); color: var(--ink); white-space: nowrap; text-align: right; }
 .row .value.zero { color: var(--label); }
 .row .chev { width: 16px; height: 16px; color: var(--soft); }
@@ -321,14 +347,18 @@ button.row:active { background: var(--press); }
 .row .dot.off { background: var(--ring); }
 
 /* the open section's subtotal, the line on how it is paid, and the bar of its costs */
-.st-fig { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.st-fig .fig { font-size: 30px; letter-spacing: -0.02em; white-space: nowrap; }
-.st-note { display: block; margin-top: 8px; font: 400 13px/1.4 var(--font); color: var(--soft); }
-button.st-explain { all: unset; display: block; margin-top: 8px; cursor: pointer; font: 400 13px/1.4 var(--font); color: var(--soft); }
+.st-fig { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.st-fig .fig { font-size: 34px; letter-spacing: -0.02em; white-space: nowrap; }
+.st-note { display: block; margin-top: 8px; font: 400 14px/1.4 var(--font); color: var(--soft); }
+button.st-explain { all: unset; display: block; margin-top: 8px; cursor: pointer; font: 400 14px/1.4 var(--font); color: var(--soft); }
 button.st-explain .info { display: inline-block; width: 13px; height: 13px; margin-left: 5px; vertical-align: -2px; color: var(--soft); }
 button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 2px; }
-.parts { margin-top: 14px; }
-.parts span { min-width: 3px; transform-origin: 0 50%; }
+/* in the coloured total, as tall as the rows' own bars (Expenses): a part a cost, flat */
+.slim { display: flex; gap: 2px; height: 8px; }
+.slim span { min-width: 3px; transform-origin: 0 50%; }
+.slim .rest { background: var(--soft); opacity: .22; }
+.parts { margin-top: 12px; }
+.pn-lead .ex-bar-wrap { margin-top: 12px; }
 
 /* ------------------------------------------------------------------ the summary */
 /* one card: what one more day and one more person add, first; then, quieter, the split and the money there */
@@ -340,8 +370,8 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .om-cell .lbl { display: block; }
 /* two side by side, as Budgetwise's tiles: up to 20 px, as big as fits half the card for as many characters as the
    figure has (--len) */
-.om-fig { display: block; margin-top: 10px; font: 500 20px/1.1 var(--fig);
-  font-size: min(clamp(16px, 5.1vw, 20px), calc((50cqw - 33px) / (var(--len, 10) * 0.6)));
+.om-fig { display: block; margin-top: 10px; font: 500 22px/1.1 var(--fig);
+  font-size: min(clamp(16px, 5.7vw, 22px), calc((50cqw - 33px) / (var(--len, 10) * 0.6)));
   letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
 .om-note { display: block; margin-top: 4px; font: 400 12px/1.3 var(--font); color: var(--label); }
 .om-note.om-also { margin-top: 6px; color: var(--soft); } /* a saving inside the figure, named */
@@ -349,16 +379,16 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .sp-bar span { min-width: 3px; transform-origin: 0 50%; }
 .sp-key i.before { background: var(--moss-400); }
 .sp-key i.there { background: var(--moss-600); }
-.sp-keys { margin-top: 10px; display: grid; gap: 6px; font: 400 13px/1.3 var(--font); color: var(--soft); }
+.sp-keys { margin-top: 10px; display: grid; gap: 6px; font: 400 14px/1.3 var(--font); color: var(--soft); }
 .sp-key { display: flex; align-items: center; gap: 8px; }
 .sp-key i { width: 8px; height: 8px; flex: none; }
 .sp-name { flex: 1; min-width: 0; }
 .sp-val { white-space: nowrap; }
 .sp-spend { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--div); display: flex; align-items: baseline; gap: 12px;
-  font: 400 13px/1.3 var(--font); color: var(--soft); }
+  font: 400 14px/1.3 var(--font); color: var(--soft); }
 .sp-spend b { font-weight: 400; color: var(--ink); white-space: nowrap; }
 .sp-note { margin-top: 4px; text-align: right; font: 400 12px/1.35 var(--font); color: var(--label); }
-.sp-empty { font: 400 13px/1.45 var(--font); color: var(--label); }
+.sp-empty { font: 400 14px/1.45 var(--font); color: var(--label); }
 /* a section's sum beside its title, as Budgetwise's: the same size as the figures it adds up (its rows are 16 px) */
 .sec-head .sec-sum { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 8px; min-width: 0;
   font: 500 16px/1 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
@@ -368,7 +398,7 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 /* ------------------------------------------------------------------ expenses */
 /* what's been spent so far, read as the plan's total; a bar of each section's part against the budget, the track
    showing what is left of it (past it, a mark where it ended) */
-.ex-of { display: block; margin-top: 8px; font: 400 13px/1.4 var(--font); color: var(--soft); }
+.ex-of { display: block; margin-top: 8px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .ex-bar-wrap { position: relative; margin-top: 14px; }
 .ex-bar span { min-width: 3px; transform-origin: 0 50%; }
 .ex-bar .rest { background: var(--div); }
@@ -379,12 +409,10 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .ex-secs .track { position: absolute; left: 10px; right: 10px; bottom: 5px; height: 2px; }
 /* the open one: a bar of what each cost has taken against the budget, then its costs, each with what was paid, what is
    left of its budget, and a bar of the one against the other */
-.ex-parts span { min-width: 3px; transform-origin: 0 50%; }
-.ex-parts .rest { background: var(--div); }
-.ex-row { padding-bottom: 26px; }
+.ex-row { padding-bottom: 30px; }
 .ex-row .value small { display: block; margin-top: 4px; font: 400 12px/1.2 var(--font); color: var(--label); }
 .ex-row .value small.over { color: var(--warn); }
-.ex-row .track { position: absolute; left: 34px; right: 16px; bottom: 12px; }
+.ex-row .track { position: absolute; left: 34px; right: 16px; bottom: 12px; height: 8px; } /* as tall as the bar in the total over them */
 .track { height: 3px; display: flex; background: var(--track); }
 .track span { display: block; height: 100%; background: var(--bar, var(--stone-400)); transform-origin: 0 50%; }
 .track.over span { background: var(--warn); }
@@ -394,8 +422,8 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .ex-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--ground); }
 .ex-sum > div { min-width: 0; padding: 12px 12px 10px; }
 .ex-sum > div + div { border-left: 1px solid var(--div); }
-.ex-sum .lbl { display: block; font-size: 10px; }
-.ex-sum .fig { display: block; margin-top: 6px; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
+.ex-sum .lbl { display: block; font-size: 11px; }
+.ex-sum .fig { display: block; margin-top: 6px; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
 .ex-sum .track { grid-column: 1 / -1; margin: 2px 12px 12px; }
 .add-pay { display: flex; align-items: center; gap: 10px; }
 .add-pay .well { flex: 1; min-width: 0; }
@@ -409,37 +437,35 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .trip-tile.on { background: var(--raised); }
 .trip-open { all: unset; cursor: pointer; flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .trip-open:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 4px; }
-.trip-open .city { display: flex; align-items: center; gap: 8px; font: 700 17px/1.15 var(--font); letter-spacing: 0.04em; text-transform: uppercase; }
+.trip-open .city { display: flex; align-items: center; gap: 8px; font: 700 16px/1.15 var(--font); letter-spacing: 0.04em; text-transform: uppercase; }
 .trip-open .city span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
 .trip-open .city .check { width: 15px; height: 15px; color: var(--accent); }
-.trip-open .tdetail { margin-top: 6px; font: 400 13px/1.4 var(--font); color: var(--soft); }
+.trip-open .tdetail { margin-top: 6px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .trip-open .stat { margin-top: 14px; display: flex; align-items: baseline; gap: 8px; }
-.trip-open .stat .fig { font-size: 30px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
+.trip-open .stat .fig { font-size: 34px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
 .mini { margin-top: 14px; height: 4px; display: flex; gap: 2px; }
 .mini span { min-width: 2px; }
 .trip-actions { display: flex; flex-direction: column; gap: 8px; }
 
 /* ------------------------------------------------------------------ inputs */
-/* a box to type in: no frame, a ground a step lighter than a button's and a bar along its foot, the sign of a box to
-   type in (a box that only shows a figure has none); while typing in it the bar turns clay and the ground lightens */
-.well { display: block; width: 100%; min-height: 48px; padding: 12px 14px; border: 0; border-radius: 0; outline: none;
-  background: var(--raised); box-shadow: inset 0 -2px 0 var(--ring); color: var(--ink); font: 400 16px/1.4 var(--font);
-  transition: background-color 360ms ease, box-shadow 360ms ease; }
+/* a box to type in: no frame and no line, a ground a step lighter than a button's; while typing in it the ground
+   lightens and the caret is clay */
+.well { display: block; width: 100%; min-height: 48px; padding: 12px 14px; border: 0; outline: none;
+  background: var(--raised); color: var(--ink); font: 400 16px/1.4 var(--font);
+  transition: background-color 360ms ease; }
 .well::placeholder { color: var(--tick); }
-.well:focus, .well:focus-within { background: var(--well-on); box-shadow: inset 0 -2px 0 var(--accent); }
-/* boxes on the same ground that are tapped, not typed in (a count with − and +, the airline to pick): no bar */
-.well.stepper, .well.pick, .well.stepper:focus-within, .well.pick:focus { box-shadow: none; }
+.well:focus, .well:focus-within { background: var(--chosen); caret-color: var(--accent); }
 .well::selection, .well input::selection { background: rgb(139 83 51 / 0.6); }
 .row .well.inline { width: 112px; flex: none; min-height: 44px; padding: 10px 12px; text-align: right; }
-.row .suffix { flex: none; min-width: 10px; margin-left: -4px; font: 400 13px/1 var(--font); color: var(--soft); }
+.row .suffix { flex: none; min-width: 10px; margin-left: -4px; font: 400 14px/1 var(--font); color: var(--soft); }
 .money { display: flex; align-items: center; gap: 10px; padding: 0 14px 0 8px; }
 .money .flag { --s: 32px; }
-.money .code { font: 700 13px/1 var(--font); letter-spacing: 0.08em; color: var(--ink); }
+.money .code { font: 700 14px/1 var(--font); letter-spacing: 0.08em; color: var(--ink); }
 .money input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--ink); text-align: right;
-  font: 500 20px/1.3 var(--fig); padding: 10px 0; }
+  font: 500 22px/1.3 var(--fig); padding: 10px 0; }
 .money input::placeholder { color: var(--tick); }
-.money .pct { font: 700 13px/1 var(--font); color: var(--soft); }
-.well.text { font-size: 17px; }
+.money .pct { font: 700 14px/1 var(--font); color: var(--soft); }
+.well.text { font-size: 16px; }
 .search { margin-bottom: 8px; }
 
 /* ------------------------------------------------------------------ dialogs */
@@ -450,24 +476,24 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .layer .dialog { position: relative; width: min(92vw, 410px); padding: 20px 16px 16px; background: var(--card); outline: none; }
 .dhead { margin: 0 2px 16px; }
 .dhead .title { font-size: 22px; letter-spacing: 0.04em; margin: 0; }
-.dhead .sub { margin-top: 6px; font-size: 13px; }
+.dhead .sub { margin-top: 6px; font-size: 14px; }
 .field { margin-top: 16px; }
-.field > .lbl { display: block; padding: 0 0 8px 2px; }
+.field > .lbl { display: block; padding: 0 0 8px; }
 .field .seg + .seg { margin-top: 8px; }
 .pick { display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; }
 .pick .lead { width: 22px; height: 22px; color: var(--soft); }
 .pick .words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .pick .name { font: 400 16px/1.25 var(--font); color: var(--ink); }
-.pick .detail { font: 400 13px/1.4 var(--font); color: var(--soft); }
+.pick .detail { font: 400 14px/1.4 var(--font); color: var(--soft); }
 .pick .chev { width: 16px; height: 16px; color: var(--soft); }
 .stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px; }
 .stepper .words { flex: 1; min-width: 0; }
 .stepper .name { font: 400 16px/1.25 var(--font); color: var(--ink); }
-.stepper .detail { font: 400 13px/1.4 var(--font); color: var(--soft); }
-.stepper .count { min-width: 30px; text-align: center; font: 500 20px/1 var(--fig); color: var(--ink); }
+.stepper .detail { font: 400 14px/1.4 var(--font); color: var(--soft); }
+.stepper .count { min-width: 30px; text-align: center; font: 500 22px/1 var(--fig); color: var(--ink); }
 .result { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 14px 16px; background: var(--ground); }
-.result .math { flex: 1; min-width: 0; font: 400 13px/1.45 var(--font); color: var(--soft); }
-.result .fig { font-size: 20px; white-space: nowrap; }
+.result .math { flex: 1; min-width: 0; font: 400 14px/1.45 var(--font); color: var(--soft); }
+.result .fig { font-size: 22px; white-space: nowrap; }
 .estimates { margin-top: 12px; padding: 2px 0; background: var(--ground); }
 .estimates .row { min-height: 0; padding: 10px 14px; }
 .estimates .row + .row::before { left: 14px; right: 14px; }
@@ -476,7 +502,7 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .estimates .row.on::after { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; background: var(--accent); }
 .value.stack { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; line-height: 1; }
 .value.stack small { font: 400 12px/1 var(--font); color: var(--soft); }
-.dnote { font: 400 13px/1.5 var(--font); color: var(--label); padding: 12px 2px 0; margin: 0; }
+.dnote { font: 400 14px/1.5 var(--font); color: var(--label); padding: 12px 2px 0; margin: 0; }
 .explain { display: grid; gap: 8px; }
 .explain .ex { padding: 14px; background: var(--ground); }
 .explain .ex.on { background: var(--chosen); }
@@ -490,15 +516,15 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .actions .btn.round { flex: none; }
 .picker { max-height: min(52vh, 420px); overflow-y: auto; margin: 0 -16px; padding: 0 0 4px; scrollbar-width: thin; }
 .picker .row .flag { --s: 36px; }
-.picker .empty { font: 400 13px/1.5 var(--font); color: var(--label); padding: 14px 18px; }
-.dlg-text { font: 400 15px/1.5 var(--font); color: var(--soft); margin: 0 2px; }
+.picker .empty { font: 400 14px/1.5 var(--font); color: var(--label); padding: 14px 18px; }
+.dlg-text { font: 400 16px/1.5 var(--font); color: var(--soft); margin: 0 2px; }
 
 /* ------------------------------------------------------------------ the tab bar: icons and names; a light glides between */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; height: calc(var(--tabbar) + var(--inset-bottom)); padding: 0 max(0px, env(safe-area-inset-right)) var(--inset-bottom) max(0px, env(safe-area-inset-left));
   background: var(--card); }
 .tabbar-inner { position: relative; display: flex; width: 100%; max-width: 560px; height: var(--tabbar); margin: 0 auto; }
 .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 0; background: none;
-  color: var(--label); font: 500 10px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; transition: color 420ms ease; }
+  color: var(--label); font: 500 11px/1 var(--font); letter-spacing: 0.04em; text-transform: uppercase; transition: color 420ms ease; }
 .tabbar button .icon { width: 22px; height: 22px; }
 .tabbar button[aria-selected='true'] { color: var(--accent); font-weight: 700; }
 .tabbar .glide { position: absolute; top: -1px; left: 0; width: 20%; height: 2px; opacity: 0; pointer-events: none;
@@ -506,12 +532,13 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 @media (min-width: 1180px) { .tabbar .glide { width: 25%; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .seg button, .chip, .tabbar button { transition: none; }
+  .seg button, .seg .thumb, .chip, .tabbar button { transition: none; }
   .pill.working .icon { animation: none; }
 }
 @media print {
-  .tabbar, #pill-slot, .page-fade, .page-shade, .pay, .chooser, .row.add, .strip, .secs { display: none !important; }
+  .tabbar, #pill-slot, .page-fade, .page-shade, .pay, .chooser, .row.add, .strip, .secs, .seg.lead { display: none !important; }
   .page { padding-bottom: 20px; }
+  .scene, .stage::after { display: none; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
@@ -523,12 +550,29 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 /* where the backups stand, beside the section's title; then a first line in the card, and its one button */
 .sec-head .sec-state { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 16px/1.2 var(--font); color: var(--soft); }
 .card-note { padding: 14px 16px 2px; }
-.card-note p { margin: 0; font: 400 13px/1.4 var(--font); color: var(--soft); overflow-wrap: anywhere; }
+.card-note p { margin: 0; font: 400 14px/1.4 var(--font); color: var(--soft); overflow-wrap: anywhere; }
 .card-note p.warn { color: var(--accent); }
 .card-note .actions { margin: 14px 0 10px; }
 .row .value.soft { color: var(--soft); }
 .row:disabled { opacity: 0.35; cursor: default; }
 .drive-who { display: flex; align-items: center; gap: 12px; padding: 12px 2px 0; }
-.drive-who span { flex: 1; min-width: 0; font: 400 13px/1.4 var(--font); color: var(--label); overflow-wrap: anywhere; }
+.drive-who span { flex: 1; min-width: 0; font: 400 14px/1.4 var(--font); color: var(--label); overflow-wrap: anywhere; }
 .drive-who .btn { flex: none; }
 .code-line { font: 500 12px/1.5 ui-monospace, monospace; color: var(--soft); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.row .sign { width: 20px; height: 20px; margin-right: 4px; color: var(--accent); }
+.row .quiet { flex: none; min-height: 44px; margin: -6px -16px -6px 0; padding: 0 16px; border: 0; background: none; color: var(--accent); font: 400 16px/1.2 var(--font); }
+.row .quiet:active { color: var(--ink); }
+.row.who .detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ------------------------------------------------------------------ the corner rule */
+/* Nova docs/05: a corner inside another is the outer corner less the gap between them, at most halved: 12 on the page, 6 in a
+   card or a dialog, 4 the least, never sharp. What holds things cuts whatever reaches its corners. Buttons are pills and
+   discs; small marks and a chart's bars are square. Nova's tools/check-corners.js finds what breaks it */
+:where(.card, .trip-total, .levers, .trip-tile, .dialog, .seg, .strip, .result, .well, .estimates, .ex-sum, .ex, .flag) { --out: var(--r); }
+:where(.card, .trip-total, .levers, .trip-tile, .dialog) :where(.card, .seg, .strip, .result, .well, .estimates, .ex-sum, .ex, .flag) { --out: calc(var(--r) / 2); }
+.card, .trip-total, .levers, .trip-tile, .dialog, .seg, .strip, .result, .well, .estimates, .ex-sum, .explain .ex, .flag { border-radius: var(--out); }
+.card, .trip-total, .levers, .trip-tile, .dialog, .estimates, .ex-sum { overflow: hidden; overflow: clip; }
+.seg button, .seg .thumb, .chip { border-radius: max(var(--least), calc(var(--out) / 2), calc(var(--out) - 4px)); }
+.well .flag { --out: var(--least); }
+/* a focus line is drawn inside what would cut it */
+.card :focus-visible, .dialog :focus-visible, .levers :focus-visible { outline-offset: -2px; }

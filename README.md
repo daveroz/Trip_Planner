@@ -2,7 +2,7 @@
 
 Plan what a trip will cost before you go: flights, stays, food, getting around, experiences and insurance. Each section
 says whether you pay in your own currency or theirs, by card or in cash. The total shows in either currency, for the
-whole group, a person or a day. It is built on the **Trip** tab of `Finance_Book_2.xlsx`, in Nova's black, ecru and burnt sienna
+whole group, a person or a day. It is built on the **Trip** tab of `Finance_Book_2.xlsx`, in Nova's deep taupe, ecru and burnt sienna
 with the car's lights in its motion.
 
 ## Run it
@@ -86,11 +86,11 @@ out whole. Without the key the APK shows Jost, as the web app does.
 Like a chat app's backups: connect a Google account once, on the Trips page, and the app keeps a copy of every trip
 in your own Google Drive, in a folder called **Trip planner**, as often as you choose (daily, weekly or monthly, on
 Wi-Fi only or any network). Each backup replaces the one before, so Drive holds one file, `Trip planner backup.json`,
-the same file Export makes. Everything sits in one **Backups** card: when the last backup went sits beside the section's title, quietly (the
-round button at the head of the page backs up now); in the card, its size or what went wrong, then three rows: **Automatic backups** (how often and on which network, in one dialog), **Save
-a backup file**, and **Restore** (from Google Drive or from a file). Who is signed in, and **Disconnect**, sit under the
-card. Until Drive is connected, **Connect Google Drive** leads the card; in a browser, it holds the file rows only.
-Every page also has a round back-up button at the top right (on the plan, beside the +): it backs up to Drive at once,
+the same file Export makes. A card at the top of the page says when the last backup went, with its size or what went wrong, and the
+button under it backs up now. Then three rows: **Automatic backups** (how often and on which network, in one dialog),
+**Restore** (from Google Drive or from a file) and **Save a backup file**, and who is signed in, with **Disconnect**.
+Until Drive is connected the button is **Connect Google Drive**; in a browser it saves a backup file.
+The plan, the summary and the expenses also have a round back-up button beside the trips: it backs up to Drive at once,
 shows a tick when the copy has landed, and says why if it failed. Until Drive is connected it opens the Trips page; in a
 browser it saves a backup file.
 
@@ -124,13 +124,14 @@ done, connecting says so and shows the two values to register.
 
 ## What it does
 
-- **Top of the plan:** a row of your saved trips. Tap one to switch to it, or tap + to start a new one. Below it are
-  the trip total, which you can flip between your currency and the trip's, plus a person and a day. Then come people
+- **Top of the plan:** the trip total, which you can flip between your currency and the trip's, plus a person and a day.
+  Under it, a switch of your saved trips: tap one to switch to it, tap the open one (it has a pencil) to rename,
+  duplicate or delete it, or tap + to start a new one. Then come people
   and days, each with − and + either side of its number, and under them the trip currency with today's rate. Tap the
   currency's row, or its **Change** button, to pick another.
 - **Six sections**, side by side in a strip under the currency: each shows its icon and its share of the trip. Tap
-  one, or swipe across the strip, to open it. The open section starts with its subtotal and share, how it is paid,
-  and a bar with a part for each cost, each a step of the section's colour family. Its costs follow, each with a
+  one, or swipe across the strip, to open it. The open section starts with its subtotal and share
+  and a bar with a part for each cost, each a step of the section's colour family, then how it is paid. Its costs follow, each with a
   square in the colour of its part and its share of the section. Each section has two segmented controls (side by side when they
   fit, else one under the other):
   - **Currency:** your money or theirs. Switching converts the prices already typed, so the total moves only by the fee.
@@ -152,10 +153,10 @@ done, connecting says so and shows the two values to register.
   optional city tax per person per night. A listing's price a night changes with the number of guests searched for,
   so the price is typed for the trip's people, and for any other number of people you look up; the plan uses the one
   for the trip's people and estimates the rest, the way most hosts charge for guests (below), until you type them.
-- **Trips:** the backups first, in one card as Budgetwise's Settings: Google Drive (the Android app backs up on a
+- **Trips:** the backups first, as in Budgetwise's Settings: Google Drive (the Android app backs up on a
   schedule, below) and a backup file to save or restore from. Under it, your saved trips: as many as you like,
   duplicate one to compare versions. Trips are kept on the device (localStorage).
-- **Summary:** one card that starts with what one more day and one more person would add to the total. Under it,
+- **Summary:** one card on the picture that starts with what one more day and one more person would add to the total. Under it,
   quieter, the split between what's booked from home and what's spent there (a bar, with each part's amount and
   share), and the money a person needs a day there, in the trip's currency. Below the card, the sections in two
   lists, before you go and while you're there, each with its sum beside its title in the currency it's paid in, with
@@ -164,7 +165,7 @@ done, connecting says so and shows the two values to register.
   what's been spent so far, a bar of each section's part of it against the budget (past the budget, a mark where it
   ended), then the budget and what's left of it, or how far over it went. Below, laid out as the plan is, the six
   sections side by side, each its icon, how much of its budget is spent and a thin bar of it, and one open at a time:
-  what's been paid on it against its budget, a bar of each cost's part in steps of its colour, then its costs, each
+  what's been paid on it against its budget, with a bar of each cost's part in steps of its colour, then its costs, each
   with what has been paid for it, a bar of that against its budget and what's left of it. Flights are one cost, all in (the
   fares with their seats and bags), and so is the stay (nights with cleaning, fees and taxes), as they're paid in one
   go; food's costs are the plan's (breakfast, lunch, coffee, dinner, each with its share of service and tips), and so
@@ -281,22 +282,27 @@ you will normally see. The Android app gets Wise's live rate.
 
 ## Look and motion
 
-Nova's colours, 60 / 30 / 10, muted and earthy. The ground is dark (60%): the page black, its cards and buttons a step or
-two up from it, in a warm black. Ecru is its opposite (30%, with the open section's colour), for words and
-figures only: no card, bar or button is filled with it. The tab bar is the charts' black, and a switch's chosen cell a
-warm grey (`#4A463E`). Burnt sienna (`#8B5333`) is the accent (10% at most): the
+Nova's colours, 60 / 30 / 10, muted and earthy. The ground is dark (60%): the page a deep taupe let down almost to black
+(`#0F0C0B`), its cards and buttons a step or two up from it. Ecru is its opposite (30%, with the open section's colour), for words and
+figures only: no card, bar or button is filled with it. The tab bar is the cards' colour, and a switch's chosen cell a
+warm grey (`#49413E`). Burnt sienna (`#8B5333`) is the accent (10% at most): the
 chosen cell of a strip and the floating button; its lighter step, clay (`#C18B68`), draws lines and words on black, such
 as what went over its budget. It is never a section's colour.
 
-Square edges, round buttons (a disc for an icon, a pill for words), bold capitals for a page's title and medium capitals
-for a section's. Nothing has a frame: what you can tap sits on a lighter ground (`#1B1A17`), what is held on a lighter one
-still (`#36332D`); the open trip's card is a step lighter than the others. A box you type in has a bar along its foot,
-clay while you type.
+No page has a title: its main card comes first, on a picture that runs corner to corner from the top of the screen, under
+the phone's clock (`assets/ground.webp`, the same one as Budgetwise's). The switch of trips and the round buttons stand
+on the picture's foot, half on it and half on the page's solid ground, which rounds up over it; on Trips and Rates one
+long button does. The picture goes up 20 px for every 100 the page does, as Koma's, and stays put with "reduce motion"
+on. Everything after that is on solid ground.
+
+Corners are 12 px, 6 inside a card and never under 4; buttons are round (a disc for an icon, a pill for words) and the
+bars' parts square. Nothing has a frame: what you can tap sits on a lighter ground (`#241F1D`), what is held on a lighter one
+still (`#37302D`); the open trip's card is a step lighter than the others. A box you type in lightens while you type.
 
 Each section has one family of colour, on every bar and on its own total: flights navy, stays sand, food olive, getting
 around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has a sweep of light from the top
 right, the same shape in every section, only its colours change; `tools/glow.py` draws it from the scales
-(`assets/glow/`). Bars stay on the black. The thick ones, 24 px, are lit from the foot in each part's own colour and go
+(`assets/glow/`). Bars stay in their cards, never on the picture. The thick ones, 24 px, are lit from the foot in each part's own colour and go
 dark toward the top, where a thin line ends them; the thin ones that show progress are flat. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 
@@ -305,17 +311,17 @@ twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
   the saved trips' small bars, named with its share in the key) and a strip with a person's and a day's part.
   People, days and the trip's currency sit together in one card below, the things that change the total.
 - **Totals** are drawn as Budgetwise draws them, in the figures' cut at medium weight: a tab's main total (the
-  trip's, what's been spent) at 34 px, a section's or a saved trip's at 30, two side by side (a person and a day, one
-  more day and one more person) at 20, and a list's sum beside its title at 16, the same size as the rows it adds up.
+  trip's, what's been spent) at 34 px, a section's or a saved trip's at 34, two side by side (a person and a day, one
+  more day and one more person) at 22, and a list's sum beside its title at 16, the same size as the rows it adds up.
   The trip's total alone is bold, the one figure the whole plan adds up to. The currency beside one is quiet,
   in the labels' grey, and each sits 12 px under its label.
 - **Switches** and the strips of trips and sections: every cell on one ground, the chosen one filled, its word ecru at the
-  same weight: warm grey in a switch, burnt sienna in a strip, the change fading from one cell to the
-  next. Every one is 44 px tall in 12 px type, and a switch whose words would wrap closes up its letters. Tap a word or
+  same weight: warm grey in a switch, burnt sienna in a strip, the lit frame sliding from one cell to the
+  next. Every one is 44 px tall in 14 px type, and a switch whose words would wrap closes up its letters. Tap a word or
   swipe across.
-- **Spacing:** one rhythm down every page: 20 px under the head, 16 px between any two blocks (a strip, a card, the
+- **Spacing:** one rhythm down every page: 8 px under the phone's clock, 16 px between any two blocks (a strip, a card, the
   total), a section's title 32 px under what is above it and 12 px over its block, a note 12 px under its card.
-- **The open section** shows what it is made of: a bar with a part for each cost, each a step of the section's
+- **The open section** shows what it is made of: in its coloured total, a slim bar (8 px) with a part for each cost, each a step of the section's
   colour family from light to dark (`FAMILIES` in `js/data.js`), matching the square beside each cost.
 - **The categories' colours:** navy, sand, olive, spruce, plum and stone, one a category and fixed, on the plan's bar
   and each saved trip's small bar: steps that keep neighbours far apart, to colour-blind eyes too, and
@@ -325,8 +331,7 @@ The motion (`js/motion.js`) follows the car's lights. At start-up the total coun
 money goes lights up from the left, part after part; on the summary, what one more day and one more person would add
 count up while the bar of before you go and while you're there lights up. Pages rise from the bottom while a light
 opens along the top and glides along the tab bar, in clay. A light runs once round a pressed round button, and bars
-light up from the left. Beside the lights, a page puts itself together: its title wipes in behind a soft edge, its
-small type lights up, a section's figure comes into focus as it counts, and its rows and trips arrive one after
+light up from the left. Beside the lights, a page puts itself together: its small type lights up, a section's figure comes into focus as it counts, and its rows and trips arrive one after
 another; a dialog does the same, its button growing out from its centre, as the floating button does. A figure that
 changes where it stands (a person added, a cost typed) rolls from what it showed to what it shows. The strips have no
 motion of their own: they rise with the page, as the cards do. The plan's start-up and the summary's both end 1.2 s after your finger

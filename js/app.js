@@ -95,6 +95,8 @@
     summary: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
     trips: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
     rates: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
+    share: '<path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5v9.5h14V11h-1"/>',
+    alert: '<path d="M12 4.5l8.5 15h-17zM12 10v4.5M12 17v.2"/>',
     expenses: '<path d="M5.5 3.5h13v17l-2.2-1.6-2.2 1.6-2.1-1.6-2.1 1.6-2.2-1.6-2.2 1.6z"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/>',
   };
   const icon = (name, o) => {
@@ -112,7 +114,7 @@
   /** The switch, after the car's mode selector: options [{val, label}], the chosen one's cell a lighter grey (css/app.css). */
   function seg(options, current, attrs, cls) {
     const at = Math.max(0, options.findIndex((o) => String(o.val) === String(current)));
-    return `<div class="seg ${cls || ''}" role="group">` +
+    return `<div class="seg ${cls || ''}" role="group" style="--n:${options.length};--k:${at}"><span class="thumb" aria-hidden="true"></span>` +
       options.map((o, i) => `<button type="button" ${attrs} data-val="${esc(o.val)}" aria-pressed="${i === at}"${o.aria ? ` aria-label="${esc(o.aria)}"` : ''}>${o.label}</button>`).join('') + '</div>';
   }
   const moneyWell = (cur, attrs, value, placeholder) =>
@@ -135,12 +137,30 @@
   const tabOrder = () => (wideMQ.matches ? ['plan', 'expenses', 'trips', 'rates'] : ['plan', 'summary', 'expenses', 'trips', 'rates']);
 
   // ---------------------------------------------------------------- the plan
-  /** The saved trips side by side on one ground, the open one's cell filled in burnt sienna (css/app.css). */
+  /*
+   * The saved trips on one switch (more than three: the same track, scrolling sideways), the open one filled in burnt
+   * sienna with a pencil: tapped, it opens the trip's own dialog (its name, a copy, deleting it).
+   */
   function tripBar() {
-    const cur = S.active.id;
-    const chips = S.trips.map((x, i) => `<button class="chip${x.id === cur ? ' on' : ''}" data-act="switch-trip" data-id="${esc(x.id)}" data-key="chip-${esc(x.id)}" aria-pressed="${x.id === cur}"><span class="chip-name">${esc(x.name.trim() || T('New trip'))}</span></button>`).join('');
-    return `<nav class="strip" data-key="strip" aria-label="${T('Your trips')}">${chips}</nav>`;
+    const cur = S.active.id, few = S.trips.length <= 3;
+    const cells = S.trips.map((x) => {
+      const on = x.id === cur, name = x.name.trim() || T('New trip');
+      return `<button type="button" class="${few ? '' : 'chip'}${on ? ' on' : ''}" data-id="${esc(x.id)}" data-key="chip-${esc(x.id)}" aria-pressed="${on}" ${on ? `data-act="open" data-dlg="trip" aria-label="${esc(name)}. ${T('Rename or manage this trip')}"` : 'data-act="switch-trip"'}><span class="chip-name">${esc(name)}</span>${on ? icon('pencil') : ''}</button>`;
+    }).join('');
+    return few
+      ? `<nav class="seg lead" data-key="strip" aria-label="${T('Your trips')}" style="--n:${S.trips.length};--k:${Math.max(0, S.trips.findIndex((x) => x.id === cur))}"><span class="thumb" aria-hidden="true"></span>${cells}</nav>`
+      : `<nav class="strip" data-key="strip" aria-label="${T('Your trips')}">${cells}</nav>`;
   }
+  /** The picture behind a page's top; it goes up slower than the page does (css/app.css, .scene). */
+  const SCENE = '<div class="scene" aria-hidden="true"><i></i></div>';
+  /** A page's top: its main card on the picture, then the trips and the page's round buttons on one line, over the seam. */
+  const stage = (card, btns) => `<div class="stage">${SCENE}${card}<div class="lead-line">${tripBar()}${btns}</div></div>`;
+  /** A top that is one figure and one button (Trips, Rates): `more` sits beside the figure, `line` under it. */
+  const lowStage = (label, when, more, btn, line) => `<div class="stage">${SCENE}<div class="card last"><span class="lbl">${label}</span>
+        <span class="last-top"><span class="last-when">${when}</span>${more ? `<span class="last-more">${more}</span>` : ''}</span>${line ? `<span class="last-say">${line}</span>` : ''}</div>${btn}</div>`;
+  const wrong = (say) => `${icon('alert')}${say}`;
+  /** A section's bar in its coloured total: a part for each cost, [{v, c}]; `rest`, what is left of its budget. */
+  const slim = (cls, parts, rest, label) => `<div class="slim ${cls}" role="img" aria-label="${esc(label)}">${parts.map((x) => `<span style="flex:${x.v} 1 0;background:${x.c}"></span>`).join('')}${rest > 0 ? `<span class="rest" style="flex:${rest} 1 0"></span>` : ''}</div>`;
 
   /** Brings the open trip's chip into view, in the middle of the strip where it can. */
   function centreChip(smooth) {
@@ -208,16 +228,7 @@
     const rateWords = t.currency === h ? T('Home currency')
       : `<span class="nw">1 ${esc(t.currency)} = ${price(tripRate, h)} ${esc(h)}</span>${t.rateMode === 'manual' ? T(' · yours') : T(' · market rate')}`;
     return `
-      <div class="head">
-        <button class="head-words" data-act="open" data-dlg="trip" aria-label="${T('Rename or manage this trip')}">
-          <span class="kicker">${T('Trip')} · <span class="nw">${T('saved')}${icon('pencil')}</span></span>
-          <h1 class="title">${esc(t.name)}</h1>
-          <span class="sub">${plural(t.days, 'day')} · ${plural(r.nights, 'night')} · ${plural(t.people, 'person')}</span>
-        </button>
-        <div class="head-acts">${backupBtn()}${roundBtn('data-act="new-trip"', 'plus', T('New trip'))}</div>
-      </div>
-      ${tripBar()}
-      ${renderTotal(t)}
+      ${stage(renderTotal(t), backupBtn() + roundBtn('data-act="new-trip"', 'plus', T('New trip')))}
       <div class="levers">
         <div class="facts">
           ${factTile(t, 'people', T('People'), 1, 60, T('One person fewer'), T('One more person'))}
@@ -259,7 +270,7 @@
       const p = pct(shareOf(c.id));
       return `<button type="button" data-act="pick-sec" data-val="${c.id}" aria-pressed="${i === at}" aria-label="${esc(T('{name}, {p} of the trip', { name: T(c.name), p }))}">${icon(c.icon)}<span>${p}</span></button>`;
     }).join('');
-    return `<nav class="seg secs" data-key="secs" aria-label="${T('Sections')}">${cells}</nav>`;
+    return `<nav class="seg lead secs" data-key="secs" aria-label="${T('Sections')}" style="--n:${D.CATEGORIES.length};--k:${at}"><span class="thumb" aria-hidden="true"></span>${cells}</nav>`;
   }
 
   /*
@@ -305,19 +316,19 @@
     const parts = live.map((x) => ({ name: rowName(x), v: x.amount, c: hueOf(x) }));
     const sum = parts.reduce((a, x) => a + x.v, 0);
     const bar = sum > 0
-      ? `<div class="parts" role="img" aria-label="${esc(T('Costs in this section: {list}', { list: parts.map((x) => `${x.name} ${pct(x.v / sum)}`).join(', ') }))}">${parts.map((x) => lit(x.v, x.c)).join('')}</div>` : '';
+      ? slim('parts', parts, 0, T('Costs in this section: {list}', { list: parts.map((x) => `${x.name} ${pct(x.v / sum)}`).join(', ') })) : slim('parts', [], 1, T('Nothing planned yet'));
     const fig = s.home * r.rate(h, disp);
     return `
       <section class="card sec-panel tone-${c.id}" data-key="panel" id="sec-${c.id}" aria-label="${esc(T(c.name))}">
         <div class="pn-lead">
           <h2 class="lbl">${esc(T('{name} · {p} of the trip', { name: T(c.name), p: pct(shareOf(c.id)) }))}</h2>
           <div class="st-fig"><span class="fig num" data-n="${isFinite(fig) ? Math.round(fig) : ''}">${money(fig)}</span><span class="unit">${esc(disp)}</span></div>
+          ${bar}
           ${s.foreign && isFinite(s.home)
             ? `<button class="st-explain" data-act="open" data-dlg="fees" data-pay="${sec.pay}" aria-label="${note}. ${sec.pay === 'cash' ? T('Set the cash rate') : T('What is the card fee?')}">${tailIcon(note, icon('info', { cls: 'info' }))}</button>`
             : `<span class="st-note">${note}</span>`}
         </div>
         <div class="pn-head">
-          ${bar}
           <div class="pay${curSeg ? '' : ' one'}">
             ${curSeg ? `<div class="field"><span class="lbl">${T('Price in')}</span>${curSeg}</div>` : ''}
             <div class="field"><span class="lbl">${T('Paid by')}</span>${paySeg}</div>
@@ -494,20 +505,13 @@
     // each part's sum beside its title, in its own currency, as Budgetwise's sections show theirs
     const secSum = (g) => `<span class="sec-sum">${num(g.amount, g.cur)}<small>${esc(g.cur)}</small></span>`;
     const cashAbroad = r.payments.find((p) => p.pay === 'cash' && p.cur !== h);
-    return `
-      <div class="head">
-        <div class="head-text">
-          <span class="kicker">${esc(t.name)} · ${plural(t.days, 'day')} · ${plural(t.people, 'person')}</span>
-          <h1 class="title">${T('Summary')}</h1>
-        </div>
-        ${side ? '' : backupBtn()}
-      </div>
-      ${side ? '' : tripBar()}
-      <section class="card sum-card" aria-label="${T('What one more adds, and the money there')}">
+    const card = `<section class="card sum-card" aria-label="${T('What one more adds, and the money there')}">
         <div class="om" style="--len:${len}">${cell(T('One more day'), more.day, plural(t.days + 1, 'day'))}${cell(T('One more person'), more.person, plural(t.people + 1, 'person'), bagSave)}</div>
         <div class="sp">${split}${spend}
         </div>
-      </section>
+      </section>`;
+    return `
+      ${side ? card : stage(card, backupBtn())}
       ${before.ids.length ? `<div class="sec-head"><h2 class="section">${T('Before you go')}</h2>${secSum(before)}</div>${list(before, false)}` : ''}
       ${there.ids.length ? `<div class="sec-head"><h2 class="section">${T("While you're there")}</h2>${secSum(there)}</div>${list(there, true)}` : ''}
       ${cashAbroad ? `<p class="hint">${cashHint(cashAbroad)}</p>` : ''}`;
@@ -545,7 +549,7 @@
   function spentBar(cls, parts, budget, label) {
     const sum = parts.reduce((s, x) => s + x.v, 0), span = Math.max(budget, sum), rest = Math.max(0, budget - sum);
     if (!(span > 0)) return '';
-    return `<div class="ex-bar-wrap"><div class="${cls}" role="img" aria-label="${esc(label)}">${parts.map((x) => lit(x.v, x.c)).join('')}${rest > 0 ? `<span class="rest" style="flex:${rest} 1 0"></span>` : ''}</div>
+    return `<div class="ex-bar-wrap">${cls === 'ex-parts' ? slim(cls, parts, rest, label) : `<div class="${cls}" role="img" aria-label="${esc(label)}">${parts.map((x) => lit(x.v, x.c)).join('')}${rest > 0 ? `<span class="rest" style="flex:${rest} 1 0"></span>` : ''}</div>`}
       ${overBy(sum, budget) ? `<i class="ex-mark" aria-hidden="true" style="left:${(budget / span * 100).toFixed(2)}%"></i>` : ''}</div>`;
   }
 
@@ -560,16 +564,7 @@
       + (parts.length ? `<div class="tt-keys" aria-hidden="true">${parts.map((x) => `<span><i style="background:${x.c}"></i>${esc(x.name)} ${pct(x.v / sum)}</span>`).join('')}</div>` : '');
     const of = !(a.spentHome > 0) ? T('Nothing paid yet: tap a section below, then a cost, to add what you paid')
       : a.budgetHome > 0 ? T('{p} of the budget', { p: pct(a.spentHome / a.budgetHome) }) : '';
-    return `
-      <div class="head">
-        <div class="head-text">
-          <span class="kicker">${esc(t.name)} · ${plural(t.days, 'day')} · ${plural(t.people, 'person')}</span>
-          <h1 class="title">${T('Expenses')}</h1>
-        </div>
-        ${backupBtn()}
-      </div>
-      ${tripBar()}
-      <section class="trip-total ex-total" aria-label="${T('Spent so far')}">
+    const card = `<section class="trip-total ex-total" aria-label="${T('Spent so far')}">
         <div class="tt-lead"><span class="tt-lbl">${T('Spent so far')}</span>
         <div class="tt-head"><span class="tt-fig num" data-n="${isFinite(spent) ? Math.round(spent) : ''}" style="--len:${fig.length}">${fig}</span><span class="unit">${esc(disp)}</span></div>
         ${of ? `<span class="ex-of">${of}</span>` : ''}</div>
@@ -578,7 +573,9 @@
           <div class="tt-cell"><span class="lbl">${T('Budget')}</span><span class="tt-val">${num(budget)}</span></div>
           <div class="tt-cell"><span class="lbl">${over ? T('Over budget') : T('Left')}</span><span class="tt-val${over ? ' over' : ''}">${num(Math.abs(left))}</span></div>
         </div></div>
-      </section>
+      </section>`;
+    return `
+      ${stage(card, backupBtn())}
       ${expenseStrip(a)}
       ${renderExPanel(catOf(ui.exSec) || D.CATEGORIES[0], a)}
       <p class="hint">${T("Budgets are the plan's. Amounts are in the currency each section is priced in, and the totals at the top in {cur}, with the card fee or the cash rate as planned.", { cur: esc(disp) })}</p>`;
@@ -596,7 +593,7 @@
       const label = x.budget > 0 ? T('{name}, {p} of its budget spent', { name: T(c.name), p }) : T('{name}, nothing planned', { name: T(c.name) });
       return `<button type="button" data-act="pick-exsec" data-val="${c.id}" aria-pressed="${i === at}" aria-label="${esc(label)}">${icon(c.icon)}<span>${p}</span>${track(x.spent, x.budget)}</button>`;
     }).join('');
-    return `<nav class="seg secs ex-secs" data-key="ex-secs" aria-label="${T('Sections')}">${cells}</nav>`;
+    return `<nav class="seg lead secs ex-secs" data-key="ex-secs" aria-label="${T('Sections')}" style="--n:${D.CATEGORIES.length};--k:${at}"><span class="thumb" aria-hidden="true"></span>${cells}</nav>`;
   }
 
   /*
@@ -619,10 +616,8 @@
         <div class="pn-lead">
           <h2 class="lbl">${esc(x.budget > 0 ? T('{name} · {p} of its budget', { name: T(c.name), p: pct(x.spent / x.budget) }) : T(c.name))}</h2>
           <div class="st-fig"><span class="fig num" data-n="${Math.round(x.spent * 100) / 100}" data-cur="${esc(cur)}">${price(x.spent, cur)}</span><span class="unit">${esc(cur)}</span></div>
-          <span class="st-note${o ? ' over' : ''}">${note}</span>
-        </div>
-        <div class="pn-head">
           ${bar}
+          <span class="st-note${o ? ' over' : ''}">${note}</span>
         </div>
         <div class="list pn-rows">${x.lines.map((l) => expenseRow(c, x, l, hueOf(l))).join('')}
           <button class="row add" data-act="spend-new" data-sec="${c.id}">${icon('plus', { cls: 'plus' })}<div class="words"><div class="name">${T('Add a cost not in the plan')}</div></div></button></div>
@@ -667,7 +662,6 @@
       </div>`;
     }).join('');
     return `
-      <div class="head"><div class="head-text"><span class="kicker">${T('Trip planner')}</span><h1 class="title">${T('Trips')}</h1><p class="sub">${T('{trips} saved on this device', { trips: plural(S.trips.length, 'trip') })}</p></div>${backupBtn()}</div>
       ${backups()}
       <div class="sec-head"><h2 class="section">${T('Saved trips')}</h2></div>
       <div class="trip-list">${tiles}</div>
@@ -712,42 +706,45 @@
   const FREQ = [['off', 'Off'], ['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']];
   const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
   const upFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  /** The top of the Trips page, as Budgetwise's Settings: one backups card, Google Drive and a backup file together. */
+  /** The top of the Trips page, as Budgetwise's Settings: when the last backup went, then one card of rows. */
   function backups() {
-    return `${backupCard()}
-      <p class="hint">${T('A copy of every trip, with its people, days, currency and costs, goes to a Trip planner folder in your own Google Drive, as often as you choose. The trip planner has no server.')}</p>`;
+    return `${backupStage()}
+      ${backupCard()}
+      <p class="hint">${backupState() ? T('A copy of every trip, with its people, days, currency and costs, goes to a Trip planner folder in your own Google Drive, as often as you choose. The trip planner has no server.')
+    : T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.')}</p>`;
   }
-  /**
-   * The backups section: when the last backup went beside its title (the round button at the head of the page backs up
-   * now); in the card, its size or what went wrong, then three rows: automatic backups (how often and on which network, in one dialog), saving a backup file, and
-   * restoring one (from Drive or from a file). Until Drive is connected, Connect leads; in a browser, the file rows only.
-   */
+  /** On the picture, when the last backup went, and its size or what went wrong; over the seam, the one button. */
+  function backupStage() {
+    const st = backupState(), q = ui.quick;
+    const btn = (act, label, off) => `<button class="btn lit seam" data-act="${act}" data-key="bk-main"${off ? ' disabled aria-busy="true"' : ''}>${label}</button>`;
+    if (!st) return lowStage(T('Backups'), T('Backup file'), '', btn('export', T('Save a backup file')));
+    if (!st.connected) {
+      return lowStage(T('Google Drive backup'), T('Not connected'), st.busy ? T('Working…') : '', btn('backup-connect', T('Connect Google Drive'), st.busy),
+        st.busy ? '' : st.lastError ? wrong(T("Couldn't connect: {e}", { e: esc(st.lastError) })) : T('Connect it once, then backups run on their own.'));
+    }
+    const busy = !!(st.busy || q && !q.done);
+    return lowStage(T('Last backup'), st.last ? esc(upFirst(ago(st.last))) : T('None yet'),
+      busy ? T('Working…') : st.last && !st.lastError ? T('{size} in Google Drive', { size: kb(st.lastSize || 0) }) : '',
+      btn('quick-backup', q && q.done ? icon('check') + T('Backed up') : busy ? T('Backing up…') : T('Back up now'), busy),
+      !busy && st.lastError ? wrong(T('Last try failed: {e}', { e: esc(st.lastError) })) : '');
+  }
+  /** Under it: automatic backups (how often and on which network, in one dialog), a restore (from Drive or a file), a
+   *  backup file, and who is signed in. Until Drive is connected, and in a browser, the file rows only. */
   function backupCard() {
     const st = backupState();
-    const row = (act, name, value, attrs, detail) => `<button class="row" data-act="${act}"${attrs || ''}><span class="words"><span class="name">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ''}</span>${value ? `<span class="value soft">${value}</span>` : ''}${icon('chevron', { cls: 'chev' })}</button>`;
-    // where the backups stand, quietly beside the section's title; then a first line in the card, and its one button
-    const head = (state) => `<div class="sec-head"><h2 class="section">${T('Backups')}</h2>${state ? `<span class="sec-state">${state}</span>` : ''}</div>`;
-    const note = (say, warn, btn) => `<div class="card-note">${say ? `<p${warn ? ' class="warn"' : ''}>${say}</p>` : ''}${btn ? `<div class="actions">${btn}</div>` : ''}</div>`;
-    const saveRow = row('export', T('Save a backup file'), '', ' data-key="bk-export"'), fileRow = row('import', T('Restore from a file'), '', ' data-key="bk-import"');
-    if (!st) {
-      return `${head('')}<div class="card">${note(T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
-    }
-    const off = st.busy ? ' disabled' : '';
+    const row = (act, sign, name, value, attrs, detail) => `<button class="row" data-act="${act}"${attrs || ''}>${icon(sign, { cls: 'sign' })}<span class="words"><span class="name">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ''}</span>${value ? `<span class="value soft">${value}</span>` : ''}${icon('chevron', { cls: 'chev' })}</button>`;
+    const fileRow = row('import', 'download', T('Restore from a file'), '', ' data-key="bk-import"');
+    if (!st) return `<div class="card">${fileRow}</div>`;
+    const saveRow = row('export', 'share', T('Save a backup file'), '', ' data-key="bk-export"');
     const setup = st.setupNeeded ? `<div class="pad"><p class="dlg-text" style="margin:0 0 8px">${T("Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:")}</p>
           <div class="code-line">${esc(st.package || '')}</div><div class="code-line">SHA-1 ${esc(st.sha1 || '')}</div></div>` : '';
-    if (!st.connected) {
-      const say = st.busy ? T('Working…') : st.lastError ? T("Couldn't connect: {e}", { e: esc(st.lastError) }) : T('Connect it once, then backups run on their own.');
-      return `${head(T('Not connected'))}<div class="card">${note(say, !st.busy && !!st.lastError,
-        `<button class="btn lit" data-act="backup-connect"${off}>${T('Connect Google Drive')}</button>`)}${setup}${saveRow}${fileRow}</div>`;
-    }
+    if (!st.connected) return `<div class="card">${setup}${fileRow}${saveRow}</div>`;
     const often = FREQ.find(([v]) => v === st.frequency) || FREQ[0];
-    const say = st.busy ? T('Working…') : st.lastError ? T('Last try failed: {e}', { e: esc(st.lastError) })
-      : st.last ? T('{size} in your Google Drive', { size: kb(st.lastSize || 0) }) : T('Nothing backed up yet');
-    return `${head(st.last ? esc(upFirst(ago(st.last))) : T('None yet'))}<div class="card">${note(say, !st.busy && !!st.lastError)}${setup}
-        ${row('open', T('Automatic backups'), T(often[1]), ' data-dlg="backup-auto" data-key="bk-auto"', st.wifiOnly ? T('Wi-Fi only') : T('Any network'))}
+    return `<div class="card">${setup}
+        ${row('open', 'calendar', T('Automatic backups'), T(often[1]), ' data-dlg="backup-auto" data-key="bk-auto"', st.wifiOnly ? T('Wi-Fi only') : T('Any network'))}
+        ${row('open', 'download', T('Restore'), '', (st.busy ? ' disabled' : '') + ' data-dlg="restore-from" data-key="bk-restore"')}
         ${saveRow}
-        ${row('open', T('Restore'), '', off + ' data-dlg="restore-from" data-key="bk-restore"')}</div>
-      <div class="drive-who"><span>${st.account ? T('Signed in as {a}', { a: esc(st.account) }) : T('Signed in to Google Drive')}</span><button class="btn" data-act="backup-disconnect">${T('Disconnect')}</button></div>`;
+        <div class="row who">${icon('person', { cls: 'sign' })}<span class="words"><span class="name">${st.account ? T('Signed in') : T('Signed in to Google Drive')}</span>${st.account ? `<span class="detail">${esc(st.account)}</span>` : ''}</span><button class="quiet" data-act="backup-disconnect">${T('Disconnect')}</button></div></div>`;
   }
   function askRestore(text) {
     try {
@@ -768,7 +765,10 @@
     else srcDetail = T('Daily rates from {source}{date} · checked {when}', { source: st.source === 'er-api' ? 'open.er-api.com' : 'currency-api', date: st.date ? ', ' + esc(st.date) : '', when: ago(st.at) });
     const errText = (e) => String(e).replace('Daily rates', T('Daily rates')).replace('no answer', T('no answer'));
     return `
-      <div class="head"><div class="head-text"><span class="kicker">${T('Trip planner')}</span><h1 class="title">${T('Rates')}</h1><p class="sub">${T("From the same sources as Worldly's converter")}</p></div>${backupBtn()}</div>
+      ${lowStage(T('This trip'), t.currency === h ? esc(curName(h, c.name)) : `1 ${esc(t.currency)} = ${price(r.rate(t.currency, h), h)} ${esc(h)}`,
+    t.currency === h ? '' : t.rateMode === 'manual' ? T('Your own') : T('Market'),
+    `<button class="btn lit seam" data-act="refresh" data-key="rt-main"${st.loading ? ' disabled aria-busy="true"' : ''}>${st.loading ? T('Refreshing') : T('Refresh')}</button>`,
+    st.error ? wrong(T('{error}. The last rates stay in use.', { error: esc(errText(st.error)) })) : '')}
       <div class="sec-head"><h2 class="section">${T('Home currency')}</h2></div>
       <div class="card list">
         <button class="row" data-act="open" data-dlg="currency" data-for="home">${flag(h)}<div class="words"><div class="name">${esc(curName(h, c.name))}</div><div class="detail">${esc(h)}</div></div>${icon('chevron', { cls: 'chev' })}</button>
@@ -776,7 +776,7 @@
       <p class="hint">${T('Totals add up in it, and what you pay in it carries no fee.')}</p>
       <div class="sec-head"><h2 class="section">${T('This trip')}</h2></div>
       <div class="card list">
-        <button class="row" data-act="open" data-dlg="currency" data-for="trip">${flag(t.currency)}<div class="words"><div class="name">${esc(curName(t.currency, tc.name))}</div><div class="detail">${esc(t.currency)} · ${esc(t.name)}</div></div><span class="value">${t.currency === h ? '' : price(r.rate(t.currency, h), h) + ' ' + esc(h)}</span>${icon('chevron', { cls: 'chev' })}</button>
+        <button class="row" data-act="open" data-dlg="currency" data-for="trip">${flag(t.currency)}<div class="words"><div class="name">${esc(curName(t.currency, tc.name))}</div><div class="detail">${esc(t.currency)} · ${esc(t.name)}</div></div>${icon('chevron', { cls: 'chev' })}</button>
       </div>
       ${t.currency === h ? '' : `
       <div class="sec-head"><h2 class="section">${T('Rate used')}</h2></div>
@@ -791,7 +791,6 @@
       <div class="card list">
         <div class="row"><span class="dot${srcDot}"></span><div class="words"><div class="name">${srcName}</div><div class="detail">${srcDetail}</div></div></div>
         <div class="row"><span class="dot${live ? '' : ' off'}"></span><div class="words"><div class="name">${T('Wise live rate')}</div><div class="detail">${live ? T('Mid-market {cur} right now · {when}', { cur: esc(t.currency), when: ago(live) }) : T("Wise didn't answer this page, so the daily rate is used")}</div></div></div>
-        ${st.error ? `<div class="row"><span class="dot attention"></span><div class="words"><div class="name">${T('Last refresh')}</div><div class="detail">${T('{error}. The last rates stay in use.', { error: esc(errText(st.error)) })}</div></div></div>` : ''}
       </div>
       <p class="hint">${T("Rates are free and need no account: Wise's live feed, then fawazahmed0's currency-api, then open.er-api.com. They're checked at most once an hour; Refresh asks now.")}</p>`;
   }
@@ -1188,7 +1187,7 @@
         if ($$('.seg button', pay).some(tight)) pay.classList.add('stacked');
       }
     }
-    for (const sw of $$('.page:not([hidden]) .seg:not(.secs), #side .seg, #layer:not([hidden]) .seg')) {
+    for (const sw of $$('.page:not([hidden]) .seg, #side .seg, #layer:not([hidden]) .seg')) {
       if (!sw.offsetParent) continue;
       sw.classList.remove('tight');
       if ($$('button', sw).some(tight)) sw.classList.add('tight');
@@ -1204,10 +1203,6 @@
   function renderPill() {
     let html = '';
     if (!ui.dialog && ui.tab === 'trips') html = `<button class="pill float-pill" data-act="new-trip">${T('New trip')} ${icon('plus', { w: 2 })}</button>`;
-    if (!ui.dialog && ui.tab === 'rates') {
-      const busy = R.state.loading;
-      html = `<button class="pill float-pill${busy ? ' working' : ''}" data-act="refresh">${busy ? T('Refreshing') : T('Refresh')} ${icon('refresh', { w: 2 })}</button>`;
-    }
     const had = $('#pill-slot .pill');
     morph($('#pill-slot'), html);
     // it grows out from its centre as it appears (with its page, or as a dialog over it closes)
@@ -1274,16 +1269,14 @@
   }
   const inView = (el) => { const b = el.getBoundingClientRect(), y = lift(el); return b.height > 0 && b.top - y < viewFloor() && b.bottom - y > 0; };
   /*
-   * A page putting itself together beside the lights (js/motion.js, "a screen assembling itself"): its title wipes in,
-   * its small type lights up (the strips have no motion of their own: they rise with the page as the cards do), the
+   * A page putting itself together beside the lights (js/motion.js, "a screen assembling itself"): its small
+   * type lights up (the strips have no motion of their own: they rise with the page as the cards do), the
    * figures in view that don't start up with the total come into focus as they count, and the rows and trips in view
    * arrive one after another. Done by SETTLED.
    */
   function assemble(page) {
     if (!page) return;
-    MO.wipe($('.head .title', page), 60, 640);
-    MO.light($$('.head .kicker, .head .sub', page).filter(inView), 140, 90);
-    MO.light($$('.sec-head .section, .sec-head > span:not(.sec-sum), .pn-lead > .lbl, .pn-head .field > .lbl', page).filter(inView), 200, 50);
+    MO.light($$('.last .lbl, .sec-head .section, .sec-head > span:not(.sec-sum), .pn-lead > .lbl, .pn-head .field > .lbl', page).filter(inView), 200, 50);
     MO.focus($$('.st-fig .fig, .trip-open .stat .fig, .sec-head .sec-sum', page).filter(inView), 300, 560);
     const items = $$('.card .row, .trip-list > *', page).filter(inView), step = Math.min(55, 320 / Math.max(1, items.length - 1));
     MO.cascade(items, 380, step, 420);
@@ -1673,7 +1666,7 @@
         centreChip(true);
             const page = $('#page-' + ui.tab);
         MO.at(tap, () => {
-          MO.rise(Array.from(page.children).slice(2, 10), 60);
+          MO.rise(Array.from(page.children).slice(1, 9), 60);
           arrive(ui.tab);
           if (wideMQ.matches) summaryIn($('#side'));
         });
@@ -1776,7 +1769,7 @@
   /** The tick for a tap on `el`, unless the tap changes nothing: a switch's choice or the open trip, tapped again. */
   function feelTap(el, e) {
     const sw = el.closest('.seg');
-    if ((sw || el.dataset.act === 'switch-trip') && el.getAttribute('aria-pressed') === 'true') return;
+    if (sw && el.dataset.act !== 'open' && el.getAttribute('aria-pressed') === 'true') return;
     if (el.dataset.act === 'step' && holdFired && e.detail !== 0) return; // the hold has ticked already
     feel(sw ? 'switch' : 'tap');
   }
@@ -1903,6 +1896,12 @@
   wideMQ.addEventListener('change', render);
   window.addEventListener('resize', fitSwitches);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSwitches); // measured again in the app's own type
+  /** The top of the screen is the picture's until the page is scrolled; then what passes under the clock is dimmed. */
+  const dimTop = () => document.documentElement.classList.toggle('scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', dimTop, { passive: true });
+  /** How tall the phone's status bar is, in the page's pixels, from the Android app: the page is drawn under it. */
+  const insetTop = (px) => { if (px > 0) document.documentElement.style.setProperty('--inset-top', Math.max(8, px) + 'px'); };
+  try { if (window.TripAndroid && window.TripAndroid.insetTop) insetTop(window.TripAndroid.insetTop()); } catch (e) { /* an older app */ }
   R.onChange(() => render());
   window.addEventListener('pagehide', () => S.saveNow());
   document.addEventListener('visibilitychange', () => { if (document.hidden) S.saveNow(); });
@@ -1930,7 +1929,7 @@
     return false;
   }
   window.TripApp = {
-    render, ui, back,
+    render, ui, back, insetTop,
     /** The Android app's Drive backup changed state (connected, backed up, failed). */
     backupChanged() { followQuick(); render(); },
     /** A backup fetched from Google Drive, to ask about before it replaces the trips here. */
