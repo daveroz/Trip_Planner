@@ -306,7 +306,7 @@ right, the same shape in every section, only its colours change; `tools/glow.py`
 dark toward the top, where a thin line ends them; the thin ones that show progress are flat. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 
-- **The plan's total** reads left to right like a headline, with the other currency under it: tap "≈ 13,804 EUR" to
+- **The plan's total** reads left to right like a headline, with the other currency at the end of its label's line: tap "≈ 13,804 EUR" to
   show every figure in that currency. Under it, a bar of where the money goes (each section in its own colour, as on
   the saved trips' small bars, named with its share in the key) and a strip with a person's and a day's part.
   People, days and the trip's currency sit together in one card below, the things that change the total.
@@ -314,7 +314,7 @@ twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
   trip's, what's been spent) at 34 px, a section's or a saved trip's at 34, two side by side (a person and a day, one
   more day and one more person) at 22, and a list's sum beside its title at 16, the same size as the rows it adds up.
   The trip's total alone is bold, the one figure the whole plan adds up to. The currency beside one is quiet,
-  in the labels' grey, and each sits 12 px under its label.
+  in the labels' grey, and each sits close under its label.
 - **Switches** and the strips of trips and sections: every cell on one ground, the chosen one filled, its word ecru at the
   same weight: warm grey in a switch, burnt sienna in a strip, the lit frame sliding from one cell to the
   next. Every one is 44 px tall in 14 px type, and a switch whose words would wrap closes up its letters. Tap a word or

@@ -203,9 +203,8 @@
     }
     return `
       <section class="trip-total" aria-label="${T('Trip total')}">
-        <div class="tt-lead"><span class="tt-lbl">${T('Trip total')}</span>
-        <div class="tt-head"><span class="tt-fig trip" ${n(total)} style="--len:${fig.length}">${fig}</span><span class="unit">${esc(disp)}</span></div>
-        ${swap}</div>
+        <div class="tt-lead"><div class="tt-top"><span class="tt-lbl">${T('Trip total')}</span>${swap}</div>
+        <div class="tt-head"><span class="tt-fig trip" ${n(total)} style="--len:${fig.length}">${fig}</span><span class="unit">${esc(disp)}</span></div></div>
         <div class="tt-body">${bar}
         <div class="tt-strip">
           <div class="tt-cell"><span class="lbl">${T('A person')}</span><span class="tt-val" ${n(r.perPerson * k)}>${money(r.perPerson * k)}</span></div>
@@ -565,9 +564,8 @@
     const of = !(a.spentHome > 0) ? T('Nothing paid yet: tap a section below, then a cost, to add what you paid')
       : a.budgetHome > 0 ? T('{p} of the budget', { p: pct(a.spentHome / a.budgetHome) }) : '';
     const card = `<section class="trip-total ex-total" aria-label="${T('Spent so far')}">
-        <div class="tt-lead"><span class="tt-lbl">${T('Spent so far')}</span>
-        <div class="tt-head"><span class="tt-fig num" data-n="${isFinite(spent) ? Math.round(spent) : ''}" style="--len:${fig.length}">${fig}</span><span class="unit">${esc(disp)}</span></div>
-        ${of ? `<span class="ex-of">${of}</span>` : ''}</div>
+        <div class="tt-lead"><div class="tt-top"><span class="tt-lbl">${T('Spent so far')}</span>${of ? `<span class="ex-of">${of}</span>` : ''}</div>
+        <div class="tt-head"><span class="tt-fig num" data-n="${isFinite(spent) ? Math.round(spent) : ''}" style="--len:${fig.length}">${fig}</span><span class="unit">${esc(disp)}</span></div></div>
         <div class="tt-body">${bar}
         <div class="tt-strip">
           <div class="tt-cell"><span class="lbl">${T('Budget')}</span><span class="tt-val">${num(budget)}</span></div>

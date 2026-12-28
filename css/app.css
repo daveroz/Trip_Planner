@@ -230,16 +230,18 @@ h1, h2, p { margin: 0; }
    Totals are Budgetwise's: a tab's main total 34 px, a card's or a section's 30, two side by side 20, a section's sum
    beside its title the size of the rows it adds up (16), all in the figures' cut at 500, 12 px under their label */
 .trip-total { background: var(--card); container-type: inline-size; }
-.tt-lead { padding: 16px; }
-.tt-body { padding: 16px 16px 0; }
+.tt-lead { padding: 14px 16px 0; }
+.tt-body { padding: 14px 16px 0; }
 .tt-body > :first-child { margin-top: 0; }
 .tt-lbl { display: block; font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
-.tt-head { margin-top: 12px; display: flex; align-items: baseline; gap: 8px; }
+/* the label, and at the end of its line what goes with the figure (the other currency, the budget's part) */
+.tt-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.tt-head { margin-top: 8px; display: flex; align-items: baseline; gap: 8px; }
 .tt-fig { font: 500 34px/1 var(--fig); letter-spacing: -0.02em; color: var(--ink); white-space: nowrap;
   font-size: min(34px, calc((100cqw - 48px) / (var(--len, 10) * 0.6))); }
 /* the trip's total, the one figure the whole plan adds up to, is bold: Futura's bold cut, at the same size */
 .tt-fig.trip { font-family: var(--font); font-weight: 700; }
-button.tt-swap { display: flex; align-items: center; gap: 6px; min-height: 30px; margin-top: 4px; padding: 0; border: 0; background: none;
+button.tt-swap { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: -14px 0; padding: 0; border: 0; background: none;
   color: var(--soft); font: 400 14px/1.4 var(--font); }
 button.tt-swap .icon { width: 14px; height: 14px; }
 /* a bar in parts: each lit from its foot in its own colour, dark toward the top, where a thin line ends it (lit() in
@@ -248,15 +250,15 @@ button.tt-swap .icon { width: 14px; height: 14px; }
 :is(.tt-bar, .sp-bar, .ex-bar) > .lit { background: linear-gradient(var(--line), var(--line)) top / 100% 1.5px no-repeat, linear-gradient(to top, var(--lit), var(--dark)); }
 .tt-bar { margin-top: 14px; }
 .tt-bar span { min-width: 3px; transform-origin: 0 50%; }
-.tt-keys { margin-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; font: 400 14px/1.25 var(--font); color: var(--soft); }
+.tt-keys { margin-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px; font: 400 14px/1.25 var(--font); color: var(--soft); }
 .tt-keys > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tt-keys i { width: 9px; height: 9px; flex: none; }
-.tt-body > .tt-strip:first-child { margin-top: -16px; border-top: 0; }
-.tt-strip { margin: 16px -16px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--div); }
-.tt-cell { min-width: 0; padding: 12px 16px 14px; }
+.tt-body > .tt-strip:first-child { margin-top: 0; border-top: 0; }
+.tt-strip { margin: 12px -16px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--div); }
+.tt-cell { min-width: 0; padding: 10px 16px 10px; }
 .tt-cell + .tt-cell { border-left: 1px solid var(--div); }
 .tt-cell .lbl { display: block; }
-.tt-val { display: block; margin-top: 10px; font: 500 clamp(16px, 5.7vw, 22px)/1.15 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
+.tt-val { display: block; margin-top: 4px; font: 500 clamp(16px, 5.7vw, 22px)/1.15 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
 
 /* ------------------------------------------------------------------ people, days and the trip's currency: one card */
 .levers { margin-top: var(--block); background: var(--card); }
@@ -365,29 +367,29 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .sum-card { container-type: inline-size; }
 /* the two cells share their rows, so when one label wraps (Spanish, a narrow phone) both figures stay level */
 .om { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); }
-.om-cell { min-width: 0; padding: 16px 16px 14px; grid-row: span 4; display: grid; grid-template-rows: subgrid; align-content: start; }
+.om-cell { min-width: 0; padding: 14px 16px 0; grid-row: span 4; display: grid; grid-template-rows: subgrid; align-content: start; }
 .om-cell + .om-cell { border-left: 1px solid var(--div); }
 .om-cell .lbl { display: block; }
 /* two side by side, as Budgetwise's tiles: up to 20 px, as big as fits half the card for as many characters as the
    figure has (--len) */
-.om-fig { display: block; margin-top: 10px; font: 500 22px/1.1 var(--fig);
+.om-fig { display: block; margin-top: 6px; font: 500 22px/1.1 var(--fig);
   font-size: min(clamp(16px, 5.7vw, 22px), calc((50cqw - 33px) / (var(--len, 10) * 0.6)));
   letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
 .om-note { display: block; margin-top: 4px; font: 400 12px/1.3 var(--font); color: var(--label); }
 .om-note.om-also { margin-top: 6px; color: var(--soft); } /* a saving inside the figure, named */
-.sp { padding: 16px; }
+.sp { padding: 14px 16px; }
 .sp-bar span { min-width: 3px; transform-origin: 0 50%; }
 .sp-key i.before { background: var(--moss-400); }
 .sp-key i.there { background: var(--moss-600); }
-.sp-keys { margin-top: 10px; display: grid; gap: 6px; font: 400 14px/1.3 var(--font); color: var(--soft); }
+.sp-keys { margin-top: 8px; display: grid; gap: 3px; font: 400 14px/1.3 var(--font); color: var(--soft); }
 .sp-key { display: flex; align-items: center; gap: 8px; }
 .sp-key i { width: 8px; height: 8px; flex: none; }
 .sp-name { flex: 1; min-width: 0; }
 .sp-val { white-space: nowrap; }
-.sp-spend { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--div); display: flex; align-items: baseline; gap: 12px;
+.sp-spend { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--div); display: flex; align-items: baseline; gap: 12px;
   font: 400 14px/1.3 var(--font); color: var(--soft); }
 .sp-spend b { font-weight: 400; color: var(--ink); white-space: nowrap; }
-.sp-note { margin-top: 4px; text-align: right; font: 400 12px/1.35 var(--font); color: var(--label); }
+.sp-note { margin-top: 2px; text-align: right; font: 400 12px/1.35 var(--font); color: var(--label); }
 .sp-empty { font: 400 14px/1.45 var(--font); color: var(--label); }
 /* a section's sum beside its title, as Budgetwise's: the same size as the figures it adds up (its rows are 16 px) */
 .sec-head .sec-sum { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 8px; min-width: 0;
@@ -398,8 +400,8 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 /* ------------------------------------------------------------------ expenses */
 /* what's been spent so far, read as the plan's total; a bar of each section's part against the budget, the track
    showing what is left of it (past it, a mark where it ended) */
-.ex-of { display: block; margin-top: 8px; font: 400 14px/1.4 var(--font); color: var(--soft); }
-.ex-bar-wrap { position: relative; margin-top: 14px; }
+.ex-of { display: block; font: 400 14px/1.4 var(--font); color: var(--soft); }
+.ex-bar-wrap { position: relative; }
 .ex-bar span { min-width: 3px; transform-origin: 0 50%; }
 .ex-bar .rest { background: var(--div); }
 .ex-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--accent); }
