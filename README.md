@@ -297,10 +297,10 @@ Corners are 12 px, 6 inside a card and never under 4; buttons are round (a disc 
 bars' parts square. Nothing has a frame: what you can tap sits on a lighter ground (`#0E141E`), what is held on a lighter one
 still (`#1F2630`); the open trip's card is a step lighter than the others. A box you type in lightens while you type.
 
-Each section has one family of colour, on every bar and on its own total: flights navy, stays sand, food olive, getting
+Each section has one family of colour, on every bar: flights navy, stays sand, food olive, getting
 around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has a sweep of light from the top
-right, the same shape in every section, only its colours change; `tools/glow.py` draws it from the scales
-(`assets/glow/`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
+right, the same in every section, in the picture's own colours: navy and spruce up to ochre; `tools/glow.py` draws it from
+the scales (`assets/glow/navy.png`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
 dark toward the top, where a thin line ends them; the thin ones that show progress are flat. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 
@@ -319,7 +319,7 @@ twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
   swipe across.
 - **Spacing:** one rhythm down every page: 8 px under the phone's clock, 16 px between any two blocks (a strip, a card, the
   total), a section's title 32 px under what is above it and 12 px over its block, a note 12 px under its card.
-- **The open section** shows what it is made of: in its coloured total, a slim bar (8 px) with a part for each cost, each a step of the section's
+- **The open section** shows what it is made of: in its total, a slim bar (8 px) with a part for each cost, each a step of the section's
   colour family from light to dark (`FAMILIES` in `js/data.js`), matching the square beside each cost.
 - **The categories' colours:** navy, sand, olive, spruce, plum and stone, one a category and fixed, on the plan's bar
   and each saved trip's small bar: steps that keep neighbours far apart, to colour-blind eyes too, and

@@ -2,7 +2,7 @@
    Rate requests go to their APIs untouched (the app keeps its own copy of the last rates). */
 const CACHE = 'trip-planner-v47';
 const FILES = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/ground.webp', 'vendor/nova/icons/icons.js',
-  'assets/glow/navy.png', 'assets/glow/sand.png', 'assets/glow/olive.png', 'assets/glow/spruce.png', 'assets/glow/plum.png', 'assets/glow/stone.png',
+  'assets/glow/navy.png',
   'js/icons-extra.js', 'js/i18n.js', 'js/data.js', 'js/model.js', 'js/rates.js', 'js/store.js', 'js/morph.js', 'js/motion.js', 'js/waves.js', 'js/app.js',
   'fonts/jost-latin-400-normal.woff2', 'fonts/jost-latin-500-normal.woff2', 'fonts/jost-latin-700-normal.woff2'];
 

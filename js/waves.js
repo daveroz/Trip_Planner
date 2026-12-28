@@ -7,7 +7,7 @@
  */
 (function (root) {
   'use strict';
-  const HIGH = 6;      // px a point moves at most, up and down
+  const HIGH = 11;     // px a point moves at most, up and down
   const EVERY = 1000 / 30, RISE = 4000; // ms between two pictures; ms the waves take to come up from still
   const VERTEX = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }';
   // three waves of their own lengths, directions and pace, so they never repeat to the eye; the shade is .scene i's
