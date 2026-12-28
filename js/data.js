@@ -16,7 +16,7 @@
 
   /** The categories' colours, one a category, fixed (never by rank), each from its own family in Nova's palette: navy,
    *  sand, olive, spruce, plum, stone, on the plan's bar and each saved trip's small bar. The steps keep
-   *  neighbours far apart, to colour-blind eyes too, and none is more saturated than the rest. Never rust, which is the accent. Each reads on the black
+   *  neighbours far apart, to colour-blind eyes too, and none is more saturated than the rest. Never ochre, which is the accent, nor rust, which warns. Each reads on the black
    *  cards (3:1 and up), and the bar's key names every part, so none is told by its colour alone. css/app.css repeats
    *  them as --cat-0 to --cat-5. */
   const LAMPS = ['#8E9DB2', '#6F5D44', '#AAA58C', '#476767', '#CAAFBA', '#827D73'];

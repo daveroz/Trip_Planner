@@ -140,7 +140,7 @@
 
     // trips
     'Open {name}': 'Abrir {name}', 'saved {when}': 'guardado {when}', 'Duplicate {name}': 'Duplicar {name}',
-    'Delete {name}': 'Eliminar {name}', '{trips} saved on this device': '{trips} en este dispositivo',
+    'Delete {name}': 'Eliminar {name}',
     'Tap a trip to plan it. Each one keeps its own people, days, currency and costs; totals here are in {home}.':
       'Toca un viaje para planearlo. Cada uno guarda sus propias personas, días, moneda y gastos; aquí los totales están en {home}.',
     'Saved trips': 'Viajes guardados',
@@ -156,7 +156,6 @@
     'Exchange rates': 'Tasas de cambio',
     "Worldly's own rates from 2 Dec, until the first live answer": 'Las tasas propias de Worldly del 2 de dic., hasta la primera respuesta en vivo',
     'Daily rates from {source}{date} · checked {when}': 'Tasas diarias de {source}{date} · revisadas {when}',
-    "From the same sources as Worldly's converter": 'De las mismas fuentes que el conversor de Worldly',
     'Totals add up in it, and what you pay in it carries no fee.': 'Los totales se suman en ella, y lo que pagas en ella no tiene comisión.',
     'This trip': 'Este viaje', 'Rate used': 'Tasa usada', 'Market': 'Mercado', 'Your own': 'La tuya',
     '1 {cur} in {home}': '1 {cur} en {home}', 'As your bank quotes it (market {rate})': 'Como te la da tu banco (mercado {rate})',
@@ -170,7 +169,7 @@
     'Card fee, percent': 'Comisión de tarjeta, en porcentaje', 'Live data': 'Datos en vivo', 'Wise live rate': 'Tasa en vivo de Wise',
     'Mid-market {cur} right now · {when}': '{cur} a tasa media ahora mismo · {when}',
     "Wise didn't answer this page, so the daily rate is used": 'Wise no le respondió a esta página, así que se usa la tasa diaria',
-    'Last refresh': 'Última actualización', '{error}. The last rates stay in use.': '{error}. Se siguen usando las últimas tasas.',
+    '{error}. The last rates stay in use.': '{error}. Se siguen usando las últimas tasas.',
     'Daily rates': 'Tasas diarias', 'no answer': 'sin respuesta',
     "Rates are free and need no account: Wise's live feed, then fawazahmed0's currency-api, then open.er-api.com. They're checked at most once an hour; Refresh asks now.":
       'Las tasas son gratis y no necesitan cuenta: la de Wise en vivo, luego currency-api de fawazahmed0 y luego open.er-api.com. Se revisan como mucho una vez por hora; Actualizar las pide ya.',
@@ -314,11 +313,13 @@
     'Automatic backups': 'Copias automáticas', 'Google Drive or a file': 'Google Drive o un archivo', 'From a file': 'Desde un archivo',
     "Google Drive's backup replaces the trips on this phone; a backup file adds its trips to them.": 'La copia de Google Drive reemplaza los viajes de este teléfono; un archivo de copia les suma sus viajes.',
     'Wi-Fi only never uses mobile data. Off backs up only when you tap the round button at the top of a page.': 'Solo Wi-Fi nunca usa datos móviles. Nunca: solo copia cuando tocas el botón redondo arriba de una página.',
+    'Last backup': 'Última copia', 'Google Drive backup': 'Copia en Google Drive', 'Backup file': 'Archivo de copia', 'Signed in': 'Con sesión iniciada',
+    '{size} in Google Drive': '{size} en Google Drive',
     'Backups': 'Copias', 'Save a backup file': 'Guardar un archivo de copia',
     'Not connected': 'Sin conectar', 'Connect it once, then backups run on their own.': 'Conéctala una vez y las copias se hacen solas.',
-    'None yet': 'Ninguna aún', '{size} in your Google Drive': '{size} en tu Google Drive',
-    'Nothing backed up yet': 'Aún no se ha copiado nada', 'Back up': 'Copia automática', 'Network': 'Red',
-    'Restore from Google Drive': 'Restaurar de Google Drive', 'Signed in as {a}': 'Con la cuenta {a}',
+    'None yet': 'Ninguna aún', 
+    'Back up': 'Copia automática', 'Network': 'Red',
+    'Restore from Google Drive': 'Restaurar de Google Drive',
     'Signed in to Google Drive': 'Conectado a Google Drive',
     'Off: it backs up only when you tap Back up now.': 'Nunca: solo copia cuando tocas Copiar ahora.',
     "Wi-Fi only waits for Wi-Fi, so it won't use mobile data.": 'Solo Wi-Fi espera al Wi-Fi, así no usa datos móviles.',

@@ -9,6 +9,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
+import android.view.View;
+import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -17,6 +19,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -59,12 +62,15 @@ public class MainActivity extends Activity {
     private String waitingAccount;
     private final ExecutorService work = Executors.newSingleThreadExecutor();
 
+    /** The status bar's height in the page's pixels: the page is drawn under it (its picture) and keeps its words below. */
+    private volatile int insetTop;
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        web.setBackgroundColor(Color.BLACK);
-        setContentView(web);
+        web.setBackgroundColor(Color.parseColor("#040913"));
+        setContentView(underStatusBar(web));
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -146,6 +152,40 @@ public class MainActivity extends Activity {
             }
         }
     }
+    /**
+     * The page, from the very top of the screen, under the clear status bar; the navigation bar, the keyboard and a
+     * cutout at the side still push it in. The insets stop here, so the page counts the status bar once.
+     */
+    @SuppressWarnings("deprecation")
+    private View underStatusBar(WebView page) {
+        FrameLayout frame = new FrameLayout(this);
+        frame.addView(page);
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+        } else {
+            frame.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+        frame.setOnApplyWindowInsetsListener((v, insets) -> {
+            int left, top, right, bottom;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets in = insets.getInsets(WindowInsets.Type.systemBars()
+                        | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                left = in.left; top = in.top; right = in.right; bottom = in.bottom;
+            } else {
+                left = insets.getSystemWindowInsetLeft();
+                top = insets.getSystemWindowInsetTop();
+                right = insets.getSystemWindowInsetRight();
+                bottom = insets.getSystemWindowInsetBottom(); // the keyboard too
+            }
+            v.setPadding(left, 0, right, bottom);
+            insetTop = Math.round(top / getResources().getDisplayMetrics().density);
+            page.evaluateJavascript("window.TripApp && TripApp.insetTop && TripApp.insetTop(" + insetTop + ")", null);
+            return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : insets.consumeSystemWindowInsets();
+        });
+        return frame;
+    }
+
     private void tellPage() {
         if (web != null) web.evaluateJavascript("window.TripApp && TripApp.backupChanged()", null);
     }
@@ -219,6 +259,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String locale() {
             return getResources().getConfiguration().getLocales().toLanguageTags();
+        }
+
+        /** The status bar's height, in the page's pixels. */
+        @JavascriptInterface
+        public int insetTop() {
+            return insetTop;
         }
 
         /** A light tick as a button or a switch answers: the phone's own touch feedback, the kind its keyboard and
