@@ -39,12 +39,12 @@ Each run's APK is also attached to the run in the Actions tab.
 
 ### Icon
 
-The icon is in Nova's app icon family, drawn by `tools/make_icon.py` with `tools/app_icon.py` (copied from
-Nova_Visuals): an upright travel case in one white line (its pull handle up, two square wheels), the line of the
-plan's total across it, on the family's light in amber. The script writes the adaptive icon's layers, the legacy icons, the themed (monochrome) icon and the web app's icons:
+The icon is a carry-on crossed by the curve of the earth, in ochre on the navy of the page, with the lines of the app's
+picture behind it, drawn by `tools/icon.py`. It stands where the eye puts its middle, not where its box does. The script
+writes the adaptive icon's layers, the legacy icons, the themed (monochrome) icon and the web app's icons:
 
 ```sh
-python3 tools/make_icon.py android/app/src/main/res assets   # needs numpy and Pillow
+python3 tools/icon.py   # needs numpy, Pillow and shapely
 ```
 
 ### Signing, so updates install over each other
@@ -366,7 +366,7 @@ android/               the Android app: a full-screen web view over the bundled 
 .github/workflows/     builds, signs and publishes the APK
 tests/model.test.js    workbook parity and calculation tests
 tests/i18n.test.js     every phrase in the app has its Spanish, with the same blanks
-tools/make_icon.py     draws the app icon (Android and web)
+tools/icon.py          draws the app icon (Android and web)
 tools/glow.py          draws the light on the sections' totals (assets/glow/)
 sw.js, manifest.webmanifest, assets/   offline cache and app icons
 ```
