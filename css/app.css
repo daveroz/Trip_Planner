@@ -92,8 +92,9 @@ h1, h2, p { margin: 0; }
 .scene, .stage::after { position: absolute; z-index: -1; left: calc(50% - 50vw); width: 100vw; }
 .scene { top: calc(0px - var(--under) - var(--inset-top)); bottom: calc(22px - var(--r)); overflow: hidden; pointer-events: none; }
 .scene i { position: absolute; top: 0; right: 0; bottom: 0; left: 0;
-  background: linear-gradient(90deg, rgb(0 0 0 / 0.42), transparent 75%), url('../assets/ground.webp') top / 100% auto no-repeat var(--bg); }
+  background: url('../assets/ground.webp') top / 100% auto no-repeat var(--bg); }
 .stage::after { content: ''; bottom: calc(20px - var(--r)); height: calc(var(--r) + 2px); /* 2 past the picture's foot, so no hairline of it shows */ border-radius: var(--r) var(--r) 0 0; background: var(--bg); }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; } /* the same picture, moving (js/light.js) */
 /* it follows the finger itself, not a clock: let down four fifths of the way the page goes up. An older WebView lets it go with the page */
 @supports (animation-timeline: scroll()) { .scene i { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 1000px; } }
 @keyframes drift { to { transform: translateY(800px); } }
@@ -144,10 +145,10 @@ h1, h2, p { margin: 0; }
 
 /* ------------------------------------------------------------------ the totals */
 /* the open section's total wears the app's own colours, the same in every section, in words of ecru: one soft sweep of
-   light out of the top right corner, navy up to ecru, with a film's grain (assets/veil.webp, drawn by tools/glow.py); the words' side stays near black, and
+   light out of the top right corner, spruce going ochre, with a film's grain (assets/veil.webp, drawn by tools/light.py); the words' side stays near black, and
    the picture is a quarter wider than the card, so the longest heading ends before the light. Its bar, and
    the thin ones under its costs, are in the section's family */
-.pn-lead { --ink: var(--ecru); --warn: var(--ecru); --accent: var(--ecru); --card: #060A13; --soft: var(--ecru); --label: var(--ecru);
+.pn-lead { --ink: var(--ecru); --warn: var(--ecru); --accent: var(--ecru); --card: #050911; --soft: var(--ecru); --label: var(--ecru);
   padding: 14px 16px; color: var(--ink); background: var(--card) url('../assets/veil.webp') left top / max(125%, 436px) max(100%, 220px) no-repeat; }
 .tone-flights { --bar: var(--navy-400); }
 .tone-stays { --bar: var(--sand-400); }
