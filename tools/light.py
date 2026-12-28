@@ -1,12 +1,11 @@
-"""Draws the app's light, in one language: grainy sweeps of spruce and ochre out of near black, big, cut off by the edges,
-crisp on one side and melting on the other.
+"""Draws the app's light, in one language: grainy, big and soft shapes out of near black, cut off by the edges, crisp on one
+side and melting on the other.
 
     python3 tools/light.py            (needs numpy and Pillow)
 
-    assets/ground.webp   behind the top of every page: spruce from the top corner, ochre rising under it
-    assets/light.png     the same two sweeps and the air as plain figures, one a channel, and
-    assets/ramp.png      their two orders of colour: js/light.js draws the moving picture from these
-    assets/veil.webp     on a section's total: one sweep out of its top right corner, spruce going ochre
+    assets/ground.webp   behind the top of every page: two worlds of light, one over it and one at its foot
+    assets/ramp.png      their order of colour, for js/light.js, which draws the same picture moving
+    assets/veil.webp     on a section's total: one sweep out of its top right corner, in the same colours
 
 The rules: most of it stays near black; the colours keep one order, as heat has; the grain is strongest midway and faint in the
 dark. On the total the words' side is dark, so its heading and figure read."""
@@ -17,8 +16,7 @@ from PIL import Image
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets')
 K = 3                        # pixels to each of a picture's units (a phone's px)
-SPRUCE = [(0, '#050911'), (.18, '#0A1722'), (.38, '#16343D'), (.60, '#3A6A6F'), (.82, '#8BADA4'), (1, '#CFCDB4')]
-OCHRE = [(0, '#050911'), (.18, '#14120F'), (.38, '#3A2917'), (.60, '#7F5A2B'), (.82, '#BD9250'), (1, '#DCC389')]
+HEAT = [(0, '#050911'), (.18, '#0C1A28'), (.34, '#1E4048'), (.50, '#4A7F86'), (.62, '#CDBF94'), (.75, '#C08F3C'), (.90, '#7A431C'), (1, '#1C0F0C')]
 rng = np.random.default_rng(4)
 
 
@@ -37,12 +35,6 @@ def ramp(t, stops):
                      for i in range(3)], -1)
 
 
-def two(v, m):
-    """Light of strength v, from spruce (m 0) to ochre (m 1)."""
-    v, m = np.clip(v, 0, 1), np.clip(m, 0, 1)[..., None]
-    return ramp(v, SPRUCE) * (1 - m) + ramp(v, OCHRE) * m
-
-
 def curve(points, n=260):
     p = np.array(points, float)
     p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
@@ -54,10 +46,10 @@ def curve(points, n=260):
     return np.vstack(out)
 
 
-def ribbon(w, h, step, points, crisp, soft, p):
-    """Light along a line of points (x, y, strength), a figure every `step` units: crisp under it, a long melt over it; where it
+def ribbon(w, h, points, crisp, soft, p):
+    """Light along a line of points (x, y, strength), a figure a unit: crisp under it, a long melt over it; where it
     weakens it blurs, never to a tip."""
-    y, x = (np.mgrid[0:h // step, 0:w // step] + .5) * step
+    y, x = np.mgrid[0:h, 0:w] + .5
     q = curve(points)
     d2 = (x[..., None] - q[:, 0]) ** 2 + (y[..., None] - q[:, 1]) ** 2
     i = d2.argmin(-1)
@@ -68,7 +60,7 @@ def ribbon(w, h, step, points, crisp, soft, p):
     k = 1 / (1 + np.exp(np.clip(-side / 2.5, -30, 30)))
     a = g * ((1 - k) * np.exp(-(d / (crisp * (1 + 1.3 * (1 - g)))) ** 2) + k * np.exp(-(d / (soft * (.55 + .45 * g))) ** p))
     a = np.pad(a, 20, 'edge')
-    blur = np.exp(-.5 * (np.arange(-9, 10) / (2.2 if step == 1 else 1.6)) ** 2)
+    blur = np.exp(-.5 * (np.arange(-9, 10) / 2.2) ** 2)
     blur /= blur.sum()
     for axis in (0, 1):
         a = np.apply_along_axis(lambda r: np.convolve(r, blur, 'same'), axis, a)
@@ -86,30 +78,33 @@ def save(name, rgb):
     Image.fromarray((np.clip(rgb, 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, name), quality=80, method=6)
 
 
+def world(x, y, cx, cy, r):
+    """One world of light: teal, a pale rim and gold at its edge, an ember dark inside; it melts longer behind it (to the
+    right) than ahead, as it goes left. js/light.js has the same figures."""
+    d = np.hypot(x - cx, y - cy)
+    out = np.maximum(d - r, 0) / (34 * (1 + .6 * (x - cx) / np.maximum(d, 1)))
+    return np.where(d > r, .60 * np.exp(-out ** 1.3), .60 + .40 * (1 - np.exp(np.minimum(d - r, 0) / 40)))
+
+
 def ground():
-    w, h, step = 390, 850, 2
-    y, x = (np.mgrid[0:h // step, 0:w // step] + .5) * step
-    high = ribbon(w, h, step, [(-60, 120, .2), (60, 110, .5), (200, 60, .9), (320, 10, 1), (420, -60, 1)], 26, 120, 1.3)
-    low = ribbon(w, h, step, [(-40, 420, .2), (120, 380, .6), (260, 330, .95), (360, 250, 1), (440, 150, 1)], 60, 60, 1.6)
-    air = np.exp(-((x - 390) / 260) ** 2 - ((y - 150) / 230) ** 2)
-    Image.fromarray((np.clip(np.stack([high, low, air], -1), 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, 'light.png'), optimize=True)
+    w, h = 390, 850
     line = np.linspace(0, 1, 256)
-    Image.fromarray((np.clip(np.stack([ramp(line, SPRUCE), ramp(line, OCHRE)]), 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, 'ramp.png'), optimize=True)
-    high, low, air = big(high, w, h), big(low, w, h), big(air, w, h)
-    y = np.mgrid[0:h * K, 0:w * K][0] / K
-    v = np.maximum(np.maximum(.66 * high, .66 * low), .306 * air) * (1 - .25 * (1 - ease(y, 0, 40)))   # quieter behind the clock
-    save('ground.webp', two(v, ease(low / (low + high + .05), .3, .7)))
+    Image.fromarray((np.clip(ramp(line, HEAT), 0, 1)[None] * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, 'ramp.png'), optimize=True)
+    y, x = (np.mgrid[0:h * K, 0:w * K] + .5) / K
+    v = np.maximum(world(x, y, 70, -190, 236) * (.55 + .45 * ease(x, 0, 200)), world(x, y, 470, 330, 170))
+    v = np.maximum(v, .32 * np.exp(-((y - 150) / 170) ** 2)) * (.75 + .25 * ease(y, 0, 40))           # quieter behind the clock
+    save('ground.webp', ramp(v, HEAT))
 
 
 def veil():
     w, h, card, wide, tall = 436, 220, 349, 1.35, 1.02     # a quarter wider than the card, which shows 0 to 349 and about 0 to 101 down
     y, x = np.mgrid[0:h * K, 0:w * K] / K
     points = [(190, 66, 0), (240, 70, .4), (290, 58, .9), (326, 34, 1), (352, 6, 1), (376, -20, 1)]
-    light = .72 * big(ribbon(w, h, 1, [(card - (card - a) * wide, b * tall, s) for a, b, s in points], 10, 56, 1.3), w, h)
+    light = .68 * big(ribbon(w, h, [(card - (card - a) * wide, b * tall, s) for a, b, s in points], 10, 48, 1.3), w, h)
     haze = .36 * np.exp(-((x - card + 9 * wide) / (90 * wide)) ** 2 - ((y - 30 * tall) / (60 * tall)) ** 2)
     haze = haze * ease(x, card - 149 * wide, card - 64 * wide)
     v = np.maximum(light, haze) * (1 - .6 * ease(y, 64, 84))                                          # quieter behind the bar
-    save('veil.webp', two(v, ease(y + .10 * (card - x), 20, 62)))
+    save('veil.webp', ramp(v, HEAT))
 
 
 ground()

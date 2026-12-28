@@ -145,7 +145,7 @@ h1, h2, p { margin: 0; }
 
 /* ------------------------------------------------------------------ the totals */
 /* the open section's total wears the app's own colours, the same in every section, in words of ecru: one soft sweep of
-   light out of the top right corner, spruce going ochre, with a film's grain (assets/veil.webp, drawn by tools/light.py); the words' side stays near black, and
+   light out of the top right corner, teal to gold, with a film's grain (assets/veil.webp, drawn by tools/light.py); the words' side stays near black, and
    the picture is a quarter wider than the card, so the longest heading ends before the light. Its bar, and
    the thin ones under its costs, are in the section's family */
 .pn-lead { --ink: var(--ecru); --warn: var(--ecru); --accent: var(--ecru); --card: #050911; --soft: var(--ecru); --label: var(--ecru);

@@ -288,8 +288,8 @@ lighter navy (`#303743`). Ochre (`#745D2B`) is the accent (10% at most): the
 chosen cell of a strip and a page's one filled button; its lighter step, `#AF9967`, draws lines and words on navy. What went over its budget is in clay (`#C18B68`). It is never a section's colour.
 
 No page has a title: its main card comes first, on a picture that runs corner to corner from the top of the screen, under
-the phone's clock (`assets/ground.webp`: two grainy sweeps of light out of near black, spruce
-from the corner and ochre from below; `tools/light.py` draws it). The sweeps drift slowly, each at its own pace (`js/light.js`), and rest when out of sight or when the phone's animations are off. The switch of trips and the round buttons stand
+the phone's clock (`assets/ground.webp`: two grainy worlds of light out of near black, teal
+with a rim of gold, one over it and one at its foot; `tools/light.py` draws it). They move from right to left, one after another (`js/light.js`), and rest when out of sight or when the phone's animations are off. The switch of trips and the round buttons stand
 on the picture's foot, half on it and half on the page's solid ground, which rounds up over it; in Settings one
 long button does. The picture goes up 20 px for every 100 the page does, as Koma's, and stays put with "reduce motion"
 on. Everything after that is on solid ground.
@@ -300,7 +300,7 @@ still (`#1F2630`); the open trip's card is a step lighter than the others. A box
 
 Each section has one family of colour, on every bar: flights navy, stays sand, food olive, getting
 around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has one soft sweep of light out of the
-top right corner, the same in every section, spruce going ochre as the picture at the top does; `tools/light.py` draws it (`assets/veil.webp`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
+top right corner, the same in every section, in the colours of the picture at the top; `tools/light.py` draws it (`assets/veil.webp`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
 dark toward the top, where a thin line ends them; the thin ones that show progress are flat. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 

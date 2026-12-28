@@ -1,33 +1,39 @@
 /*
- * The picture behind the top of every page, alive: its two sweeps of light, spruce from the corner and ochre from below,
- * drift and swell slowly, each at its own pace, under a grain that stays still. It starts from the still picture
- * (assets/ground.webp) and is drawn from the same figures (tools/light.py): assets/light.png holds the sweeps and the air,
- * one a channel, and assets/ramp.png their colours. The graphics chip draws it (WebGL), 30 times a second, and only while
- * it can be seen: not in the background, not scrolled away, not under a dialog. Where there is no WebGL, or animations are
- * off on the phone, the still picture (css/app.css, .scene i) is there instead.
+ * The picture behind the top of every page, alive: worlds of light, teal with a rim of gold and an ember inside, come in
+ * from the right, one along the top and one along the foot in turn, and go out at the left, bending as they go, under a
+ * grain that stays still. It starts from the still picture (assets/ground.webp, drawn by tools/light.py with the same
+ * figures) and has no end to jump back from. assets/ramp.png holds its colours. The graphics chip draws it (WebGL), 30
+ * times a second, and only while it can be seen: not in the background, not scrolled away, not under a dialog. Where there
+ * is no WebGL, or animations are off on the phone, the still picture (css/app.css, .scene i) is there instead.
  */
 (function (root) {
   'use strict';
-  const FAR = 1;       // how far the light travels: 1 is about 30 px each way
-  const PACE = 1;      // and how fast: at 1 a sweep comes back in some 15 s
+  const SPEED = 30;    // px a second to the left, on a phone 390 px wide
+  const FAR = 1.7;     // how far the light bends on its way: 1 is about 30 px
+  const PACE = 1.35;   // and how fast
   const EVERY = 1000 / 30, RISE = 5000; // ms between two pictures; ms it takes to come up from still
   const VERTEX = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }';
   // in the picture's own units, 390 across and 850 down, as tools/light.py; the mix of the two and the grain are its too
   const FRAGMENT = `precision highp float;
-    uniform sampler2D light, ramp; uniform vec2 box; uniform float far, t;
+    uniform sampler2D ramp; uniform vec2 box; uniform float far, t, gone;
     vec2 bend(vec2 q, float a, float b) { // a slow liquid drift, never the same twice to the eye
       return vec2(sin(q.y * .0125 + a) + .6 * sin(q.x * .0090 - b), sin(q.x * .0115 + b) + .6 * sin(q.y * .0100 - a * .7)) * 18.;
     }
-    vec3 look(vec2 q) { return texture2D(light, q / vec2(390., 850.)).rgb; }
+    float world(vec2 q, vec2 c, float r) { // crisp ahead of it, melting behind
+      c.x += 800. * floor((q.x - c.x) / 800. + .5);          // the nearest of the row, one every 800
+      float n = floor(c.x / 800.), d = distance(q, c);       // each a little higher or lower than the last
+      d += n == 0. ? 0. : 16. * sin(n * 2.4);
+      return d > r ? .60 * exp(-pow((d - r) / (34. * (1. + .6 * (q.x - c.x) / max(d, 1.))), 1.3)) : .60 + .40 * (1. - exp((d - r) / 40.));
+    }
     float hash(vec2 p) { vec3 k = fract(vec3(p.xyx) * .1031); k += dot(k, k.yzx + 33.33); return fract((k.x + k.y) * k.z); }
     float bell(vec2 p) { return (hash(p) + hash(p + 71.7) + hash(p + 143.1) - 1.5) * 2.; }
     void main() {
       vec2 at = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y), q = at * 390. / box.x;
-      float high = look(q + far * bend(q, t * .43, t * .31)).r * (1. + far * .14 * sin(t * .37));
-      float low = look(q + far * bend(q + 160., t * -.35, t * .47)).g * (1. + far * .16 * sin(t * .29 + 3.14159));
-      float v = max(max(.66 * high, .66 * low), .306 * look(q).b) * (.75 + .25 * smoothstep(0., 40., q.y));
-      float m = smoothstep(.3, .7, low / (low + high + .05));
-      vec3 c = mix(texture2D(ramp, vec2(v, .25)).rgb, texture2D(ramp, vec2(v, .75)).rgb, m);
+      vec2 a = q + far * bend(q, t * .43, t * .31), b = q + far * bend(q + 160., t * -.35, t * .47);
+      float top = world(a + vec2(gone, 0.), vec2(70., -190.), 236. + far * 9. * sin(t * .37)) * (.55 + .45 * smoothstep(0., 200., a.x));
+      float foot = world(b + vec2(gone, 0.), vec2(470., 330.), 170. + far * 11. * sin(t * .29 + 3.14159));
+      float v = max(max(top, foot), .32 * exp(-pow((q.y - 150.) / 170., 2.))) * (.75 + .25 * smoothstep(0., 40., q.y));
+      vec3 c = texture2D(ramp, vec2(v, .5)).rgb;
       float l = (c.r + c.g + c.b) / 3.;
       gl_FragColor = vec4(c + bell(at) * (.010 + .052 * smoothstep(.05, .42, l)), 1.);
     }`;
@@ -36,7 +42,7 @@
   const calm = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
   const load = (src) => new Promise((yes, no) => { const i = new Image(); i.onload = () => yes(i); i.onerror = no; i.src = src; });
-  function start([light, ramp]) {
+  function start(ramp) {
     canvas = document.createElement('canvas');
     gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
     if (!gl) return give();
@@ -52,15 +58,11 @@
     const p = gl.getAttribLocation(prog, 'p');
     gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); // figures, not colours
-    [light, ramp].forEach((img, i) => {
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-      for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
-    });
-    for (const n of ['light', 'ramp', 'box', 'far', 't']) at[n] = gl.getUniformLocation(prog, n);
-    gl.uniform1i(at.light, 0); gl.uniform1i(at.ramp, 1);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, ramp);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+    for (const n of ['box', 'far', 't', 'gone']) at[n] = gl.getUniformLocation(prog, n);
     canvas.addEventListener('webglcontextlost', give); // the phone took the graphics back: the still picture again
     sizes = new ResizeObserver(size);
     looking = new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; go(); });
@@ -86,6 +88,7 @@
     const k = Math.min(1, clock / RISE);
     gl.uniform1f(at.far, FAR * k * k * (3 - 2 * k));
     gl.uniform1f(at.t, clock / 1000 * PACE);
+    gl.uniform1f(at.gone, SPEED / 1000 * (clock < RISE ? clock * clock / 2 / RISE : clock - RISE / 2)); // it sets off gently
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   const moving = () => !off && canvas && scene && scene.isConnected && seen && !document.hidden && !calm.matches && !(layer && !layer.hidden);
@@ -101,7 +104,7 @@
    *  or rests it; to call whenever the pages are drawn. */
   function place() {
     if (off || calm.matches) return;
-    if (!asked) { asked = true; Promise.all([load('assets/light.png'), load('assets/ramp.png')]).then(start).catch(give); }
+    if (!asked) { asked = true; load('assets/ramp.png').then(start).catch(give); }
     if (!looking) return;
     const to = document.querySelector('.page:not([hidden]) > .stage > .scene > i');
     if (to !== scene) {
