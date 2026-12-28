@@ -1,6 +1,6 @@
 /* Offline support: the app's own files, fresh from the network when there is one, from the cache when there isn't.
    Rate requests go to their APIs untouched (the app keeps its own copy of the last rates). */
-const CACHE = 'trip-planner-v52';
+const CACHE = 'trip-planner-v53';
 const FILES = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/ground.webp', 'vendor/nova/icons/icons.js',
   'assets/veil.webp', 'assets/veil.png', 'assets/ramp.png',
   'js/icons-extra.js', 'js/i18n.js', 'js/data.js', 'js/model.js', 'js/rates.js', 'js/store.js', 'js/morph.js', 'js/motion.js', 'js/light.js', 'js/app.js',

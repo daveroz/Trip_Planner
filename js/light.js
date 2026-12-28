@@ -1,90 +1,251 @@
 /*
- * The app's light, alive. Behind the top of every page, worlds of light, gold at a crisp edge and an ember inside, come in
- * from the right, one along the top and one along the foot in turn, and go out at the left, bending as they go; it has no
- * end to jump back from. The light on the open section's total stays where it is. Over both the grain lives, as a film's
- * does: new grains all the time, each fading into the next, so it shimmers and never flickers.
+ * The app's light, alive. Behind the top of every page it is ink in a real fluid (a small simulation of one, on the
+ * graphics chip): arcs, gold at a crisp edge and an ember inside, and long sweeps come in from the right, each of a size, a
+ * height and at a distance picked by chance, and a current takes them to the left while the fluid's own eddies, stirred
+ * by chance too, bend and fold them. So it never repeats. The light on the open section's total stays where it is. Over
+ * both the grain lives, as a film's does: new grains all the time, each fading into the next, so it shimmers and never
+ * flickers.
  * Each starts from its still picture (assets/ground.webp and veil.webp, drawn by tools/light.py with the same figures);
- * assets/ramp.png holds their colours, assets/veil.png the total's sweep. The graphics chip draws them (WebGL), 30 times a
- * second, and only while they can be seen: not in the background, not scrolled away, not under a dialog. Where there is no
- * WebGL, or animations are off on the phone, the still pictures (css/app.css) are there instead.
+ * assets/ramp.png holds their colours, assets/veil.png the total's sweep. All is drawn with WebGL, 30 times a second, and
+ * only while it can be seen: not in the background, not scrolled away, not under a dialog. Where the phone can't, or its
+ * animations are off, the still pictures (css/app.css) are there instead.
  */
 (function (root) {
   'use strict';
-  const SPEED = 30;    // px a second to the left, on a phone 390 px wide
-  const FAR = 1.7;     // how far the light bends on its way: 1 is about 30 px
-  const PACE = 1.35;   // and how fast
+  const SPEED = 38;    // the current, px a second to the left, on a phone 390 px wide
+  const STIR = .78;     // how hard the fluid is stirred
   const GRAIN = 11;    // new grains a second
-  const EVERY = 1000 / 30, RISE = 5000; // ms between two pictures; ms it takes to come up from still
+  const EVERY = 1000 / 30, RISE = 4000; // ms between two pictures; ms it takes to come up from still
   const VERTEX = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }';
-  const GRAINS = `precision highp float;
-    uniform sampler2D ramp, sweep; uniform vec2 box; uniform float px, far, t, gone, grain;
+  const FILM = `precision highp float;
+    uniform sampler2D ramp; uniform float grain;
     float hash(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
     float bell(vec2 p, float n) { return (hash(vec3(p, n)) + hash(vec3(p, n + 311.)) + hash(vec3(p, n + 623.)) - 1.5) * 2.; }
-    vec4 film(float v, vec2 at) { // the light's colour, with its grain: strongest midway, faint in the dark
-      vec3 c = texture2D(ramp, vec2(v, .5)).rgb;
+    vec4 film(float v, vec2 at, float dim) { // the light's colour, with its grain: strongest midway, faint in the dark
+      vec3 c = texture2D(ramp, vec2(v, .5)).rgb * dim;
       float n = floor(grain), k = smoothstep(0., 1., grain - n);
       float g = mix(bell(at, mod(n, 300.)), bell(at, mod(n + 1., 300.)), k) / sqrt(k * k + (1. - k) * (1. - k));
       return vec4(c + g * (.009 + .046 * smoothstep(.05, .42, (c.r + c.g + c.b) / 3.)), 1.);
     }
 `;
-  // in the picture's own units, 390 across and 850 down, as tools/light.py
-  const WORLDS = GRAINS + `
-    vec2 bend(vec2 q, float a, float b) { // a slow liquid drift, never the same twice to the eye
-      return vec2(sin(q.y * .0125 + a) + .6 * sin(q.x * .0090 - b), sin(q.x * .0115 + b) + .6 * sin(q.y * .0100 - a * .7)) * 18.;
-    }
-    float world(vec2 q, vec2 c, float r) { // crisp all round, melting only behind
-      c.x += 800. * floor((q.x - c.x) / 800. + .5);          // the nearest of the row, one every 800
-      float n = floor(c.x / 800.), d = distance(q, c);       // each a little larger or smaller than the last
-      float back = smoothstep(.25, 1., (q.x - c.x) / max(d, 1.));
-      d += n == 0. ? 0. : 16. * sin(n * 2.4);
-      return d > r ? .62 * exp(-pow((d - r) / (9. + 50. * back), 1.5)) : .62 + .38 * (1. - exp((d - r) / 34.));
-    }
-    void main() {
-      vec2 at = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y), q = at * 390. / box.x;
-      vec2 a = q + far * bend(q, t * .43, t * .31), b = q + far * bend(q + 160., t * -.35, t * .47);
-      float top = world(a + vec2(gone, 0.), vec2(70., -190.), 236. + far * 9. * sin(t * .37)) * (.55 + .45 * smoothstep(0., 200., a.x));
-      float foot = world(b + vec2(gone, 0.), vec2(470., 330.), 170. + far * 11. * sin(t * .29 + 3.14159));
-      gl_FragColor = film(max(max(top, foot), .32 * exp(-pow((q.y - 150.) / 170., 2.))) * (.75 + .25 * smoothstep(0., 40., q.y)), at);
-    }`;
   // laid as css/app.css lays the still one (.pn-lead): a quarter wider than the card, from its top left
-  const VEIL = GRAINS + `
+  const VEIL = FILM + `
+    uniform sampler2D sweep; uniform vec2 box; uniform float px;
     void main() {
       vec2 at = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y);
-      gl_FragColor = film(texture2D(sweep, at / px / vec2(max(box.x / px * 1.25, 436.), max(box.y / px, 220.))).r, at);
+      gl_FragColor = film(texture2D(sweep, at / px / vec2(max(box.x / px * 1.25, 436.), max(box.y / px, 220.))).r, at, 1.);
     }`;
+
+  /*
+   * The fluid, in the picture's own units, 390 across (tools/light.py's): it reaches 60 past the left and the top, and to
+   * 590 at the right, where the light comes in from GATE on, out of sight. Its velocity is kept on a coarse grid, the ink
+   * on a fine one. Stam's stable fluids: carry the velocity, push it, take out what would squeeze it, carry the ink.
+   */
+  const REACH = [650, 540], FROM = [-60, -60], GATE = 430, COARSE = [130, 108], FINE = [650, 540], SHAPES = 8, STIRS = 5;
+  const SPACE = `precision highp float;
+    const vec2 reach = vec2(${REACH.join('., ')}.), from = vec2(${FROM.join('., ')}.); const float gate = ${GATE}.;
+    uniform vec2 cells; uniform float dt, wind;
+    vec2 here() { return gl_FragCoord.xy / cells * reach + from; }
+    vec2 on(vec2 q) { return (q - from) / reach; }
+`;
+  const FLOW = SPACE + `
+    uniform sampler2D flow, ink; uniform vec4 stir[${STIRS}]; uniform float wide[${STIRS}];
+    void main() {
+      vec2 q = here(), u = texture2D(flow, on(q)).xy;
+      u = texture2D(flow, on(q - dt * (u - vec2(wind, 0.)))).xy * exp(-dt * .22);
+      for (int i = 0; i < ${STIRS}; i++) { vec2 d = (q - stir[i].xy) / wide[i]; u += dt * stir[i].zw * exp(-dot(d, d)); }
+      u.y -= dt * 16. * (texture2D(ink, on(q)).r - .25);     // what is hot rises a little
+      gl_FragColor = vec4(u * (1. - smoothstep(gate - 30., gate + 40., q.x)), 0., 1.); // still water at the gate
+    }`;
+  const SIDES = `
+    vec2 one = 1. / cells, c = gl_FragCoord.xy * one, x = vec2(one.x, 0.), y = vec2(0., one.y);`;
+  const SQUEEZE = SPACE + `uniform sampler2D flow; void main() {` + SIDES + `
+      gl_FragColor = vec4(.5 * (texture2D(flow, c + x).x - texture2D(flow, c - x).x + texture2D(flow, c + y).y - texture2D(flow, c - y).y), 0., 0., 1.); }`;
+  const PRESS = SPACE + `uniform sampler2D press, squeeze; void main() {` + SIDES + `
+      gl_FragColor = vec4(.25 * (texture2D(press, c + x).x + texture2D(press, c - x).x + texture2D(press, c + y).x + texture2D(press, c - y).x - texture2D(squeeze, c).x), 0., 0., 1.); }`;
+  const EASE = SPACE + `uniform sampler2D flow, press; void main() {` + SIDES + `
+      gl_FragColor = vec4(texture2D(flow, c).xy - .5 * vec2(texture2D(press, c + x).x - texture2D(press, c - x).x, texture2D(press, c + y).x - texture2D(press, c - y).x), 0., 1.); }`;
+  const INK = SPACE + `
+    uniform sampler2D flow, ink; uniform vec4 shape[${SHAPES}]; uniform vec2 kind[${SHAPES}]; uniform float fresh;
+    float arc(vec2 q, vec4 s) { // x, y, radius: crisp all round, melting only behind it
+      float d = distance(q, s.xy), r = s.z, back = smoothstep(.25, 1., (q.x - s.x) / max(d, 1.));
+      return d > r ? .62 * exp(-pow((d - r) / (9. + 50. * back), 1.5)) : .62 + .38 * (1. - exp((d - r) / 34.));
+    }
+    float sweep(vec2 q, vec4 s, float peak) { // middle, length, y at its left and at its right: crisp under it, a long melt over it
+      float u = (q.x - s.x) / s.y + .5, k = clamp(u, 0., 1.), lean = (s.w - s.z) / s.y * 6. * k * (1. - k);
+      float d = (q.y - mix(s.z, s.w, k * k * (3. - 2. * k))) / sqrt(1. + lean * lean);
+      float o = smoothstep(0., .38, u) * (1. - smoothstep(.72, 1., u)), w = 1. + 1.2 * (1. - o);
+      return peak * o * (d > 0. ? exp(-pow(d / (11. * w), 2.)) : exp(-pow(-d / (62. * w), 1.35)));
+    }
+    float coming(vec2 q) {
+      float v = 0.;
+      for (int i = 0; i < ${SHAPES}; i++) {
+        if (kind[i].x > 1.5) v = max(v, sweep(q, shape[i], kind[i].y)); else if (kind[i].x > .5) v = max(v, arc(q, shape[i]));
+      }
+      return v;
+    }
+    float carried(vec2 q) { // Catmull-Rom, kept within its neighbours: the edges stay crisp all the way across
+      vec2 p = on(q) * cells - .5, i = floor(p), f = p - i, w0 = f * (-.5 + f * (1. - .5 * f)), w1 = 1. + f * f * (-2.5 + 1.5 * f);
+      vec2 w2 = f * (.5 + f * (2. - 1.5 * f)), w3 = f * f * (-.5 + .5 * f), w = w1 + w2;
+      vec2 a = (i - .5) / cells, b = (i + .5 + w2 / w) / cells, c = (i + 2.5) / cells;
+      float m = texture2D(ink, b).r;
+      float v = (texture2D(ink, vec2(b.x, a.y)).r * w.x * w0.y + texture2D(ink, vec2(a.x, b.y)).r * w0.x * w.y + m * w.x * w.y
+        + texture2D(ink, vec2(c.x, b.y)).r * w3.x * w.y + texture2D(ink, vec2(b.x, c.y)).r * w.x * w3.y)
+        / (w.x * w0.y + w0.x * w.y + w.x * w.y + w3.x * w.y + w.x * w3.y);
+      vec2 l = (i + .5) / cells, h = (i + 1.5) / cells;
+      float p0 = texture2D(ink, l).r, p1 = texture2D(ink, vec2(h.x, l.y)).r, p2 = texture2D(ink, vec2(l.x, h.y)).r, p3 = texture2D(ink, h).r;
+      v = clamp(v, min(min(p0, p1), min(p2, p3)), max(max(p0, p1), max(p2, p3)));
+      vec2 o = on(q), x = vec2(1.5 / cells.x, 0.), y = vec2(0., 1.5 / cells.y); // it spreads a little, so nothing is drawn out to a wire
+      return v + dt * 1.6 * (texture2D(ink, o + x).r + texture2D(ink, o - x).r + texture2D(ink, o + y).r + texture2D(ink, o - y).r - 4. * texture2D(ink, o).r);
+    }
+    void main() {
+      vec2 q = here(), was = q - dt * (texture2D(flow, on(q)).xy - vec2(wind, 0.));
+      gl_FragColor = vec4(fresh > .5 || q.x > gate ? coming(q) : was.x > gate ? coming(was - vec2(dt * wind, 0.)) : carried(was), 0., 0., 1.);
+    }`;
+  const SHOW = FILM + SPACE.replace('precision highp float;', '') + `
+    uniform sampler2D ink; uniform vec2 box;
+    void main() {
+      vec2 at = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y), q = at * 390. / box.x;
+      float v = max(texture2D(ink, on(q)).r, .30 * exp(-pow((q.y - 150.) / 170., 2.)));
+      gl_FragColor = film(v, at, .66 + .34 * smoothstep(14., 50., q.y)); // quieter behind the clock
+    }`;
+  const chance = (a, b) => a + (b - a) * Math.random();
+
   const calm = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const load = (src) => new Promise((yes, no) => { const i = new Image(); i.onload = () => yes(i); i.onerror = no; i.src = src; });
   let layer = null; // the dialogs' layer, hidden while none is open
 
-  /** A living picture: `where` finds the element it lies in, on the page that shows; `names` are its pictures. */
-  function picture(where, fragment, names) {
-    let gl = null, canvas = null, at = {}, home = null, sizes = null, looking = null;
+  /** What draws in one WebGL context: programs by their text, their figures by name, and textures. */
+  function tools(gl) {
+    const part = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); // one triangle over it all
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); // figures, not colours
+    function program(text) {
+      const prog = gl.createProgram(), at = {};
+      gl.attachShader(prog, part(gl.VERTEX_SHADER, VERTEX));
+      gl.attachShader(prog, part(gl.FRAGMENT_SHADER, text));
+      gl.bindAttribLocation(prog, 0, 'p');
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('no program');
+      /** Draws with these figures: a number, a list (its name says of how many: "stir4"), or a texture. */
+      return (values) => {
+        gl.useProgram(prog);
+        let unit = 0;
+        for (const [key, v] of Object.entries(values)) {
+          const [, name, n] = /^(.*?)([1-4]?)$/.exec(key);
+          if (!(name in at)) at[name] = gl.getUniformLocation(prog, name);
+          if (v instanceof WebGLTexture) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(at[name], unit++); }
+          else if (typeof v === 'number') gl.uniform1f(at[name], v);
+          else gl[`uniform${n || v.length}fv`](at[name], v);
+        }
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+    }
+    function texture(fill) {
+      const t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+      fill();
+      for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+      return t;
+    }
+    const image = (img) => texture(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img));
+    return { program, texture, image };
+  }
+
+  /** The total's light: it stays, and only its grain lives. */
+  function veil(gl, [ramp, sweep]) {
+    const { program, image } = tools(gl), show = program(VEIL), r = image(ramp), s = image(sweep);
+    return { step() {}, draw: (clock, box, px) => show({ ramp: r, sweep: s, box, px, grain: clock / 1000 * GRAIN }) };
+  }
+
+  /** The fluid and the light in it. */
+  function fluid(gl, [ramp]) {
+    if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('no fine figures');
+    const { program, texture, image } = tools(gl), r = image(ramp);
+    const board = ([w, h]) => { // a grid of figures that can be drawn on
+      const t = texture(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null)), f = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('no board');
+      gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      return { t, f, w, h };
+    };
+    const two = (size) => { let a = board(size), b = board(size); return { get t() { return a.t; }, get next() { return b; }, turn() { [a, b] = [b, a]; } }; };
+    const run = { flow: program(FLOW), squeeze: program(SQUEEZE), press: program(PRESS), ease: program(EASE), ink: program(INK), show: program(SHOW) };
+    const flow = two(COARSE), press = two(COARSE), ink = two(FINE), squeeze = board(COARSE);
+    const onto = (to, go, values) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); gl.viewport(0, 0, to.w, to.h); go(Object.assign({ cells: [to.w, to.h] }, values)); };
+
+    // what comes, in two rows, over the page's card and at its foot; the first two are the still picture's
+    let gone = 0;
+    const coming = [{ kind: 2, x: 230, s: [640, 130, -20], peak: .74, end: 550 }, { kind: 1, x: 470, s: [330, 170, 0], peak: 1, end: 640 }];
+    const rows = [{ next: 550, sweeps: .7 }, { next: 640, sweeps: .35 }];
+    function arrive() {
+      for (let i = coming.length; i--;) if (coming[i].end - gone < GATE - 60) coming.splice(i, 1);
+      rows.forEach((row, foot) => {
+        while (row.next - gone < REACH[0] + 200 && coming.length < SHAPES) {
+          const at = row.next + chance(40, 330);
+          let c;
+          if (Math.random() < row.sweeps) {
+            const long = chance(420, 760), low = foot ? chance(300, 400) : chance(60, 190), up = foot ? chance(90, 260) : chance(70, 200);
+            c = { kind: 2, x: at + long / 2, s: Math.random() < .72 ? [long, low, low - up] : [long, low - up, low], peak: chance(.62, .82), end: at + long };
+          } else {
+            const wide = chance(95, 185);
+            c = { kind: 1, x: at + wide, s: [foot ? chance(300, 370) : chance(8, 44) - wide, wide, 0], peak: 1, end: at + wide * 2 };
+          }
+          coming.push(c); row.next = c.end;
+        }
+      });
+    }
+    // and what stirs it: slow pushes, each somewhere, some way, for a while
+    const stirs = Array.from({ length: STIRS }, () => ({ left: 0 }));
+    function stir(dt) {
+      for (const s of stirs) {
+        if ((s.left -= dt) <= 0) {
+          const way = chance(0, Math.PI * 2), hard = chance(26, 62) * STIR;
+          Object.assign(s, { x: chance(20, 430), y: chance(-40, 380), fx: Math.cos(way) * hard, fy: Math.sin(way) * hard, turn: chance(-.7, .7), wide: chance(45, 105), all: chance(2, 5.5) });
+          s.left = s.all;
+        }
+        const c = Math.cos(s.turn * dt), n = Math.sin(s.turn * dt);
+        [s.fx, s.fy] = [s.fx * c - s.fy * n, s.fx * n + s.fy * c]; s.x -= SPEED * .6 * dt;
+      }
+    }
+    function pour(dt, wind, fresh) {
+      const shape = new Float32Array(SHAPES * 4), kind = new Float32Array(SHAPES * 2);
+      coming.forEach((c, i) => { shape.set([c.x - gone, ...c.s], i * 4); kind.set([c.kind, c.peak], i * 2); });
+      onto(ink.next, run.ink, { flow: flow.t, ink: ink.t, dt, wind, fresh, shape4: shape, kind2: kind }); ink.turn();
+    }
+    pour(0, 0, 1);
+    return {
+      step(clock, ms) {
+        const dt = ms / 1000, k = Math.min(1, clock / RISE), up = k * k * (3 - 2 * k), wind = SPEED * up;
+        gone += wind * dt;
+        arrive(); stir(dt);
+        onto(flow.next, run.flow, { flow: flow.t, ink: ink.t, dt, wind, wide1: new Float32Array(stirs.map((s) => s.wide)),
+          stir4: new Float32Array(stirs.flatMap((s) => { const e = up * Math.sin(Math.PI * s.left / s.all); return [s.x, s.y, s.fx * e, s.fy * e]; })) }); flow.turn();
+        onto(squeeze, run.squeeze, { flow: flow.t });
+        for (let i = 0; i < 18; i++) { onto(press.next, run.press, { press: press.t, squeeze: squeeze.t }); press.turn(); }
+        onto(flow.next, run.ease, { flow: flow.t, press: press.t }); flow.turn();
+        pour(dt, wind, 0);
+      },
+      draw(clock, box) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, box[0], box[1]);
+        run.show({ ramp: r, ink: ink.t, box, grain: clock / 1000 * GRAIN });
+      },
+    };
+  }
+
+  /** A living picture: `where` finds the element it lies in, on the page that shows; `make` draws it from its pictures. */
+  function picture(where, make, names) {
+    let gl = null, canvas = null, art = null, home = null, sizes = null, looking = null, px = 1;
     let asked = false, off = false, seen = true, going = 0, last = 0, clock = 0;
     function start(pictures) {
       canvas = document.createElement('canvas');
-      gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+      gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
       if (!gl) return give();
-      const part = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
-      const prog = gl.createProgram();
-      gl.attachShader(prog, part(gl.VERTEX_SHADER, VERTEX));
-      gl.attachShader(prog, part(gl.FRAGMENT_SHADER, fragment));
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return give();
-      gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); // one triangle over it all
-      const p = gl.getAttribLocation(prog, 'p');
-      gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); // figures, not colours
-      pictures.forEach((img, i) => {
-        gl.activeTexture(gl.TEXTURE0 + i);
-        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-        for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-        for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
-        gl.uniform1i(gl.getUniformLocation(prog, names[i][0]), i);
-      });
-      for (const n of ['box', 'px', 'far', 't', 'gone', 'grain']) at[n] = gl.getUniformLocation(prog, n);
+      art = make(gl, pictures); // throws where the phone can't: the still picture stays
       canvas.addEventListener('webglcontextlost', give); // the phone took the graphics back: the still picture again
       sizes = new ResizeObserver(size);
       looking = new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; go(); });
@@ -96,35 +257,27 @@
       if (canvas) canvas.remove();
       if (sizes) { sizes.disconnect(); looking.disconnect(); }
     }
+    const draw = () => art.draw(clock, [canvas.width, canvas.height], px);
     function size() {
-      if (!home || !home.clientWidth) return;
-      const px = Math.min(root.devicePixelRatio || 1, 3), w = Math.round(home.clientWidth * px), h = Math.round(home.clientHeight * px);
+      if (off || !home || !home.clientWidth) return;
+      px = Math.min(root.devicePixelRatio || 1, 3);
+      const w = Math.round(home.clientWidth * px), h = Math.round(home.clientHeight * px);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       gl.viewport(0, 0, w, h);
-      gl.uniform2f(at.box, w, h);
-      gl.uniform1f(at.px, px);
       draw();
     }
-    function draw() {
-      const k = Math.min(1, clock / RISE);
-      gl.uniform1f(at.far, FAR * k * k * (3 - 2 * k));
-      gl.uniform1f(at.t, clock / 1000 * PACE);
-      gl.uniform1f(at.gone, SPEED / 1000 * (clock < RISE ? clock * clock / 2 / RISE : clock - RISE / 2)); // it sets off gently
-      gl.uniform1f(at.grain, clock / 1000 * GRAIN);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    }
-    const moving = () => !off && canvas && home && home.isConnected && seen && !document.hidden && !calm.matches && !(layer && !layer.hidden);
+    const moving = () => !off && art && home && home.isConnected && seen && !document.hidden && !calm.matches && !(layer && !layer.hidden);
     function go() { if (!going && moving()) { last = 0; going = requestAnimationFrame(frame); } }
     function frame(now) {
       going = 0;
       if (!moving()) return;
       if (!last) last = now - EVERY;
-      if (now - last >= EVERY - 4) { clock += Math.min(100, now - last); last = now; draw(); }
+      if (now - last >= EVERY - 4) { const ms = Math.min(66, now - last); clock += ms; last = now; art.step(clock, ms); draw(); }
       going = requestAnimationFrame(frame);
     }
     function place() {
       if (off || calm.matches) return;
-      if (!asked) { asked = true; Promise.all(names.map(([, src]) => load(src))).then(start).catch(give); }
+      if (!asked) { asked = true; Promise.all(names.map(load)).then(start).catch(give); }
       if (!looking) return;
       const to = document.querySelector(where);
       if (to !== home) {
@@ -139,8 +292,8 @@
   }
 
   const pictures = [
-    picture('.page:not([hidden]) > .stage > .scene > i', WORLDS, [['ramp', 'assets/ramp.png']]),
-    picture('.page:not([hidden]) .pn-lead > .veil', VEIL, [['ramp', 'assets/ramp.png'], ['sweep', 'assets/veil.png']]),
+    picture('.page:not([hidden]) > .stage > .scene > i', fluid, ['assets/ramp.png']),
+    picture('.page:not([hidden]) .pn-lead > .veil', veil, ['assets/ramp.png', 'assets/veil.png']),
   ];
   const go = () => pictures.forEach((x) => x.go());
   /** Puts the living pictures on the page that shows (they go with you from tab to tab), and starts or rests them; to

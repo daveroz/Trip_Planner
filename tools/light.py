@@ -3,7 +3,7 @@ side and melting on the other.
 
     python3 tools/light.py            (needs numpy and Pillow)
 
-    assets/ground.webp   behind the top of every page: two worlds of light, one over it and one at its foot
+    assets/ground.webp   behind the top of every page: a sweep over it and an arc at its foot
     assets/ramp.png      their order of colour, for js/light.js, which draws the same picture moving
     assets/veil.webp     on a section's total: one sweep out of its top right corner, in the same colours
     assets/veil.png      the same sweep as plain figures, for js/light.js, which gives it its living grain
@@ -80,11 +80,22 @@ def save(name, rgb):
 
 
 def world(x, y, cx, cy, r):
-    """One world of light: a pale rim and gold at its crisp edge, an ember dark inside; only behind it (to the right, as it
+    """An arc of light: a pale rim and gold at its crisp edge, an ember dark inside; only behind it (to the right, as it
     goes left) does it melt. js/light.js has the same figures."""
     d = np.hypot(x - cx, y - cy)
     out = np.maximum(d - r, 0) / (9 + 50 * ease((x - cx) / np.maximum(d, 1), .25, 1))
     return np.where(d > r, .62 * np.exp(-out ** 1.5), .62 + .38 * (1 - np.exp(np.minimum(d - r, 0) / 34)))
+
+
+def sweep(x, y, mid, long, low, high, peak):
+    """A long sweep, from y `low` at its left to `high` at its right: crisp under it, a long melt over it, its ends faded."""
+    u = (x - mid) / long + .5
+    k = np.clip(u, 0, 1)
+    lean = (high - low) / long * 6 * k * (1 - k)
+    d = (y - (low + (high - low) * k * k * (3 - 2 * k))) / np.sqrt(1 + lean ** 2)
+    on = ease(u, 0, .38) * (1 - ease(u, .72, 1))
+    w = 1 + 1.2 * (1 - on)
+    return peak * on * np.where(d > 0, np.exp(-(d / (11 * w)) ** 2), np.exp(-(np.maximum(-d, 0) / (62 * w)) ** 1.35))
 
 
 def ground():
@@ -92,9 +103,9 @@ def ground():
     line = np.linspace(0, 1, 256)
     Image.fromarray((np.clip(ramp(line, HEAT), 0, 1)[None] * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, 'ramp.png'), optimize=True)
     y, x = (np.mgrid[0:h * K, 0:w * K] + .5) / K
-    v = np.maximum(world(x, y, 70, -190, 236) * (.55 + .45 * ease(x, 0, 200)), world(x, y, 470, 330, 170))
-    v = np.maximum(v, .32 * np.exp(-((y - 150) / 170) ** 2)) * (.75 + .25 * ease(y, 0, 40))           # quieter behind the clock
-    save('ground.webp', ramp(v, HEAT))
+    v = np.maximum(sweep(x, y, 230, 640, 130, -20, .74), world(x, y, 470, 330, 170))
+    v = np.maximum(v, .30 * np.exp(-((y - 150) / 170) ** 2))
+    save('ground.webp', ramp(v, HEAT) * (.66 + .34 * ease(y, 14, 50))[..., None])           # quieter behind the clock
 
 
 def veil():
