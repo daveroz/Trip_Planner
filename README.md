@@ -164,7 +164,7 @@ done, connecting says so and shows the two values to register.
 - **Expenses:** the plan as it goes, after the Summary: what you have paid against what you planned. At the top,
   what's been spent so far, a bar of each section's part of it against the budget (past the budget, a mark where it
   ended), then the budget and what's left of it, or how far over it went. Below, laid out as the plan is, the six
-  sections side by side, each its icon, how much of its budget is spent and a thin bar of it, and one open at a time:
+  sections side by side, each its icon and how much of its budget is spent, and one open at a time:
   what's been paid on it against its budget, with a bar of each cost's part in steps of its colour, then its costs, each
   with what has been paid for it, a bar of that against its budget and what's left of it. Flights are one cost, all in (the
   fares with their seats and bags), and so is the stay (nights with cleaning, fees and taxes), as they're paid in one

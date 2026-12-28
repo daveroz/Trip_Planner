@@ -530,8 +530,8 @@
   /*
    * The plan as it goes, laid out as the plan is. At the top, read as the plan's total is: what has been spent so far,
    * a bar of what each section has taken of the budget in its colour, then the budget and what is left of it (or how
-   * far over it went). Then the six sections side by side, each its icon, how much of its budget is spent and a thin bar
-   * of it, and one open at a time: what has been paid on it against its budget, a bar of each cost's part in steps of
+   * far over it went). Then the six sections side by side, each its icon and how much of its budget is spent,
+   * and one open at a time: what has been paid on it against its budget, a bar of each cost's part in steps of
    * its colour, then its costs, each with what has been paid for it, a bar of that against its budget and what is left
    * of it. Flights and stays are one cost each, all in, as they are paid in one go; the other sections' costs are the
    * plan's, and any can be added on the way. Tap a cost to add what you paid. Amounts are in the currency each
@@ -580,8 +580,8 @@
   }
 
   /**
-   * The six sections side by side, as on the plan: each its icon, how much of its budget is spent, and a thin bar of
-   * it (past the budget, in the warning colour); the lit frame sits on the open one. Tap one, or swipe across.
+   * The six sections side by side, as on the plan: each its icon, and how much of its budget is spent (past
+   * the budget, in the warning colour); the lit frame sits on the open one. Tap one, or swipe across.
    */
   function expenseStrip(a) {
     const at = Math.max(0, D.CATEGORIES.findIndex((c) => c.id === ui.exSec));
@@ -589,7 +589,7 @@
       const x = a.sections[c.id];
       const p = x.budget > 0 ? pct(x.spent / x.budget) : '—';
       const label = x.budget > 0 ? T('{name}, {p} of its budget spent', { name: T(c.name), p }) : T('{name}, nothing planned', { name: T(c.name) });
-      return `<button type="button" data-act="pick-exsec" data-val="${c.id}" aria-pressed="${i === at}" aria-label="${esc(label)}">${icon(c.icon)}<span>${p}</span>${track(x.spent, x.budget)}</button>`;
+      return `<button type="button" data-act="pick-exsec" data-val="${c.id}" aria-pressed="${i === at}" aria-label="${esc(label)}">${icon(c.icon)}<span${overBy(x.spent, x.budget) ? ' class="over"' : ''}>${p}</span></button>`;
     }).join('');
     return `<nav class="seg lead secs ex-secs" data-key="ex-secs" aria-label="${T('Sections')}" style="--n:${D.CATEGORIES.length};--k:${at}"><span class="thumb" aria-hidden="true"></span>${cells}</nav>`;
   }
