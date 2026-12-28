@@ -155,7 +155,7 @@ done, connecting says so and shows the two values to register.
 - **Settings:** the backups first, as in Budgetwise's Settings: Google Drive (the Android app backs up on a
   schedule, below) and a backup file to save or restore from. Under it, your saved trips: as many as you like,
   duplicate one to compare versions. Trips are kept on the device (localStorage). Then the rates: your
-  home currency, the trip's currency and its rate (the market's, or your bank's when you know it), the card fee, the
+  home currency, the rate used for the trip's (the market's, or your bank's when you know it; the currency itself is picked on the plan), the card fee, the
   trip's cash rates, and the rate source with its age and a **Refresh**.
 - **Summary:** one card on the picture that starts with what one more day and one more person would add to the total. Under it,
   quieter, the split between what's booked from home and what's spent there (a bar, with each part's amount and

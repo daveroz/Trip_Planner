@@ -94,8 +94,6 @@
       '~ marca un estimado con tarifas típicas de aerolíneas y plataformas: tócalo para poner el precio real. Al cambiar una sección entre {home} y {trip}, sus precios se convierten a la tasa del mercado, así que solo cambia la comisión.',
     'Paid in {cur}': 'Pagado en {cur}', 'Card': 'Tarjeta', 'Cash': 'Efectivo', 'Add a cost': 'Agregar un gasto',
    
-   
-   
     // the sections' strip and the open section
     'Sections': 'Secciones', '{name}, {p} of the trip': '{name}, {p} del viaje', '{name} · {p} of the trip': '{name} · {p} del viaje',
     'Estimate · {p}': 'Estimado · {p}',
@@ -152,7 +150,7 @@
     "Worldly's own rates from 2 Dec, until the first live answer": 'Las tasas propias de Worldly del 2 de dic., hasta la primera respuesta en vivo',
     'Daily rates from {source}{date} · checked {when}': 'Tasas diarias de {source}{date} · revisadas {when}',
     'Totals add up in it, and what you pay in it carries no fee.': 'Los totales se suman en ella, y lo que pagas en ella no tiene comisión.',
-    'This trip': 'Este viaje', 'Rate used': 'Tasa usada', 'Market': 'Mercado', 'Your own': 'La tuya',
+    'Rate used': 'Tasa usada', 'Market': 'Mercado', 'Your own': 'La tuya',
     '1 {cur} in {home}': '1 {cur} en {home}', 'As your bank quotes it (market {rate})': 'Como te la da tu banco (mercado {rate})',
     'Your rate': 'Tu tasa',
     "Your rate is used for card payments, with the card fee on top. Cash uses the exchange house's rate below.":
@@ -264,7 +262,6 @@
     // the summary: what one more adds, the split, and the two lists
     'What one more adds, and the split': 'Lo que suma uno más, y el reparto', '{cur} · {what} in all': '{cur} · {what} en total',
     'Paid before you go {a}, spent there {b}': 'Pagado antes de viajar {a}, gastado allá {b}',
-   
     'Before you go': 'Antes de viajar', "While you're there": 'Durante el viaje',
     'Card, in {cur} · no fees': 'Tarjeta, en {cur} · sin comisiones', 'Cash, in {cur} · no fees': 'Efectivo, en {cur} · sin comisiones',
     '{amount} a day': '{amount} al día', '{amount} a night': '{amount} por noche', '{amount} a person': '{amount} por persona',
@@ -280,12 +277,8 @@
     'In cash, via dollars': 'En efectivo, con dólares', 'In cash': 'En efectivo',
     'At the market rate until you type yours': 'A la tasa del mercado hasta que escribas la tuya',
     'What 1 {cur} costs you each way, today.': 'Lo que te cuesta 1 {cur} de cada forma, hoy.',
-    'What paying by card abroad costs': 'Lo que cuesta pagar con tarjeta afuera',
-    'Paying by card abroad, your bank converts at about the market rate and adds its foreign transaction fee, usually 1–3% (some cards charge nothing). If a shop or ATM offers to charge you in your own currency, say no: their rate is usually worse.':
-      'Al pagar con tarjeta afuera, tu banco convierte a más o menos la tasa del mercado y suma su comisión por transacciones en el exterior, por lo general 1–3% (algunas tarjetas no cobran nada). Si una tienda o un cajero te ofrece cobrarte en tu propia moneda, di que no: su tasa suele ser peor.',
-    "Set your bank's fee on the Settings page. It only applies to card payments in {cur}; payments in {home} cost nothing extra.":
-      'Pon la comisión de tu banco en la página Ajustes. Solo aplica a los pagos con tarjeta en {cur}; los pagos en {home} no cuestan nada extra.',
-    'another currency': 'otra moneda', 'Cash rate': 'Tasa del efectivo', 'What {cur} in cash costs you': 'Lo que te cuestan los {cur} en efectivo',
+   
+    'Cash rate': 'Tasa del efectivo', 'What {cur} in cash costs you': 'Lo que te cuestan los {cur} en efectivo',
     'What cash costs you': 'Lo que te cuesta el efectivo', 'Dollars, changed there': 'Dólares, cambiados allá',
     "The exchange house's rate": 'La tasa de la casa de cambio',
     'You buy dollars at home and change them into {cur} there. Type what a dollar costs at home and how many {cur} it gets you there (the "buy" rate for dollars on their board).':
@@ -341,7 +334,6 @@
       'Nada pagado aún: toca una sección abajo y luego un gasto para agregar lo que pagaste',
     '{name}, {p} of its budget spent': '{name}, {p} de su presupuesto gastado', '{name}, nothing planned': '{name}, nada planeado',
     '{name} · {p} of its budget': '{name} · {p} de su presupuesto', 'Paid in this section: {list}': 'Pagado en esta sección: {list}',
-   
     'Budget {amount}': 'Presupuesto {amount}',
     '{amount} over': '{amount} de más', '{amount} left': 'quedan {amount}',
     'Flights, with seats and bags': 'Vuelos, con asientos y maletas', 'Lodging, all in': 'Alojamiento, todo incluido',
