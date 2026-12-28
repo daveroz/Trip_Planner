@@ -282,9 +282,9 @@ you will normally see. The Android app gets Wise's live rate.
 ## Look and motion
 
 Nova's colours, 60 / 30 / 10, muted and earthy. The ground is dark (60%): the page a deep navy let down almost to black
-(`#040913`), its cards and buttons a step or two up from it. Ecru is its opposite (30%, with the open section's colour), for words and
+(`#02040B`), its cards and buttons a step or two up from it. Ecru is its opposite (30%, with the open section's colour), for words and
 figures only: no card, bar or button is filled with it. The tab bar is the cards' colour, and a switch's chosen cell a
-lighter navy (`#363E4A`). Ochre (`#745D2B`) is the accent (10% at most): the
+lighter navy (`#303743`). Ochre (`#745D2B`) is the accent (10% at most): the
 chosen cell of a strip and a page's one filled button; its lighter step, `#AF9967`, draws lines and words on navy. What went over its budget is in clay (`#C18B68`). It is never a section's colour.
 
 No page has a title: its main card comes first, on a picture that runs corner to corner from the top of the screen, under
@@ -294,8 +294,8 @@ long button does. The picture goes up 20 px for every 100 the page does, as Koma
 on. Everything after that is on solid ground.
 
 Corners are 12 px, 6 inside a card and never under 4; buttons are round (a disc for an icon, a pill for words) and the
-bars' parts square. Nothing has a frame: what you can tap sits on a lighter ground (`#141B26`), what is held on a lighter one
-still (`#252D38`); the open trip's card is a step lighter than the others. A box you type in lightens while you type.
+bars' parts square. Nothing has a frame: what you can tap sits on a lighter ground (`#0E141E`), what is held on a lighter one
+still (`#1F2630`); the open trip's card is a step lighter than the others. A box you type in lightens while you type.
 
 Each section has one family of colour, on every bar and on its own total: flights navy, stays sand, food olive, getting
 around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has a sweep of light from the top

@@ -35,8 +35,8 @@
   --ecru: #E9E0D0;
   /* 60: deep navy, let down almost to black: the page, its cards and buttons a step or two up from it. No frames: what can be
      tapped sits a step up, a box to type in one more, what's held lighter still */
-  --bg: #040913; --card: #0B121C; --ground: #141B26; --press: #141B26; --raised: #19212C; --chosen: #252D38; --picked: #363E4A;
-  --div: #1B232E; --edge: #252D38; --track: #272F3A; --ring: #505865;
+  --bg: #02040B; --card: #060B14; --ground: #0E141E; --press: #0E141E; --raised: #131A24; --chosen: #1F2630; --picked: #303743;
+  --div: #151C26; --edge: #1F2630; --track: #212933; --ring: #4B525F;
   /* 30: ecru and its quieter steps, for words and figures only, never a fill */
   --ink: var(--ecru); --soft: #BDB6A9; --label: #9C958A; --tick: #7F796F;
   /* 10: ochre filled; its lighter step for lines and words on navy. Never a section's colour */
@@ -80,7 +80,7 @@ h1, h2, p { margin: 0; }
 .col.side { display: none; }
 .page { position: relative; padding: calc(var(--inset-top) + var(--under)) var(--page) calc(var(--tabbar) + var(--inset-bottom) + 96px); }
 .page-shade { position: fixed; left: 0; right: 0; top: 0; height: calc(var(--inset-top) + 14px); z-index: 5; pointer-events: none;
-  background: linear-gradient(180deg, rgb(4 9 19 / 0.94), rgb(4 9 19 / 0.6) 60%, transparent); opacity: 0; transition: opacity 0.2s; }
+  background: linear-gradient(180deg, rgb(2 4 11 / 0.94), rgb(2 4 11 / 0.6) 60%, transparent); opacity: 0; transition: opacity 0.2s; }
 .scrolled .page-shade { opacity: 1; } /* only once words pass under the clock: at rest the picture runs to the top edge */
 .page-fade { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--tabbar) + var(--inset-bottom) + 40px); z-index: 5; pointer-events: none;
   background: linear-gradient(180deg, transparent, var(--bg) 40px); }
