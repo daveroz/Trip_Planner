@@ -3,7 +3,7 @@ soft at theirs.
 
     python3 tools/light.py            (needs numpy and Pillow)
 
-    assets/ground.webp   behind the top of every page: silk, hung as a loose curtain
+    assets/ground.webp   behind the top of every page: silk, falling in long folds
     assets/ramp.png      the orders of colour, a row each (the page's, then the sections'), for js/light.js, which draws the same moving
     assets/veil-*.webp   on a section's total: two soft swirls over the whole card, in the section's colour in the trip's bar
 
@@ -26,7 +26,7 @@ TONES = dict(
     transit=['#101C1C', '#1D2F2F', '#2F4949', '#618584', '#476767', '#1D2F2F', '#101C1C'],       # spruce
     experiences=['#20161B', '#36262E', '#755665', '#E2CED6', '#CAAFBA', '#533B47', '#20161B'],   # plum
     insurance=['#1B1916', '#2D2B26', '#57534B', '#A09B90', '#827D73', '#45423B', '#1B1916'])     # stone
-MOMENT = 5                   # of the silk's time, in seconds: one that looks well still
+MOMENT = 20                  # of the silk's time, in seconds: one that looks well still
 rng = np.random.default_rng(4)
 
 
@@ -57,39 +57,27 @@ def save(name, rgb):
 
 
 def ground():
-    """A moment of js/light.js's silk, by the same figures (only its chance is another)."""
+    """A moment of js/light.js's silk, by the same figures."""
     w, h, t = 390, 850, MOMENT
     line = np.linspace(0, 1, 256)
     rows = np.stack([ramp(line, HEAT)] + [ramp(line, tone(t)) for t in TONES])
     Image.fromarray((np.clip(rows, 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, 'ramp.png'), optimize=True)
     y, x = (np.mgrid[0:h * K, 0:w * K] + .5) / K
-    chance = np.random.default_rng(1).random((64, 64, 64))
 
-    def some(a, b, c):
-        p = np.stack(np.broadcast_arrays(a, b, c))
-        i = np.floor(p).astype(int)
-        f = p - i
-        f = f ** 3 * (f * (f * 6 - 15) + 10)
-        out = 0
-        for n in range(8):
-            o = [n & 1, n >> 1 & 1, n >> 2]
-            part = 1
-            for k in range(3):
-                part = part * (f[k] if o[k] else 1 - f[k])
-            out = out + part * chance[(i[0] + o[0]) % 64, (i[1] + o[1]) % 64, (i[2] + o[2]) % 64]
-        return 2 * out - 1
+    def chance(*p):                                                                                    # the shader's hash
+        p = np.array(p) * .1031 % 1
+        p = p + p @ (p[::-1] + 31.32)
+        return (p[0] + p[1]) * p[2] % 1
 
-    def ridge(u, fine):
-        return (.5 + .5 * np.sin(2 * np.pi * u)) ** fine
-
-    lean = .98 + .20 * some((x + t * 22) / 420, 3., t * .10) * ease(y, -80, 340)
-    bx = x + t * 20                                                                                    # the breeze
-    billow, slack = some(bx / 250, y / 150 + bx / 600, t * .11), some(bx / 140 + 7, y / 110, t * .15 + 4)
-    u = (y * np.cos(lean) - x * np.sin(lean) - t * 5) / 150 + .68 * billow + .16 * slack
-    gleam = .5 + .5 * some(bx / 210 + 30, y / 150, t * .13 + 11)
-    big = ridge(u, 2.5)
-    v = .15 + .56 * big * (.4 + .6 * gleam) + .09 * ridge(u * 2.3 + .3 + .5 * slack, 3) * (1 - big)
-    save('ground.webp', ramp(v, HEAT) * (.66 + .34 * ease(y, 14, 50))[..., None])                      # quieter behind the clock
+    rx, ry, v = x * .921 + y * .389, y * .921 - x * .389, 0                                             # along the folds, across them
+    for i in range(-3, 10):
+        own, g = chance(i + 20, 3, 7), chance(i + 20, 9, 2)
+        a, b = rx * (.0085 + .003 * own) + 6.28 * g + t * (.16 + .08 * own), rx * .0047 + 2.6 * i - t * .13
+        lean = 20 * (.0085 * np.cos(a) + .0037 * np.cos(b))
+        d = (ry - (i + .35 * (own - .5)) * 118 - 20 * (np.sin(a) + .8 * np.sin(b))) / np.sqrt(1 + lean ** 2)
+        on = .42 + .58 * (.5 + .5 * np.sin(rx * .0105 + 4 * g + 1.9 * i + t * .17))
+        v = np.maximum(v, (.5 + .16 * g) * on * np.where(d > 0, np.exp(-(np.abs(d) / (30 * (.8 + .5 * own))) ** 1.7), np.exp(-(np.abs(d) / (62 * (.8 + .5 * g))) ** 1.4)))
+    save('ground.webp', ramp(.10 + .92 * v, HEAT) * (.66 + .34 * ease(y, 14, 50))[..., None])            # quieter behind the clock
 
 
 def swirl(x, y, x0, y0, x1, y1, peak, soft, melt, curl):

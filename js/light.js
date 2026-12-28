@@ -1,7 +1,6 @@
 /*
- * The app's light, alive. Behind the top of every page it is silk, hung as a loose curtain and gently moved by the wind: its
- * tall folds, gold where they catch the light, bend, swell and sway as a breeze runs through them to the left, led by
- * chance that changes slowly, so it never repeats. On the open section's total two soft swirls in its colour sway where
+ * The app's light, alive. Behind the top of every page it is silk: long folds falling side by side, gold where they
+ * catch the light, swaying where they are, each at its own pace, so it never repeats. On the open section's total two soft swirls in its colour sway where
  * they are, quieter behind the words. Over both the grain lives, as a film's does: new grains all the time, each fading
  * into the next, so it shimmers and never flickers.
  * Each comes in over its still picture (assets/ground.webp and veil-*.webp, drawn by tools/light.py with the same
@@ -44,26 +43,22 @@
       gl_FragColor = film(v, at, 1.);
     }`;
 
-  // the silk behind the page's top, in units of 390 across: the wind blows to the left
+  // the silk behind the page's top, in units of 390 across: long folds falling side by side, each with its own sway, width
+  // and light, lit as the totals' swirls are: softly ended under it, melting longer over it
   const SILK = FILM + `
     uniform vec2 box; uniform float t;
-    float some(vec3 p) { // soft chance, -1 to 1, that changes slowly from place to place and with time
-      vec3 i = floor(p), f = p - i; f = f * f * f * (f * (f * 6. - 15.) + 10.);
-      vec2 o = vec2(0., 1.);
-      return 2. * mix(mix(mix(hash(i), hash(i + o.yxx), f.x), mix(hash(i + o.xyx), hash(i + o.yyx), f.x), f.y),
-        mix(mix(hash(i + o.xxy), hash(i + o.yxy), f.x), mix(hash(i + o.xyy), hash(i + 1.), f.x), f.y), f.z) - 1.;
-    }
-    vec2 turn(vec2 q, float a) { return vec2(q.x * cos(a) + q.y * sin(a), q.y * cos(a) - q.x * sin(a)); } // x along the folds, y across them
-    float ridge(float u, float fine) { return pow(.5 + .5 * sin(6.2832 * u), fine); }
-    float silk(vec2 q) { // a loose curtain: tall folds that bend, swell and sway as the breeze runs through from the right
-      float sway = some(vec3((q.x + t * 22.) / 420., 3., t * .10));
-      vec2 r = turn(q, .98 + .20 * sway * smoothstep(-80., 340., q.y));
-      vec2 b = vec2(q.x + t * 20., q.y);                      // the breeze
-      float billow = some(vec3(b.x / 250., b.y / 150. + b.x / 600., t * .11)), slack = some(vec3(b.x / 140. + 7., b.y / 110., t * .15 + 4.));
-      float u = (r.y - t * 5.) / 150. + .68 * billow + .16 * slack;
-      float gleam = .5 + .5 * some(vec3(b.x / 210. + 30., b.y / 150., t * .13 + 11.));
-      float big = ridge(u, 2.5), fine = ridge(u * 2.3 + .3 + .5 * slack, 3.);
-      return .15 + .56 * big * (.4 + .6 * gleam) + .09 * fine * (1. - big);
+    float silk(vec2 q) {
+      vec2 r = vec2(q.x * .921 + q.y * .389, q.y * .921 - q.x * .389); // x along the folds, y across them
+      float v = 0., first = floor(r.y / 118.);
+      for (int n = -1; n < 4; n++) { // the ones near enough to be seen here
+        float i = first + float(n), h = hash(vec3(i + 20., 3., 7.)), g = hash(vec3(i + 20., 9., 2.));
+        float a = r.x * (.0085 + .003 * h) + 6.28 * g + t * (.16 + .08 * h), b = r.x * .0047 + 2.6 * i - t * .13;
+        float lean = 20. * (.0085 * cos(a) + .0037 * cos(b));
+        float d = (r.y - (i + .35 * (h - .5)) * 118. - 20. * (sin(a) + .8 * sin(b))) / sqrt(1. + lean * lean);
+        float on = .42 + .58 * (.5 + .5 * sin(r.x * .0105 + 4. * g + 1.9 * i + t * .17));
+        v = max(v, (.5 + .16 * g) * on * exp(-pow(abs(d) / (d > 0. ? 30. * (.8 + .5 * h) : 62. * (.8 + .5 * g)), d > 0. ? 1.7 : 1.4)));
+      }
+      return .10 + .92 * v;
     }
     void main() {
       vec2 at = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y), q = at * 390. / box.x;
