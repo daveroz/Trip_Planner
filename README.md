@@ -83,7 +83,7 @@ out whole. Without the key the APK shows Jost, as the web app does.
 
 ### Google Drive backups
 
-Like a chat app's backups: connect a Google account once, on the Trips page, and the app keeps a copy of every trip
+Like a chat app's backups: connect a Google account once, in Settings, and the app keeps a copy of every trip
 in your own Google Drive, in a folder called **Trip planner**, as often as you choose (daily, weekly or monthly, on
 Wi-Fi only or any network). Each backup replaces the one before, so Drive holds one file, `Trip planner backup.json`,
 the same file Export makes. A card at the top of the page says when the last backup went, with its size or what went wrong, and the
@@ -91,7 +91,7 @@ button under it backs up now. Then three rows: **Automatic backups** (how often 
 **Restore** (from Google Drive or from a file) and **Save a backup file**, and who is signed in, with **Disconnect**.
 Until Drive is connected the button is **Connect Google Drive**; in a browser it saves a backup file.
 The plan, the summary and the expenses also have a round back-up button beside the trips: it backs up to Drive at once,
-shows a tick when the copy has landed, and says why if it failed. Until Drive is connected it opens the Trips page; in a
+shows a tick when the copy has landed, and says why if it failed. Until Drive is connected it opens Settings; in a
 browser it saves a backup file.
 
 - Android picks the moment: a backup waits for a network (Wi-Fi if you asked for it) and a battery that isn't low, and
@@ -125,7 +125,7 @@ done, connecting says so and shows the two values to register.
 ## What it does
 
 - **Top of the plan:** the trip total, which you can flip between your currency and the trip's, plus a person and a day.
-  Under it, a switch of your saved trips: tap one to switch to it, tap the open one (it has a pencil) to rename,
+  Under it, a switch of your saved trips: tap one to switch to it, tap the open one to rename,
   duplicate or delete it, or tap + to start a new one. Then come people
   and days, each with − and + either side of its number, and under them the trip currency with today's rate. Tap the
   currency's row, or its **Change** button, to pick another.
@@ -137,10 +137,9 @@ done, connecting says so and shows the two values to register.
   - **Currency:** your money or theirs. Switching converts the prices already typed, so the total moves only by the fee.
   - **Card or cash:** foreign card purchases add your bank's card fee (default 2%). Foreign cash uses the rate the
     exchange house gives you, which you type in. Payments in your own currency carry no fee.
-  - **The cash rate**, for each trip: tap a cash section's note (or open the Rates page) and type the rate off the
-    exchange house's board, for example 1 EUR = 4,550 COP. Until you do, the market rate stands in, and the note says
-    so. If you take dollars instead, pick **Dollars** and type two rates: what a dollar costs at home (1 USD =
-    3,980 COP) and what it gets there (1 USD = 0.86 EUR). The planner works out what each euro costs you, and the
+  - **The cash rate**, for each trip: open Settings and type the rate off the
+    exchange house's board, for example 1 EUR = 4,550 COP. Until you do, the market rate stands in.
+    If you take dollars instead, pick **Dollars** and type two rates: what a dollar costs at home (1 USD = 3,980 COP) and what it gets there (1 USD = 0.86 EUR). The planner works out what each euro costs you, and the
     summary says how many dollars to take. Trips in dollars only need the first rate.
   - **Card and cash side by side:** the same screen shows what 1 unit of the trip's currency costs at the market
     rate, by card and in cash, and how far your cash rate is above the market. The **card fee** is your bank's
@@ -153,12 +152,14 @@ done, connecting says so and shows the two values to register.
   optional city tax per person per night. A listing's price a night changes with the number of guests searched for,
   so the price is typed for the trip's people, and for any other number of people you look up; the plan uses the one
   for the trip's people and estimates the rest, the way most hosts charge for guests (below), until you type them.
-- **Trips:** the backups first, as in Budgetwise's Settings: Google Drive (the Android app backs up on a
+- **Settings:** the backups first, as in Budgetwise's Settings: Google Drive (the Android app backs up on a
   schedule, below) and a backup file to save or restore from. Under it, your saved trips: as many as you like,
-  duplicate one to compare versions. Trips are kept on the device (localStorage).
+  duplicate one to compare versions. Trips are kept on the device (localStorage). Then the rates: your
+  home currency, the trip's currency and its rate (the market's, or your bank's when you know it), the card fee, the
+  trip's cash rates, and the rate source with its age and a **Refresh**.
 - **Summary:** one card on the picture that starts with what one more day and one more person would add to the total. Under it,
   quieter, the split between what's booked from home and what's spent there (a bar, with each part's amount and
-  share), and the money a person needs a day there, in the trip's currency. Below the card, the sections in two
+  share). Below the card, the sections in two
   lists, before you go and while you're there, each with its sum beside its title in the currency it's paid in, with
   how it's paid and, for what's spent there, its part a day, a night or a person. Each saved trip shows a small bar of its own on its tile.
 - **Expenses:** the plan as it goes, after the Summary: what you have paid against what you planned. At the top,
@@ -174,8 +175,6 @@ done, connecting says so and shows the two values to register.
   it counts as over. Amounts are in the currency each section is priced in, and the totals at the top in the plan's,
   with the card fee or the cash rate as planned. A cost taken off the plan keeps what was paid for it; a duplicated
   trip starts with nothing paid.
-- **Rates:** your home currency, the rate source and its age, the card fee, the trip's cash rates, and a manual rate
-  for card payments when you already know the rate your bank gives.
 - **English or Spanish:** the planner speaks Spanish when the phone is set to Spanish (any region), and English
   otherwise. On Android 13 and later you can also set the app's own language in Settings, Apps, Trip planner,
   Language, and leave the phone as it is. In a browser it follows the browser's first language. Currency names come
@@ -286,11 +285,11 @@ Nova's colours, 60 / 30 / 10, muted and earthy. The ground is dark (60%): the pa
 (`#040913`), its cards and buttons a step or two up from it. Ecru is its opposite (30%, with the open section's colour), for words and
 figures only: no card, bar or button is filled with it. The tab bar is the cards' colour, and a switch's chosen cell a
 lighter navy (`#363E4A`). Ochre (`#745D2B`) is the accent (10% at most): the
-chosen cell of a strip and the floating button; its lighter step, `#AF9967`, draws lines and words on navy. What went over its budget is in clay (`#C18B68`). It is never a section's colour.
+chosen cell of a strip and a page's one filled button; its lighter step, `#AF9967`, draws lines and words on navy. What went over its budget is in clay (`#C18B68`). It is never a section's colour.
 
 No page has a title: its main card comes first, on a picture that runs corner to corner from the top of the screen, under
 the phone's clock (`assets/ground.webp`: first light on the curve of the earth, from a plane's window; `tools/ground.py` draws it). The switch of trips and the round buttons stand
-on the picture's foot, half on it and half on the page's solid ground, which rounds up over it; on Trips and Rates one
+on the picture's foot, half on it and half on the page's solid ground, which rounds up over it; in Settings one
 long button does. The picture goes up 20 px for every 100 the page does, as Koma's, and stays put with "reduce motion"
 on. Everything after that is on solid ground.
 
@@ -312,7 +311,7 @@ twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 - **Totals** are drawn as Budgetwise draws them, in the figures' cut at medium weight: a tab's main total (the
   trip's, what's been spent) at 34 px, a section's or a saved trip's at 34, two side by side (a person and a day, one
   more day and one more person) at 22, and a list's sum beside its title at 16, the same size as the rows it adds up.
-  The trip's total alone is bold, the one figure the whole plan adds up to. The currency beside one is quiet,
+  The currency beside one is quiet,
   in the labels' grey, and each sits close under its label.
 - **Switches** and the strips of trips and sections: every cell on one ground, the chosen one filled, its word ecru at the
   same weight: lighter navy in a switch, ochre in a strip, the lit frame sliding from one cell to the
@@ -331,7 +330,7 @@ money goes lights up from the left, part after part; on the summary, what one mo
 count up while the bar of before you go and while you're there lights up. Pages rise from the bottom while a light
 opens along the top and glides along the tab bar, in ochre. A light runs once round a pressed round button, and bars
 light up from the left. Beside the lights, a page puts itself together: its small type lights up, a section's figure comes into focus as it counts, and its rows and trips arrive one after
-another; a dialog does the same, its button growing out from its centre, as the floating button does. A figure that
+another; a dialog does the same, its button growing out from its centre. A figure that
 changes where it stands (a person added, a cost typed) rolls from what it showed to what it shows. The strips have no
 motion of their own: they rise with the page, as the cards do. The plan's start-up and the summary's both end 1.2 s after your finger
 touches the screen: the counts' last figures and every part of the bar together. The expenses' start-up ends then

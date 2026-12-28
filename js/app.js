@@ -1,5 +1,5 @@
 /*
- * The trip planner: five pages in Nova's look (deep navy, ecru and ochre, one round corner, round icon buttons,
+ * The trip planner: four pages in Nova's look (deep navy, ecru and ochre, one round corner, round icon buttons,
  * the car's lights in its motion), drawn from the trip's state on every change and patched into place (js/morph.js).
  * Motion lives in js/motion.js and runs on the Web Animations API, so a redraw never cuts it short.
  *
@@ -44,11 +44,6 @@
   const homeName = (h) => h.split(' · ').map((x) => T(x)).join(' · ');
   const aName = (a) => (a.id === 'custom' ? T(a.name) : a.name);
   const curName = (code, fallback) => I.currencyName(code, fallback);
-  // an icon that follows a note's last word, on whichever line that word lands, and never on a line of its own
-  const tailIcon = (text, ic) => {
-    const at = text.lastIndexOf(' ') + 1;
-    return `${text.slice(0, at)}<span class="nw">${text.slice(at)}${ic}</span>`;
-  };
   const roundTo = (v, cur) => { const f = Math.pow(10, dpOf(cur)); return Math.round(v * f) / f; };
   /** Groups thousands with commas while typing; a typed point stays (1,250,000.5). */
   function group(raw, places) {
@@ -93,8 +88,7 @@
     group: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19.5c0-3.3 2.4-6 5.5-6s5.5 2.7 5.5 6M15 5.8a3 3 0 0 1 0 5.6M17 13.8c2 .7 3.5 2.9 3.5 5.7"/>',
     plan: '<path d="M3 7h18v13H3z"/><path d="M9 7V4h6v3"/>',
     summary: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
-    trips: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
-    rates: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
+    settings: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4.5h4v5h-4zM6 14.5h4v5H6z"/>',
     share: '<path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5v9.5h14V11h-1"/>',
     alert: '<path d="M12 4.5l8.5 15h-17zM12 10v4.5M12 17v.2"/>',
     expenses: '<path d="M5.5 3.5h13v17l-2.2-1.6-2.2 1.6-2.1-1.6-2.1 1.6-2.2-1.6-2.2 1.6z"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/>',
@@ -134,18 +128,18 @@
   const dispCur = (t) => (S.settings.display === 'trip' && t.currency !== S.settings.home ? t.currency : S.settings.home);
   const compute = (t) => M.compute(t, S.settings, R.rate);
   const catOf = (id) => D.CATEGORIES.find((c) => c.id === id);
-  const tabOrder = () => (wideMQ.matches ? ['plan', 'expenses', 'trips', 'rates'] : ['plan', 'summary', 'expenses', 'trips', 'rates']);
+  const tabOrder = () => (wideMQ.matches ? ['plan', 'expenses', 'settings'] : ['plan', 'summary', 'expenses', 'settings']);
 
   // ---------------------------------------------------------------- the plan
   /*
    * The saved trips on one switch (more than three: the same track, scrolling sideways), the open one filled in
-   * ochre with a pencil: tapped, it opens the trip's own dialog (its name, a copy, deleting it).
+   * ochre: tapped, it opens the trip's own dialog (its name, a copy, deleting it).
    */
   function tripBar() {
     const cur = S.active.id, few = S.trips.length <= 3;
     const cells = S.trips.map((x) => {
       const on = x.id === cur, name = x.name.trim() || T('New trip');
-      return `<button type="button" class="${few ? '' : 'chip'}${on ? ' on' : ''}" data-id="${esc(x.id)}" data-key="chip-${esc(x.id)}" aria-pressed="${on}" ${on ? `data-act="open" data-dlg="trip" aria-label="${esc(name)}. ${T('Rename or manage this trip')}"` : 'data-act="switch-trip"'}><span class="chip-name">${esc(name)}</span>${on ? icon('pencil') : ''}</button>`;
+      return `<button type="button" class="${few ? '' : 'chip'}${on ? ' on' : ''}" data-id="${esc(x.id)}" data-key="chip-${esc(x.id)}" aria-pressed="${on}" ${on ? `data-act="open" data-dlg="trip" aria-label="${esc(name)}. ${T('Rename or manage this trip')}"` : 'data-act="switch-trip"'}><span class="chip-name">${esc(name)}</span></button>`;
     }).join('');
     return few
       ? `<nav class="seg lead" data-key="strip" aria-label="${T('Your trips')}" style="--n:${S.trips.length};--k:${Math.max(0, S.trips.findIndex((x) => x.id === cur))}"><span class="thumb" aria-hidden="true"></span>${cells}</nav>`
@@ -155,7 +149,7 @@
   const SCENE = '<div class="scene" aria-hidden="true"><i></i></div>';
   /** A page's top: its main card on the picture, then the trips and the page's round buttons on one line, over the seam. */
   const stage = (card, btns) => `<div class="stage">${SCENE}${card}<div class="lead-line">${tripBar()}${btns}</div></div>`;
-  /** A top that is one figure and one button (Trips, Rates): `more` sits beside the figure, `line` under it. */
+  /** A top that is one figure and one button (Settings): `more` sits beside the figure, `line` under it. */
   const lowStage = (label, when, more, btn, line) => `<div class="stage">${SCENE}<div class="card last"><span class="lbl">${label}</span>
         <span class="last-top"><span class="last-when">${when}</span>${more ? `<span class="last-more">${more}</span>` : ''}</span>${line ? `<span class="last-say">${line}</span>` : ''}</div>${btn}</div>`;
   const wrong = (say) => `${icon('alert')}${say}`;
@@ -204,7 +198,7 @@
     return `
       <section class="trip-total" aria-label="${T('Trip total')}">
         <div class="tt-lead"><div class="tt-top"><span class="tt-lbl">${T('Trip total')}</span>${swap}</div>
-        <div class="tt-head"><span class="tt-fig trip" ${n(total)} style="--len:${fig.length}">${fig}</span><span class="unit">${esc(disp)}</span></div></div>
+        <div class="tt-head"><span class="tt-fig" ${n(total)} style="--len:${fig.length}">${fig}</span><span class="unit">${esc(disp)}</span></div></div>
         <div class="tt-body">${bar}
         <div class="tt-strip">
           <div class="tt-cell"><span class="lbl">${T('A person')}</span><span class="tt-val" ${n(r.perPerson * k)}>${money(r.perPerson * k)}</span></div>
@@ -300,17 +294,6 @@
     s.rows.forEach((row) => rows.push(renderRow(t, c, sec, s, row, hueOf(row))));
     rows.push(`<button class="row add" data-act="add-item" data-sec="${c.id}">${icon('plus', { cls: 'plus' })}<div class="words"><div class="name">${T('Add a cost')}</div></div></button>`);
 
-    const usd = r.cash.route === 'usd';
-    const v = { cur: esc(s.cur), amount: `${price(s.subtotal, s.cur)} ${esc(s.cur)}`, rate: `${rateText(s.cashRate)} ${esc(h)}`, pct: +(s.fee * 100).toFixed(2) };
-    let note;
-    if (!isFinite(s.home)) note = T('No rate for {cur} yet', v);
-    else if (s.foreign && sec.pay === 'cash') {
-      if (r.cash.set) note = usd ? T('{amount} in cash at {rate}, via dollars', v) : T('{amount} in cash at {rate}', v);
-      else note = usd ? T('{amount} in cash at the market rate, via dollars', v) : T('{amount} in cash at the market rate', v);
-    } else if (s.foreign) note = T('{amount} + {pct}% card fee', v);
-    else if (disp !== s.cur) note = T('{amount}, no fees', { amount: `${money(s.subtotal)} ${esc(s.cur)}` });
-    else note = T('Paid in {cur}, no fees', v);
-
     // the bar: a part a cost, in the order of the costs below, each in its step
     const parts = live.map((x) => ({ name: rowName(x), v: x.amount, c: hueOf(x) }));
     const sum = parts.reduce((a, x) => a + x.v, 0);
@@ -323,9 +306,6 @@
           <h2 class="lbl">${esc(T('{name} · {p} of the trip', { name: T(c.name), p: pct(shareOf(c.id)) }))}</h2>
           <div class="st-fig"><span class="fig num" data-n="${isFinite(fig) ? Math.round(fig) : ''}">${money(fig)}</span><span class="unit">${esc(disp)}</span></div>
           ${bar}
-          ${s.foreign && isFinite(s.home)
-            ? `<button class="st-explain" data-act="open" data-dlg="fees" data-pay="${sec.pay}" aria-label="${note}. ${sec.pay === 'cash' ? T('Set the cash rate') : T('What is the card fee?')}">${tailIcon(note, icon('info', { cls: 'info' }))}</button>`
-            : `<span class="st-note">${note}</span>`}
         </div>
         <div class="pn-head">
           <div class="pay${curSeg ? '' : ' one'}">
@@ -493,20 +473,13 @@
     const split = any ? `
         <div class="sp-bar" role="img" aria-label="${T('Paid before you go {a}, spent there {b}', { a: pct(before.share), b: pct(there.share) })}">${bar}</div>
         <div class="sp-keys">${keys}</div>` : `<p class="sp-empty">${T('Add a price and the bar fills in')}</p>`;
-    let spend = '';
-    if (there.amount > 0 && t.people > 0 && t.days > 0) {
-      const cur = esc(there.cur), a = `${money(there.amount / t.days)} ${cur}`, b = `${price(there.amount, there.cur)} ${cur}`, days = plural(t.days, 'day');
-      spend = `
-        <div class="sp-spend"><span class="sp-name">${T('Spending money there')}</span><b>${T('{amount} a person a day', { amount: `${num(there.amount / t.people / t.days)} ${cur}` })}</b></div>
-        <div class="sp-note">${t.people > 1 ? T('{a} a day for {people} · {b} for {days}', { a, people: t.people, b, days }) : T('{b} for {days}', { b, days })}</div>`;
-    }
     const list = (g, there) => `<div class="card list">${g.ids.map((id) => summaryRow(t, id, there)).join('')}</div>`;
     // each part's sum beside its title, in its own currency, as Budgetwise's sections show theirs
     const secSum = (g) => `<span class="sec-sum">${num(g.amount, g.cur)}<small>${esc(g.cur)}</small></span>`;
     const cashAbroad = r.payments.find((p) => p.pay === 'cash' && p.cur !== h);
-    const card = `<section class="card sum-card" aria-label="${T('What one more adds, and the money there')}">
+    const card = `<section class="card sum-card" aria-label="${T('What one more adds, and the split')}">
         <div class="om" style="--len:${len}">${cell(T('One more day'), more.day, plural(t.days + 1, 'day'))}${cell(T('One more person'), more.person, plural(t.people + 1, 'person'), bagSave)}</div>
-        <div class="sp">${split}${spend}
+        <div class="sp">${split}
         </div>
       </section>`;
     return `
@@ -600,13 +573,9 @@
    * the colour of its part, and a cost not in the plan to add.
    */
   function renderExPanel(c, a) {
-    const x = a.sections[c.id], cur = x.cur, o = overBy(x.spent, x.budget);
+    const x = a.sections[c.id], cur = x.cur;
     const live = x.lines.filter((l) => l.spent > 0), hues = shades(D.FAMILIES[c.id], live.length);
     const hueOf = (l) => hues[live.indexOf(l)] || null;
-    const amount = (v) => `${price(v, cur)} ${esc(cur)}`;
-    const note = !(x.budget > 0) ? (x.spent > 0 ? T('Nothing in the plan for it') : T('Nothing planned yet'))
-      : o ? T('Of a budget of {budget} · {amount} over', { budget: amount(x.budget), amount: price(x.spent - x.budget, cur) })
-        : T('Of a budget of {budget} · {amount} left', { budget: amount(x.budget), amount: price(x.budget - x.spent, cur) });
     const bar = spentBar('ex-parts', live.map((l) => ({ v: l.spent, c: hueOf(l) })), x.budget,
       live.length ? T('Paid in this section: {list}', { list: live.map((l) => `${lineName(c, l)} ${pct(l.spent / x.spent)}`).join(', ') }) : T('Nothing paid yet'));
     return `
@@ -615,7 +584,6 @@
           <h2 class="lbl">${esc(x.budget > 0 ? T('{name} · {p} of its budget', { name: T(c.name), p: pct(x.spent / x.budget) }) : T(c.name))}</h2>
           <div class="st-fig"><span class="fig num" data-n="${Math.round(x.spent * 100) / 100}" data-cur="${esc(cur)}">${price(x.spent, cur)}</span><span class="unit">${esc(cur)}</span></div>
           ${bar}
-          <span class="st-note${o ? ' over' : ''}">${note}</span>
         </div>
         <div class="list pn-rows">${x.lines.map((l) => expenseRow(c, x, l, hueOf(l))).join('')}
           <button class="row add" data-act="spend-new" data-sec="${c.id}">${icon('plus', { cls: 'plus' })}<div class="words"><div class="name">${T('Add a cost not in the plan')}</div></div></button></div>
@@ -638,7 +606,10 @@
   }
 
   // ---------------------------------------------------------------- trips
-  function renderTrips() {
+  /** Settings: the backups, the saved trips, then the currencies and the rates this trip uses. */
+  const renderSettings = (t) => backups() + savedTrips() + rates(t);
+
+  function savedTrips() {
     const h = home();
     const tiles = S.trips.map((t) => {
       const rt = compute(t);
@@ -660,9 +631,9 @@
       </div>`;
     }).join('');
     return `
-      ${backups()}
       <div class="sec-head"><h2 class="section">${T('Saved trips')}</h2></div>
-      <div class="trip-list">${tiles}</div>
+      <div class="trip-list">${tiles}
+        <div class="card"><button class="row add" data-act="new-trip" data-key="new-trip">${icon('plus', { cls: 'plus' })}<div class="words"><div class="name">${T('New trip')}</div></div></button></div></div>
       <p class="hint">${T('Tap a trip to plan it. Each one keeps its own people, days, currency and costs; totals here are in {home}.', { home: esc(h) })}</p>`;
   }
 
@@ -672,7 +643,7 @@
   }
   /**
    * Back up now, at the head of every page, where the plan's + is. In the Android app it sends a backup to Google
-   * Drive at once, once Drive is connected (until then it opens the backup settings, on the Trips page); in a browser it
+   * Drive at once, once Drive is connected (until then it opens the backup settings, on the Settings page); in a browser it
    * saves a backup file. While it runs the button rests; when it lands, a tick for a moment; if it fails, it says why.
    */
   function backupBtn() {
@@ -704,7 +675,7 @@
   const FREQ = [['off', 'Off'], ['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']];
   const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
   const upFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  /** The top of the Trips page, as Budgetwise's Settings: when the last backup went, then one card of rows. */
+  /** The top of the Settings page, as Budgetwise's: when the last backup went, then one card of rows. */
   function backups() {
     return `${backupStage()}
       ${backupCard()}
@@ -749,12 +720,12 @@
       const info = S.peek(text);
       openDialog({ type: 'restore', text, info });
     } catch (err) {
-      openDialog({ type: 'message', title: T("Couldn't import"), sub: T('From Google Drive'), text: T("That file isn't a trip backup. Save one on the Trips page and try it again.") });
+      openDialog({ type: 'message', title: T("Couldn't import"), sub: T('From Google Drive'), text: T("That file isn't a trip backup. Save one on the Settings page and try it again.") });
     }
   }
 
   // ---------------------------------------------------------------- rates
-  function renderRates(t) {
+  function rates(t) {
     const h = home(), st = R.state, c = D.CURRENCY[h] || { name: h }, tc = D.CURRENCY[t.currency] || { name: t.currency };
     const market = R.rate(t.currency, h);
     const live = st.live && st.live[t.currency];
@@ -763,10 +734,6 @@
     else srcDetail = T('Daily rates from {source}{date} · checked {when}', { source: st.source === 'er-api' ? 'open.er-api.com' : 'currency-api', date: st.date ? ', ' + esc(st.date) : '', when: ago(st.at) });
     const errText = (e) => String(e).replace('Daily rates', T('Daily rates')).replace('no answer', T('no answer'));
     return `
-      ${lowStage(T('This trip'), t.currency === h ? esc(curName(h, c.name)) : `1 ${esc(t.currency)} = ${price(r.rate(t.currency, h), h)} ${esc(h)}`,
-    t.currency === h ? '' : t.rateMode === 'manual' ? T('Your own') : T('Market'),
-    `<button class="btn lit seam" data-act="refresh" data-key="rt-main"${st.loading ? ' disabled aria-busy="true"' : ''}>${st.loading ? T('Refreshing') : T('Refresh')}</button>`,
-    st.error ? wrong(T('{error}. The last rates stay in use.', { error: esc(errText(st.error)) })) : '')}
       <div class="sec-head"><h2 class="section">${T('Home currency')}</h2></div>
       <div class="card list">
         <button class="row" data-act="open" data-dlg="currency" data-for="home">${flag(h)}<div class="words"><div class="name">${esc(curName(h, c.name))}</div><div class="detail">${esc(h)}</div></div>${icon('chevron', { cls: 'chev' })}</button>
@@ -774,7 +741,7 @@
       <p class="hint">${T('Totals add up in it, and what you pay in it carries no fee.')}</p>
       <div class="sec-head"><h2 class="section">${T('This trip')}</h2></div>
       <div class="card list">
-        <button class="row" data-act="open" data-dlg="currency" data-for="trip">${flag(t.currency)}<div class="words"><div class="name">${esc(curName(t.currency, tc.name))}</div><div class="detail">${esc(t.currency)} · ${esc(t.name)}</div></div>${icon('chevron', { cls: 'chev' })}</button>
+        <button class="row" data-act="open" data-dlg="currency" data-for="trip">${flag(t.currency)}<div class="words"><div class="name">${esc(curName(t.currency, tc.name))}</div><div class="detail">${esc(t.currency)} · ${esc(t.name)}</div></div><span class="value">${t.currency === h ? '' : `${price(r.rate(t.currency, h), h)} ${esc(h)}`}</span>${icon('chevron', { cls: 'chev' })}</button>
       </div>
       ${t.currency === h ? '' : `
       <div class="sec-head"><h2 class="section">${T('Rate used')}</h2></div>
@@ -787,7 +754,7 @@
       ${cashSection(t)}
       <div class="sec-head"><h2 class="section">${T('Live data')}</h2></div>
       <div class="card list">
-        <div class="row"><span class="dot${srcDot}"></span><div class="words"><div class="name">${srcName}</div><div class="detail">${srcDetail}</div></div></div>
+        <div class="row"><span class="dot${srcDot}"></span><div class="words"><div class="name">${srcName}</div><div class="detail">${srcDetail}</div>${st.error ? `<div class="detail over">${T('{error}. The last rates stay in use.', { error: esc(errText(st.error)) })}</div>` : ''}</div><button class="quiet" data-act="refresh" data-key="rt-main"${st.loading ? ' disabled aria-busy="true"' : ''}>${st.loading ? T('Refreshing') : T('Refresh')}</button></div>
         <div class="row"><span class="dot${live ? '' : ' off'}"></span><div class="words"><div class="name">${T('Wise live rate')}</div><div class="detail">${live ? T('Mid-market {cur} right now · {when}', { cur: esc(t.currency), when: ago(live) }) : T("Wise didn't answer this page, so the daily rate is used")}</div></div></div>
       </div>
       <p class="hint">${T("Rates are free and need no account: Wise's live feed, then fawazahmed0's currency-api, then open.er-api.com. They're checked at most once an hour; Refresh asks now.")}</p>`;
@@ -843,7 +810,7 @@
       : T("Type the rate on the exchange house's board for {cur}. Every section paid in cash uses it.", { cur })) + until;
   }
 
-  /** The Rates page's cash part: the route for this trip, then the rates it uses. */
+  /** The cash part of Settings: the route for this trip, then the rates it uses. */
   function cashSection(t) {
     const route = cashRouteSeg(t), rows = cashRows(t);
     return `${route ? `<div class="route-wrap">${route}</div>` : ''}
@@ -1086,7 +1053,7 @@
             <div class="explain"><div class="ex on"><span class="lbl">${icon('card')}${T('Card fee')}</span>
               <p>${T('Paying by card abroad, your bank converts at about the market rate and adds its foreign transaction fee, usually 1–3% (some cards charge nothing). If a shop or ATM offers to charge you in your own currency, say no: their rate is usually worse.')}</p></div></div>
             ${compare}
-            <p class="dnote">${T("Set your bank's fee on the Rates page. It only applies to card payments in {cur}; payments in {home} cost nothing extra.", { cur: foreign ? cur : T('another currency'), home: esc(h) })}</p>
+            <p class="dnote">${T("Set your bank's fee on the Settings page. It only applies to card payments in {cur}; payments in {home} cost nothing extra.", { cur: foreign ? cur : T('another currency'), home: esc(h) })}</p>
             <div class="actions">${closeBtn()}</div>` };
         }
         const route = cashRouteSeg(t);
@@ -1154,11 +1121,9 @@
     if (wide) { morph($('#side'), `<div class="page">${renderSummary(t, true)}</div>`); morph($('#page-summary'), ''); }
     else { morph($('#side'), ''); morph($('#page-summary'), renderSummary(t, false)); }
     morph($('#page-expenses'), renderExpenses(t));
-    morph($('#page-trips'), renderTrips());
-    morph($('#page-rates'), renderRates(t));
-    for (const p of ['plan', 'summary', 'expenses', 'trips', 'rates']) $('#page-' + p).hidden = ui.tab !== p;
+    morph($('#page-settings'), renderSettings(t));
+    for (const p of ['plan', 'summary', 'expenses', 'settings']) $('#page-' + p).hidden = ui.tab !== p;
     renderTabs();
-    renderPill();
     renderDialog(t);
     fitSwitches();
     rollChanged();
@@ -1193,18 +1158,9 @@
   }
 
   function renderTabs() {
-    const tabs = [['plan', 'Plan'], ['summary', 'Summary'], ['expenses', 'Expenses'], ['trips', 'Trips'], ['rates', 'Rates']];
+    const tabs = [['plan', 'Plan'], ['summary', 'Summary'], ['expenses', 'Expenses'], ['settings', 'Settings']];
     morph($('#tabbar'), `<div class="tabbar-inner">${tabs.map(([id, name]) =>
       `<button role="tab" class="tab-${id}" data-act="tab" data-tab="${id}" aria-selected="${ui.tab === id}" aria-controls="page-${id}">${icon(id)}<span>${T(name)}</span></button>`).join('')}<span class="glide" data-key="glide" aria-hidden="true"></span></div>`);
-  }
-
-  function renderPill() {
-    let html = '';
-    if (!ui.dialog && ui.tab === 'trips') html = `<button class="pill float-pill" data-act="new-trip">${T('New trip')} ${icon('plus', { w: 2 })}</button>`;
-    const had = $('#pill-slot .pill');
-    morph($('#pill-slot'), html);
-    // it grows out from its centre as it appears (with its page, or as a dialog over it closes)
-    if (html && !had) MO.spread($('#pill-slot .pill'), 260, 480);
   }
 
   function renderDialog(t) {
@@ -1229,7 +1185,7 @@
       MO.wipe($('#dlg-title', layer), 40, 520);
       const parts = $$('#dlg-body > *', layer);
       MO.cascade(parts, 90, Math.min(50, 300 / Math.max(1, parts.length)), 380);
-      MO.spread($('#dlg-body .actions .btn.lit', layer), 320, 420); // a pill: from a dot, as the floating one
+      MO.spread($('#dlg-body .actions .btn.lit', layer), 320, 420); // a pill: from a dot
       const first = ui.dialog.focus && $(ui.dialog.focus, layer);
       requestAnimationFrame(() => (first || $('.dialog', layer)).focus({ preventScroll: true }));
     }
@@ -1251,7 +1207,7 @@
    *  costs rise, its figures count up and its bars light up from the left. */
   function exPanelIn(panel) {
     if (!panel) return;
-    MO.rise($$('.pn-lead > h2, .pn-lead > .st-fig, .pn-lead > .st-note', panel), 0);
+    MO.rise($$('.pn-lead > h2, .pn-lead > .st-fig', panel), 0);
     MO.rise($$('.pn-rows > .row', panel).slice(0, 8), 60);
     countIn(panel, 100, 900);
     lightBars(panel, 'panel');
@@ -1379,7 +1335,7 @@
    */
   function panelIn(panel) {
     if (!panel) return;
-    MO.rise($$('.pn-lead > h2, .pn-lead > .st-fig, .pn-lead > .st-note, .pn-lead > .st-explain', panel), 0);
+    MO.rise($$('.pn-lead > h2, .pn-lead > .st-fig', panel), 0);
     MO.rise($$('.pn-rows > .row', panel).slice(0, 8), 60);
     countIn(panel, 100, 900); // its figure and its costs
     lightBars(panel, 'panel');
@@ -1492,7 +1448,7 @@
         render();
         window.scrollTo(0, ui.scroll[to] || 0);
         MO.at(tap, () => goTo(to, from));
-        if (to === 'rates') R.refresh(home(), liveCurrencies(), false);
+        if (to === 'settings') R.refresh(home(), liveCurrencies(), false);
         return;
       }
       case 'display': {
@@ -1728,7 +1684,7 @@
       case 'quick-backup': {
         const st = backupState(), as = (data) => act({ dataset: data, contains: (n) => el.contains(n) }, e);
         if (!st) return as({ act: 'export' });
-        if (!st.connected) { ui.scroll.trips = 0; return as({ act: 'tab', tab: 'trips' }); }
+        if (!st.connected) { ui.scroll.settings = 0; return as({ act: 'tab', tab: 'settings' }); }
         if (st.busy || ui.quick) return;
         S.saveNow(); window.TripAndroid.backupNow();
         const q = ui.quick = { since: Date.now() };
@@ -1736,13 +1692,12 @@
         render();
         return;
       }
-      case 'quick-settings': closeDialog(); ui.scroll.trips = 0; return act({ dataset: { act: 'tab', tab: 'trips' }, contains: (n) => el.contains(n) }, e);
+      case 'quick-settings': closeDialog(); ui.scroll.settings = 0; return act({ dataset: { act: 'tab', tab: 'settings' }, contains: (n) => el.contains(n) }, e);
       case 'backup-restore': window.TripAndroid.backupRestore(); render(); return;
       case 'restore-drive': closeDialog(); if (window.TripAndroid) window.TripAndroid.backupRestore(); render(); return;
       case 'restore-file': closeDialog(); $('#import-file').click(); return;
       case 'refresh':
         R.refresh(home(), liveCurrencies(), true);
-        renderPill();
         return;
       case 'close':
         closeDialog();
@@ -1887,7 +1842,7 @@
       openDialog({ type: 'message', title: T('Imported'), sub: file.name, text: T('{trips} added to this device.', { trips: plural(n, 'trip') }) });
       R.refresh(home(), liveCurrencies(), false);
     } catch (err) {
-      openDialog({ type: 'message', title: T("Couldn't import"), sub: file.name, text: T("That file isn't a trip backup. Save one on the Trips page and try it again.") });
+      openDialog({ type: 'message', title: T("Couldn't import"), sub: file.name, text: T("That file isn't a trip backup. Save one on the Settings page and try it again.") });
     }
   });
 
@@ -1908,7 +1863,7 @@
   // the page's own words: its language, title and landmarks (index.html is in English)
   document.documentElement.lang = I.lang;
   document.title = T('Trip planner');
-  for (const [sel, label] of [['#page-plan', 'Plan'], ['#page-summary', 'Summary'], ['#page-expenses', 'Expenses'], ['#page-trips', 'Trips'], ['#page-rates', 'Rates'], ['#side', 'Summary'], ['#tabbar', 'Pages']]) {
+  for (const [sel, label] of [['#page-plan', 'Plan'], ['#page-summary', 'Summary'], ['#page-expenses', 'Expenses'], ['#page-settings', 'Settings'], ['#side', 'Summary'], ['#tabbar', 'Pages']]) {
     const el = $(sel); if (el) el.setAttribute('aria-label', T(label));
   }
   render();

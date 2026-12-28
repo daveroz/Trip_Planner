@@ -102,7 +102,7 @@
   const SETTLED = 1200;
   // figures land this much before what moves beside them, so their last digit is never seen to change after it has stopped
   const EARLY = 40;
-  const SUM = { words: 120, count: 300, keys: 420, spend: 480 };
+  const SUM = { words: 120, count: 300, keys: 420 };
   function summary(root, format) {
     if (!root) return;
     for (const w of root.querySelectorAll('.om-cell .lbl, .om-note')) play(w, fadeIn, { duration: 300, easing: 'ease', delay: SUM.words });
@@ -110,7 +110,6 @@
     for (const f of root.querySelectorAll('.om-n')) countUp(f, format, SUM.count, SETTLED - EARLY - SUM.count);
     lightBar(root.querySelectorAll('.sp-bar span'), 'page');
     Array.from(root.querySelectorAll('.sp-key')).forEach((k, i) => play(k, fadeIn, { duration: 300, easing: 'ease', delay: SUM.keys + i * 40 }));
-    for (const s of root.querySelectorAll('.sp-spend, .sp-note')) play(s, fadeIn, { duration: 300, easing: 'ease', delay: SUM.spend });
   }
 
   // ---------------------------------------------------------------- the start-up of the plan's total
