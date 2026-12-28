@@ -143,12 +143,12 @@ h1, h2, p { margin: 0; }
 .fig { font-family: var(--fig); font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
 
 /* ------------------------------------------------------------------ the totals */
-/* the open section's total wears the app's own colours, the same in every section, in words of ecru: one sweep of light
-   from the top right, navy and spruce up to the ochre of the picture's horizon (assets/glow, drawn by tools/glow.py); the words' side stays near black, and
+/* the open section's total wears the app's own colours, the same in every section, in words of ecru: one soft sweep of
+   light out of the top right corner, navy up to ecru, with a film's grain (assets/veil.webp, drawn by tools/glow.py); the words' side stays near black, and
    the picture is a quarter wider than the card, so the longest heading ends before the light. Its bar, and
    the thin ones under its costs, are in the section's family */
-.pn-lead { --ink: var(--ecru); --warn: var(--ecru); --accent: var(--ecru); --card: var(--navy-800); --soft: var(--navy-200); --label: var(--navy-200);
-  padding: 14px 16px; color: var(--ink); background: var(--card) url('../assets/glow/navy.png') left top / max(125%, 436px) max(100%, 220px) no-repeat; }
+.pn-lead { --ink: var(--ecru); --warn: var(--ecru); --accent: var(--ecru); --card: #060A13; --soft: var(--ecru); --label: var(--ecru);
+  padding: 14px 16px; color: var(--ink); background: var(--card) url('../assets/veil.webp') left top / max(125%, 436px) max(100%, 220px) no-repeat; }
 .tone-flights { --bar: var(--navy-400); }
 .tone-stays { --bar: var(--sand-400); }
 .tone-food { --bar: var(--olive-400); }

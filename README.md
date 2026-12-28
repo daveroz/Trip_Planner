@@ -298,9 +298,8 @@ bars' parts square. Nothing has a frame: what you can tap sits on a lighter grou
 still (`#1F2630`); the open trip's card is a step lighter than the others. A box you type in lightens while you type.
 
 Each section has one family of colour, on every bar: flights navy, stays sand, food olive, getting
-around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has a sweep of light from the top
-right, the same in every section, in the picture's own colours: navy and spruce up to ochre; `tools/glow.py` draws it from
-the scales (`assets/glow/navy.png`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
+around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has one soft sweep of light out of the
+top right corner, the same in every section, navy up to ecru with a film's grain; `tools/glow.py` draws it (`assets/veil.webp`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
 dark toward the top, where a thin line ends them; the thin ones that show progress are flat. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 
@@ -367,6 +366,6 @@ android/               the Android app: a full-screen web view over the bundled 
 tests/model.test.js    workbook parity and calculation tests
 tests/i18n.test.js     every phrase in the app has its Spanish, with the same blanks
 tools/icon.py          draws the app icon (Android and web)
-tools/glow.py          draws the light on the sections' totals (assets/glow/)
+tools/glow.py          draws the light on the sections' totals (assets/veil.webp)
 sw.js, manifest.webmanifest, assets/   offline cache and app icons
 ```
