@@ -288,7 +288,7 @@ lighter navy (`#303743`). Ochre (`#745D2B`) is the accent (10% at most): the
 chosen cell of a strip and a page's one filled button; its lighter step, `#AF9967`, draws lines and words on navy. What went over its budget is in clay (`#C18B68`). It is never a section's colour.
 
 No page has a title: its main card comes first, on a picture that runs corner to corner from the top of the screen, under
-the phone's clock (`assets/ground.webp`: first light on the curve of the earth, from a plane's window; `tools/ground.py` draws it), its lines drifting slowly like calm water (`js/waves.js`; still when the phone's animations are off). The switch of trips and the round buttons stand
+the phone's clock (`assets/ground.webp`: first light on the curve of the earth, from a plane's window; `tools/ground.py` draws it). The switch of trips and the round buttons stand
 on the picture's foot, half on it and half on the page's solid ground, which rounds up over it; in Settings one
 long button does. The picture goes up 20 px for every 100 the page does, as Koma's, and stays put with "reduce motion"
 on. Everything after that is on solid ground.
