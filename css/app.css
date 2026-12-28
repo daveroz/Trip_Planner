@@ -371,7 +371,7 @@ button.row:active { background: var(--press); }
 .sp-key { display: flex; align-items: center; gap: 8px; }
 .sp-key i { width: 8px; height: 8px; flex: none; }
 .sp-name { flex: 1; min-width: 0; }
-.sp-val { white-space: nowrap; }
+.sp-val { white-space: nowrap; text-align: right; }
 .sp-empty { font: 400 14px/1.45 var(--font); color: var(--label); }
 /* a section's sum beside its title, as Budgetwise's: the same size as the figures it adds up (its rows are 16 px) */
 .sec-head .sec-sum { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 8px; min-width: 0;
