@@ -726,7 +726,7 @@
 
   // ---------------------------------------------------------------- rates
   function rates(t) {
-    const h = home(), st = R.state, c = D.CURRENCY[h] || { name: h }, tc = D.CURRENCY[t.currency] || { name: t.currency };
+    const h = home(), st = R.state, c = D.CURRENCY[h] || { name: h };
     const market = R.rate(t.currency, h);
     const live = st.live && st.live[t.currency];
     let srcName = T('Exchange rates'), srcDetail, srcDot = '';
@@ -739,12 +739,8 @@
         <button class="row" data-act="open" data-dlg="currency" data-for="home">${flag(h)}<div class="words"><div class="name">${esc(curName(h, c.name))}</div><div class="detail">${esc(h)}</div></div>${icon('chevron', { cls: 'chev' })}</button>
       </div>
       <p class="hint">${T('Totals add up in it, and what you pay in it carries no fee.')}</p>
-      <div class="sec-head"><h2 class="section">${T('This trip')}</h2></div>
-      <div class="card list">
-        <button class="row" data-act="open" data-dlg="currency" data-for="trip">${flag(t.currency)}<div class="words"><div class="name">${esc(curName(t.currency, tc.name))}</div><div class="detail">${esc(t.currency)} · ${esc(t.name)}</div></div><span class="value">${t.currency === h ? '' : `${price(r.rate(t.currency, h), h)} ${esc(h)}`}</span>${icon('chevron', { cls: 'chev' })}</button>
-      </div>
       ${t.currency === h ? '' : `
-      <div class="sec-head"><h2 class="section">${T('Rate used')}</h2></div>
+      <div class="sec-head"><h2 class="section">${T('Rate used')} · ${esc(t.currency)}</h2></div>
       <div>${seg([{ val: 'live', label: icon('wave') + T('Market') }, { val: 'manual', label: icon('pencil') + T('Your own') }], t.rateMode, 'data-act="rate-mode"')}</div>
       ${t.rateMode === 'manual' ? `<div class="card list" style="margin-top:var(--block)"><div class="row"><div class="words"><div class="name">${T('1 {cur} in {home}', { cur: esc(t.currency), home: esc(h) })}</div><div class="detail">${T('As your bank quotes it (market {rate})', { rate: price(market, h) })}</div></div><input class="well inline" inputmode="decimal" autocomplete="off" data-num data-target="trip" data-field="manualRate" value="${shown(t.manualRate)}" placeholder="${shown(roundTo(market, h))}" aria-label="${T('Your rate')}"></div></div>` : ''}
       <p class="hint">${t.rateMode === 'manual' ? T("Your rate is used for card payments, with the card fee on top. Cash uses the exchange house's rate below.") : T("Market: the mid-market rate, as Worldly shows it. Card payments add your bank's fee; cash uses the exchange house's rate below.")}</p>`}
@@ -815,7 +811,7 @@
     const route = cashRouteSeg(t), rows = cashRows(t);
     return `${route ? `<div class="route-wrap">${route}</div>` : ''}
       <div class="card list">${rows}
-        <button class="row" data-act="open" data-dlg="fees" data-pay="cash">${icon('info', { cls: 'lead' })}<div class="words"><div class="name">${T('How cash and card compare')}</div><div class="detail">${T("Today's rate for 1 {cur} each way", { cur: esc(t.currency) })}</div></div>${icon('chevron', { cls: 'chev' })}</button></div>
+        <button class="row" data-act="open" data-dlg="fees">${icon('info', { cls: 'lead' })}<div class="words"><div class="name">${T('How cash and card compare')}</div><div class="detail">${T("Today's rate for 1 {cur} each way", { cur: esc(t.currency) })}</div></div>${icon('chevron', { cls: 'chev' })}</button></div>
       <p class="hint">${route ? T('How you get cash for {name}. ', { name: esc(t.name) }) : ''}${cashNote(t)}</p>`;
   }
 
@@ -1044,26 +1040,15 @@
         const compare = known ? `
           <div class="estimates">
             ${exRow(T('Market rate'), T('The mid-market rate') + (t.rateMode === 'manual' ? T(' (your own)') : ''), mkt, false)}
-            ${exRow(T('By card'), T('+{pct} card fee', { pct: pctText(card) }), mkt * (1 + card), d.pay === 'card')}
-            ${exRow(c.route === 'usd' ? T('In cash, via dollars') : T('In cash'), c.set ? overMarket(c.rate, mkt) : T('At the market rate until you type yours'), c.rate, d.pay === 'cash')}
+            ${exRow(T('By card'), T('+{pct} card fee', { pct: pctText(card) }), mkt * (1 + card), false)}
+            ${exRow(c.route === 'usd' ? T('In cash, via dollars') : T('In cash'), c.set ? overMarket(c.rate, mkt) : T('At the market rate until you type yours'), c.rate, true)}
           </div>
           <p class="dnote">${T('What 1 {cur} costs you each way, today.', { cur })}</p>` : '';
-        if (d.pay === 'card') {
-          return { title: T('Card fee'), sub: T('What paying by card abroad costs'), body: `
-            <div class="explain"><div class="ex on"><span class="lbl">${icon('card')}${T('Card fee')}</span>
-              <p>${T('Paying by card abroad, your bank converts at about the market rate and adds its foreign transaction fee, usually 1–3% (some cards charge nothing). If a shop or ATM offers to charge you in your own currency, say no: their rate is usually worse.')}</p></div></div>
-            ${compare}
-            <p class="dnote">${T("Set your bank's fee on the Settings page. It only applies to card payments in {cur}; payments in {home} cost nothing extra.", { cur: foreign ? cur : T('another currency'), home: esc(h) })}</p>
-            <div class="actions">${closeBtn()}</div>` };
-        }
-        const route = cashRouteSeg(t);
         return { title: T('Cash rate'), sub: foreign ? T('What {cur} in cash costs you', { cur }) : T('What cash costs you'), body: `
           <div class="explain"><div class="ex on"><span class="lbl">${icon('cash')}${c.route === 'usd' ? T('Dollars, changed there') : T("The exchange house's rate")}</span>
             <p>${c.route === 'usd'
               ? T('You buy dollars at home and change them into {cur} there. Type what a dollar costs at home and how many {cur} it gets you there (the "buy" rate for dollars on their board).', { cur })
               : T('Exchange houses sell cash for a little more than the market rate and keep the difference. Type the rate on their board (the "sell" rate{for}), and every section paid in cash uses it.', { for: foreign ? T(' for {cur}', { cur }) : '' })}</p></div></div>
-          ${route ? `<div class="route-wrap">${route}</div>` : ''}
-          ${foreign ? `<div class="estimates rates-in">${cashRows(t)}</div>` : ''}
           ${compare}
           <div class="actions">${closeBtn()}</div>` };
       }
@@ -1507,7 +1492,7 @@
         if (dlg === 'currency') return openDialog({ type: 'currency', for: el.dataset.for, focus: '.search' }, el);
         if (dlg === 'trip') return openDialog({ type: 'trip' }, el);
         if (dlg === 'flight') return openDialog({ type: 'flight', sec: 'flights' }, el);
-        if (dlg === 'fees') return openDialog({ type: 'fees', pay: el.dataset.pay }, el);
+        if (dlg === 'fees') return openDialog({ type: 'fees' }, el);
         return openDialog({ type: dlg, sec: el.dataset.sec, id: el.dataset.id }, el);
       }
       case 'view':

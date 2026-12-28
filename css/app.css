@@ -489,7 +489,6 @@ button.row:active { background: var(--press); }
 .explain .lbl .icon { width: 15px; height: 15px; color: var(--soft); }
 .explain p { margin: 0; font: 400 14px/1.5 var(--font); color: var(--soft); }
 .route-wrap { margin: 0 0 var(--block); }
-.layer .route-wrap { margin: 12px 0 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .actions .btn { flex: 1 1 auto; }
 .actions .btn.round { flex: none; }
