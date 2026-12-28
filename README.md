@@ -2,7 +2,7 @@
 
 Plan what a trip will cost before you go: flights, stays, food, getting around, experiences and insurance. Each section
 says whether you pay in your own currency or theirs, by card or in cash. The total shows in either currency, for the
-whole group, a person or a day. It is built on the **Trip** tab of `Finance_Book_2.xlsx`, in Nova's deep taupe, ecru and burnt sienna
+whole group, a person or a day. It is built on the **Trip** tab of `Finance_Book_2.xlsx`, in Nova's deep navy, ecru and ochre
 with the car's lights in its motion.
 
 ## Run it
@@ -282,27 +282,26 @@ you will normally see. The Android app gets Wise's live rate.
 
 ## Look and motion
 
-Nova's colours, 60 / 30 / 10, muted and earthy. The ground is dark (60%): the page a deep taupe let down almost to black
-(`#0F0C0B`), its cards and buttons a step or two up from it. Ecru is its opposite (30%, with the open section's colour), for words and
+Nova's colours, 60 / 30 / 10, muted and earthy. The ground is dark (60%): the page a deep navy let down almost to black
+(`#040913`), its cards and buttons a step or two up from it. Ecru is its opposite (30%, with the open section's colour), for words and
 figures only: no card, bar or button is filled with it. The tab bar is the cards' colour, and a switch's chosen cell a
-warm grey (`#49413E`). Burnt sienna (`#8B5333`) is the accent (10% at most): the
-chosen cell of a strip and the floating button; its lighter step, clay (`#C18B68`), draws lines and words on black, such
-as what went over its budget. It is never a section's colour.
+lighter navy (`#363E4A`). Ochre (`#745D2B`) is the accent (10% at most): the
+chosen cell of a strip and the floating button; its lighter step, `#AF9967`, draws lines and words on navy. What went over its budget is in clay (`#C18B68`). It is never a section's colour.
 
 No page has a title: its main card comes first, on a picture that runs corner to corner from the top of the screen, under
-the phone's clock (`assets/ground.webp`, the same one as Budgetwise's). The switch of trips and the round buttons stand
+the phone's clock (`assets/ground.webp`: first light on the curve of the earth, from a plane's window; `tools/ground.py` draws it). The switch of trips and the round buttons stand
 on the picture's foot, half on it and half on the page's solid ground, which rounds up over it; on Trips and Rates one
 long button does. The picture goes up 20 px for every 100 the page does, as Koma's, and stays put with "reduce motion"
 on. Everything after that is on solid ground.
 
 Corners are 12 px, 6 inside a card and never under 4; buttons are round (a disc for an icon, a pill for words) and the
-bars' parts square. Nothing has a frame: what you can tap sits on a lighter ground (`#241F1D`), what is held on a lighter one
-still (`#37302D`); the open trip's card is a step lighter than the others. A box you type in lightens while you type.
+bars' parts square. Nothing has a frame: what you can tap sits on a lighter ground (`#141B26`), what is held on a lighter one
+still (`#252D38`); the open trip's card is a step lighter than the others. A box you type in lightens while you type.
 
 Each section has one family of colour, on every bar and on its own total: flights navy, stays sand, food olive, getting
 around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has a sweep of light from the top
 right, the same shape in every section, only its colours change; `tools/glow.py` draws it from the scales
-(`assets/glow/`). Bars stay in their cards, never on the picture. The thick ones, 24 px, are lit from the foot in each part's own colour and go
+(`assets/glow/`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
 dark toward the top, where a thin line ends them; the thin ones that show progress are flat. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 
@@ -316,7 +315,7 @@ twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
   The trip's total alone is bold, the one figure the whole plan adds up to. The currency beside one is quiet,
   in the labels' grey, and each sits close under its label.
 - **Switches** and the strips of trips and sections: every cell on one ground, the chosen one filled, its word ecru at the
-  same weight: warm grey in a switch, burnt sienna in a strip, the lit frame sliding from one cell to the
+  same weight: lighter navy in a switch, ochre in a strip, the lit frame sliding from one cell to the
   next. Every one is 44 px tall in 14 px type, and a switch whose words would wrap closes up its letters. Tap a word or
   swipe across.
 - **Spacing:** one rhythm down every page: 8 px under the phone's clock, 16 px between any two blocks (a strip, a card, the
@@ -330,7 +329,7 @@ twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 The motion (`js/motion.js`) follows the car's lights. At start-up the total counts up while the bar of where the
 money goes lights up from the left, part after part; on the summary, what one more day and one more person would add
 count up while the bar of before you go and while you're there lights up. Pages rise from the bottom while a light
-opens along the top and glides along the tab bar, in clay. A light runs once round a pressed round button, and bars
+opens along the top and glides along the tab bar, in ochre. A light runs once round a pressed round button, and bars
 light up from the left. Beside the lights, a page puts itself together: its small type lights up, a section's figure comes into focus as it counts, and its rows and trips arrive one after
 another; a dialog does the same, its button growing out from its centre, as the floating button does. A figure that
 changes where it stands (a person added, a cost typed) rolls from what it showed to what it shows. The strips have no

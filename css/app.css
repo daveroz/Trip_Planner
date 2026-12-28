@@ -1,5 +1,5 @@
 /*
- * The trip planner in Nova's look: 60 black, 30 ecru, 10 burnt sienna, square edges, round icon buttons, bold uppercase
+ * The trip planner in Nova's look: 60 deep navy, 30 ecru, 10 ochre, one round corner, round icon buttons, bold uppercase
  * titles. Muted, earthy colours, from the twelve families below, stand for the trip's sections only: on the bars and on
  * the open section's total.
  * Motion (start-up, page changes, switches, rings, charts) lives in js/motion.js.
@@ -33,14 +33,14 @@
   --heather-100: #EEE9F1; --heather-200: #D8D1DE; --heather-300: #BDB3C6; --heather-400: #A296AD; --heather-500: #847790; --heather-600: #665B72; --heather-700: #483F51; --heather-800: #2E2935; --heather-900: #1B1820;
   --plum-100: #F3E8EC; --plum-200: #E2CED6; --plum-300: #CAAFBA; --plum-400: #B1919F; --plum-500: #947282; --plum-600: #755665; --plum-700: #533B47; --plum-800: #36262E; --plum-900: #20161B;
   --ecru: #E9E0D0;
-  /* 60: deep taupe, let down almost to black: the page, its cards and buttons a step or two up from it. No frames: what can be
+  /* 60: deep navy, let down almost to black: the page, its cards and buttons a step or two up from it. No frames: what can be
      tapped sits a step up, a box to type in one more, what's held lighter still */
-  --bg: #0F0C0B; --card: #1A1513; --ground: #241F1D; --press: #241F1D; --raised: #2A2421; --chosen: #37302D; --picked: #49413E;
-  --div: #2C2624; --edge: #37302D; --track: #393230; --ring: #635C5A;
+  --bg: #040913; --card: #0B121C; --ground: #141B26; --press: #141B26; --raised: #19212C; --chosen: #252D38; --picked: #363E4A;
+  --div: #1B232E; --edge: #252D38; --track: #272F3A; --ring: #505865;
   /* 30: ecru and its quieter steps, for words and figures only, never a fill */
   --ink: var(--ecru); --soft: #BDB6A9; --label: #9C958A; --tick: #7F796F;
-  /* 10: burnt sienna filled; clay, its lighter step, for lines and words on black. Never a section's colour */
-  --accent: var(--rust-400); --fill: var(--rust-600); --on-accent: var(--ecru);
+  /* 10: ochre filled; its lighter step for lines and words on navy. Never a section's colour */
+  --accent: var(--ochre-400); --fill: var(--ochre-600); --on-accent: var(--ecru);
   --ok: var(--olive-400); --warn: var(--rust-400);
   /* one colour a section, in planning order (js/data.js LAMPS) */
   --cat-0: var(--navy-400); --cat-1: var(--sand-600); --cat-2: var(--olive-400); --cat-3: var(--spruce-600); --cat-4: var(--plum-300); --cat-5: var(--stone-500);
@@ -80,7 +80,7 @@ h1, h2, p { margin: 0; }
 .col.side { display: none; }
 .page { position: relative; padding: calc(var(--inset-top) + var(--under)) var(--page) calc(var(--tabbar) + var(--inset-bottom) + 96px); }
 .page-shade { position: fixed; left: 0; right: 0; top: 0; height: calc(var(--inset-top) + 14px); z-index: 5; pointer-events: none;
-  background: linear-gradient(180deg, rgb(15 12 11 / 0.94), rgb(15 12 11 / 0.6) 60%, transparent); opacity: 0; transition: opacity 0.2s; }
+  background: linear-gradient(180deg, rgb(4 9 19 / 0.94), rgb(4 9 19 / 0.6) 60%, transparent); opacity: 0; transition: opacity 0.2s; }
 .scrolled .page-shade { opacity: 1; } /* only once words pass under the clock: at rest the picture runs to the top edge */
 .page-fade { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--tabbar) + var(--inset-bottom) + 40px); z-index: 5; pointer-events: none;
   background: linear-gradient(180deg, transparent, var(--bg) 40px); }
@@ -111,10 +111,10 @@ h1, h2, p { margin: 0; }
 .last-say { margin-top: 6px; overflow-wrap: anywhere; }
 .last-say .icon { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; color: var(--warn); }
 .stage > .btn.seam { display: flex; width: 100%; margin-bottom: var(--block); }
-.stage > .btn.seam:disabled { opacity: 1; background: var(--rust-800); color: var(--soft); } /* solid: the edge runs behind it */
+.stage > .btn.seam:disabled { opacity: 1; background: var(--ochre-800); color: var(--soft); } /* solid: the edge runs behind it */
 /* the light that opens along the top when the page changes (js/motion.js) */
 .nav-sweep { position: fixed; left: 0; right: 0; top: 0; height: 1px; z-index: 8; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgb(193 139 104 / 0), var(--accent) 35%, var(--accent) 65%, rgb(193 139 104 / 0)); }
+  background: linear-gradient(90deg, rgb(175 153 103 / 0), var(--accent) 35%, var(--accent) 65%, rgb(175 153 103 / 0)); }
 
 @media (min-width: 720px) {
   .shell, .tabbar, .page-shade, .page-fade, #pill-slot, .layer { zoom: 1.18; }
@@ -164,7 +164,7 @@ h1, h2, p { margin: 0; }
 
 /* ------------------------------------------------------------------ buttons */
 /* no frames: a button sits on the switch's ground , lighter while held; the one that does the thing is
-   filled in burnt sienna. Round icon buttons are discs on the same ground; pressed, a light runs once round the edge (js/motion.js) */
+   filled in ochre. Round icon buttons are discs on the same ground; pressed, a light runs once round the edge (js/motion.js) */
 /* every button with words is a pill, the shape of the floating New trip: its ends half its height round (22 at
    44). Only the shape: its ground, its ink and its type are its own. Switches, strips, tiles and boxes stay square */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 18px;
@@ -172,11 +172,11 @@ h1, h2, p { margin: 0; }
   font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; transition: background-color 360ms ease; }
 .btn:active { background: var(--chosen); transition: none; }
 .btn.lit { background: var(--fill); color: var(--on-accent); }
-.btn.lit:active { background: var(--rust-700); }
+.btn.lit:active { background: var(--ochre-700); }
 .btn .icon { width: 17px; height: 17px; }
 .btn.round { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; flex: none; }
 .btn.round::after { content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: 0; pointer-events: none;
-  background: conic-gradient(rgb(193 139 104 / 0) 0deg, var(--accent) 60deg, rgb(193 139 104 / 0) 110deg);
+  background: conic-gradient(rgb(175 153 103 / 0) 0deg, var(--accent) 60deg, rgb(175 153 103 / 0) 110deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
           mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); }
 .btn.round .icon { width: 16px; height: 16px; }
@@ -198,7 +198,7 @@ h1, h2, p { margin: 0; }
 /* ------------------------------------------------------------------ the switch, after the car's mode selector */
 /* one track on the ground; the chosen word stands on a lighter piece that slides to the next choice (--n cells, standing at
    --k). Tap a word or swipe across. Words read as sentences, at one weight chosen or not. A page's own switch (.lead: the
-   trip, the section) has its piece filled in burnt sienna */
+   trip, the section) has its piece filled in ochre */
 .seg, .strip { position: relative; display: flex; height: 44px; padding: 4px; background: var(--ground); user-select: none; -webkit-user-select: none; }
 .seg { touch-action: pan-y; }
 .seg button, .chip { position: relative; border: 0; background: none; color: var(--label); font: 500 14px/1.15 var(--font); transition: color 320ms ease, background-color 320ms ease; }
@@ -246,7 +246,7 @@ button.tt-swap { display: flex; align-items: center; gap: 6px; min-height: 44px;
 button.tt-swap .icon { width: 14px; height: 14px; }
 /* a bar in parts: each lit from its foot in its own colour, dark toward the top, where a thin line ends it (lit() in
    js/app.js) */
-:is(.tt-bar, .sp-bar, .ex-bar) { height: 24px; display: flex; gap: 2px; }
+:is(.tt-bar, .sp-bar, .ex-bar) { height: 16px; display: flex; gap: 2px; }
 :is(.tt-bar, .sp-bar, .ex-bar) > .lit { background: linear-gradient(var(--line), var(--line)) top / 100% 1.5px no-repeat, linear-gradient(to top, var(--lit), var(--dark)); }
 .tt-bar { margin-top: 14px; }
 .tt-bar span { min-width: 3px; transform-origin: 0 50%; }
@@ -303,7 +303,7 @@ button.cur-row:active { background: var(--press); }
 .stage + .sec-head { padding-top: calc(32px - var(--block)); } /* under a page's top, which has its own space */
 
 /* ------------------------------------------------------------------ the sections, one open at a time */
-/* the six side by side, a switch like the others (44 px, the open one's cell burnt sienna): each its icon and its share of
+/* the six side by side, a switch like the others (44 px, the open one's cell ochre): each its icon and its share of
    the trip on one line */
 .seg.secs { margin: var(--block) 0; }
 .seg.secs button { gap: 4px; padding: 0 1px; font: 500 12px/1 var(--fig); }
@@ -447,7 +447,7 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 
 /* ------------------------------------------------------------------ inputs */
 /* a box to type in: no frame and no line, a ground a step lighter than a button's; while typing in it the ground
-   lightens and the caret is clay */
+   lightens and the caret is ochre */
 .well { display: block; width: 100%; min-height: 48px; padding: 12px 14px; border: 0; outline: none;
   background: var(--raised); color: var(--ink); font: 400 16px/1.4 var(--font);
   transition: background-color 360ms ease; }
@@ -526,7 +526,7 @@ button.st-explain:focus-visible { outline: 1.5px solid var(--accent); outline-of
 .tabbar button .icon { width: 22px; height: 22px; }
 .tabbar button[aria-selected='true'] { color: var(--accent); font-weight: 700; }
 .tabbar .glide { position: absolute; top: -1px; left: 0; width: 20%; height: 2px; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgb(193 139 104 / 0), var(--accent) 30%, var(--accent) 70%, rgb(193 139 104 / 0)); }
+  background: linear-gradient(90deg, rgb(175 153 103 / 0), var(--accent) 30%, var(--accent) 70%, rgb(175 153 103 / 0)); }
 @media (min-width: 1180px) { .tabbar .glide { width: 25%; } }
 
 @media (prefers-reduced-motion: reduce) {

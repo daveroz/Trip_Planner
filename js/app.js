@@ -1,5 +1,5 @@
 /*
- * The trip planner: five pages in Nova's look (black, ecru and burnt sienna, square edges, round icon buttons,
+ * The trip planner: five pages in Nova's look (deep navy, ecru and ochre, one round corner, round icon buttons,
  * the car's lights in its motion), drawn from the trip's state on every change and patched into place (js/morph.js).
  * Motion lives in js/motion.js and runs on the Web Animations API, so a redraw never cuts it short.
  *
@@ -138,8 +138,8 @@
 
   // ---------------------------------------------------------------- the plan
   /*
-   * The saved trips on one switch (more than three: the same track, scrolling sideways), the open one filled in burnt
-   * sienna with a pencil: tapped, it opens the trip's own dialog (its name, a copy, deleting it).
+   * The saved trips on one switch (more than three: the same track, scrolling sideways), the open one filled in
+   * ochre with a pencil: tapped, it opens the trip's own dialog (its name, a copy, deleting it).
    */
   function tripBar() {
     const cur = S.active.id, few = S.trips.length <= 3;
