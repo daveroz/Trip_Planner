@@ -2,11 +2,12 @@
  * The app's light, alive. Behind the top of every page it is ink in a real fluid (a small simulation of one, on the
  * graphics chip): arcs, gold at a crisp edge and an ember inside, and long sweeps come in from the right, each of a size, a
  * height and at a distance picked by chance, and a current takes them to the left while the fluid's own eddies, stirred
- * by chance too, bend and fold them. So it never repeats. The light on the open section's total stays where it is. Over
+ * by chance too, bend and fold them. So it never repeats. On the open section's total two soft
+ * swirls in its colour sway where they are, quieter behind the words. Over
  * both the grain lives, as a film's does: new grains all the time, each fading into the next, so it shimmers and never
  * flickers.
  * Each starts from its still picture (assets/ground.webp and veil-*.webp, drawn by tools/light.py with the same figures);
- * assets/ramp.png holds their colours, assets/veil.png the total's sweep. All is drawn with WebGL, 30 times a second, and
+ * assets/ramp.png holds their colours. All is drawn with WebGL, 30 times a second, and
  * only while it can be seen: not in the background, not scrolled away, not under a dialog. Where the phone can't, or its
  * animations are off, the still pictures (css/app.css) are there instead.
  */
@@ -28,12 +29,23 @@
       return vec4(c + g * (.009 + .046 * smoothstep(.05, .42, (c.r + c.g + c.b) / 3.)), 1.);
     }
 `;
-  // laid as css/app.css lays the still one (.pn-lead): a quarter wider than the card, from its top left
+  // two soft swirls over the whole card, swaying where they are; its units are 346 across and 101 down (tools/light.py's)
   const VEIL = FILM + `
-    uniform sampler2D sweep; uniform vec2 box; uniform float px;
+    uniform vec2 box; uniform float t;
+    float swirl(vec2 q, vec4 a, vec4 s) { // from a.xy to a.zw, rising as an S; s: its peak, its soft edge, its longer melt, how far it curls
+      float u = (q.x - a.x) / (a.z - a.x), k = clamp(u, 0., 1.), lean = ((a.w - a.y) * 6. * k * (1. - k) + 6.2832 * s.w * cos(6.2832 * k)) / (a.z - a.x);
+      float d = (q.y - mix(a.y, a.w, k * k * (3. - 2. * k)) - s.w * sin(6.2832 * k)) / sqrt(1. + lean * lean);
+      float on = smoothstep(-.05, .35, u) * (1. - smoothstep(.7, 1.08, u)), w = 1. + .8 * (1. - on);
+      return s.x * on * exp(-pow(abs(d) / ((d > 0. ? s.y : s.z) * w), d > 0. ? 1.7 : 1.4));
+    }
     void main() {
-      vec2 at = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y);
-      gl_FragColor = film(texture2D(sweep, at / px / vec2(max(box.x / px * 1.25, 436.), max(box.y / px, 220.))).r, at, 1.);
+      vec2 at = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y), q = at * 346. / box.x; q.y *= 101. / (box.y * 346. / box.x);
+      vec2 a = q + vec2(12. * sin(t * .31 + q.y * .02), 7. * sin(t * .43 + q.x * .013) + 3. * sin(t * .29 - q.x * .021));
+      vec2 b = q + vec2(12. * sin(t * .27 + 2. - q.y * .02), 7. * sin(t * .37 + 1.7 + q.x * .012) + 3. * sin(t * .33 + q.x * .023));
+      float v = 0.;
+      v = max(swirl(a, vec4(20., -10., 450., 66.), vec4(.61, 24., 42., -20.)), swirl(b, vec4(-110., 34., 330., 112.), vec4(.58, 23., 42., 18.)));
+      v *= mix(.68, 1., smoothstep(215., 320., q.x)) * (1. - .4 * smoothstep(58., 78., q.y)); // quieter behind the words and the bar
+      gl_FragColor = film(v, at, 1.);
     }`;
 
   /*
@@ -155,15 +167,15 @@
     return { program, texture, image };
   }
 
-  /** The total's light: it stays, and only its grain lives. */
-  function veil(gl, [ramp, sweep]) {
-    const { program, image } = tools(gl), show = program(VEIL), r = image(ramp), s = image(sweep);
+  /** The total's light, in its section's colours. */
+  function veil(gl, [ramp]) {
+    const { program, image } = tools(gl), show = program(VEIL), r = image(ramp);
     let row = 1;
     return {
       /** Takes the colours of the section it lies on (--light, css/app.css); whether they are new. */
       wear(home) { const was = row; row = +getComputedStyle(home).getPropertyValue('--light') || 1; return row !== was; },
       step() {},
-      draw: (clock, box, px) => show({ ramp: r, row, sweep: s, box, px, grain: clock / 1000 * GRAIN }),
+      draw: (clock, box) => show({ ramp: r, row, box, t: clock / 1000, grain: clock / 1000 * GRAIN }),
     };
   }
 
@@ -263,7 +275,7 @@
       if (canvas) canvas.remove();
       if (sizes) { sizes.disconnect(); looking.disconnect(); }
     }
-    const draw = () => art.draw(clock, [canvas.width, canvas.height], px);
+    const draw = () => art.draw(clock, [canvas.width, canvas.height]);
     function size() {
       if (off || !home || !home.clientWidth) return;
       px = Math.min(root.devicePixelRatio || 1, 3);
@@ -299,7 +311,7 @@
 
   const pictures = [
     picture('.page:not([hidden]) > .stage > .scene > i', fluid, ['assets/ramp.png']),
-    picture('.page:not([hidden]) .pn-lead > .veil', veil, ['assets/ramp.png', 'assets/veil.png']),
+    picture('.page:not([hidden]) .pn-lead > .veil', veil, ['assets/ramp.png']),
   ];
   const go = () => pictures.forEach((x) => x.go());
   /** Puts the living pictures on the page that shows (they go with you from tab to tab), and starts or rests them; to

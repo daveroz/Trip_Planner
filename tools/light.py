@@ -1,15 +1,14 @@
-"""Draws the app's light, in one language: grainy, big and soft shapes out of near black, cut off by the edges, crisp on one
-side and melting on the other.
+"""Draws the app's light, in one language: grainy, big and soft shapes out of near black, cut off by the edges: behind the page crisp
+on one side and melting on the other, on a total soft on both.
 
     python3 tools/light.py            (needs numpy and Pillow)
 
     assets/ground.webp   behind the top of every page: a sweep over it and an arc at its foot
     assets/ramp.png      the orders of colour, a row each (the page's, then the sections'), for js/light.js, which draws the same moving
-    assets/veil-*.webp   on a section's total: one sweep out of its top right corner, in the section's colour in the trip's bar
-    assets/veil.png      the same sweep as plain figures, for js/light.js, which gives it its living grain
+    assets/veil-*.webp   on a section's total: two soft swirls over the whole card, in the section's colour in the trip's bar
 
 The rules: most of it stays near black; the colours keep one order, as heat has; the grain is strongest midway and faint in the
-dark. On the total the words' side is dark, so its heading and figure read."""
+dark. On the total the light is quieter behind the words, so they read."""
 import os
 
 import numpy as np
@@ -49,42 +48,6 @@ def tone(name):
     return [HEAT[0]] + [(p, c) for (p, _), c in zip(HEAT[1:], TONES[name])]
 
 
-def curve(points, n=260):
-    p = np.array(points, float)
-    p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
-    out = []
-    for i in range(1, len(p) - 2):
-        t = np.linspace(0, 1, n // (len(p) - 3), endpoint=False)[:, None]
-        a, b, c, d = p[i - 1:i + 3]
-        out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3))
-    return np.vstack(out)
-
-
-def ribbon(w, h, points, crisp, soft, p):
-    """Light along a line of points (x, y, strength), a figure a unit: crisp under it, a long melt over it; where it
-    weakens it blurs, never to a tip."""
-    y, x = np.mgrid[0:h, 0:w] + .5
-    q = curve(points)
-    d2 = (x[..., None] - q[:, 0]) ** 2 + (y[..., None] - q[:, 1]) ** 2
-    i = d2.argmin(-1)
-    d = np.sqrt(d2.min(-1))
-    tx, ty = np.gradient(q[:, 0]), np.gradient(q[:, 1])
-    side = ((x - q[i, 0]) * ty[i] - (y - q[i, 1]) * tx[i]) / np.hypot(tx, ty)[i]
-    g = np.clip(q[i, 2], 0, 1)
-    k = 1 / (1 + np.exp(np.clip(-side / 2.5, -30, 30)))
-    a = g * ((1 - k) * np.exp(-(d / (crisp * (1 + 1.3 * (1 - g)))) ** 2) + k * np.exp(-(d / (soft * (.55 + .45 * g))) ** p))
-    a = np.pad(a, 20, 'edge')
-    blur = np.exp(-.5 * (np.arange(-9, 10) / 2.2) ** 2)
-    blur /= blur.sum()
-    for axis in (0, 1):
-        a = np.apply_along_axis(lambda r: np.convolve(r, blur, 'same'), axis, a)
-    return a[20:-20, 20:-20]
-
-
-def big(a, w, h):
-    return np.array(Image.fromarray(a.astype(np.float32)).resize((w * K, h * K), Image.BICUBIC))
-
-
 def save(name, rgb):
     lum = rgb.mean(-1)
     grain = (.010 + .052 * ease(lum, .05, .42) * (1 - .45 * ease(lum, .6, .95)))[..., None]
@@ -122,15 +85,24 @@ def ground():
     save('ground.webp', ramp(v, HEAT) * (.66 + .34 * ease(y, 14, 50))[..., None])           # quieter behind the clock
 
 
+def swirl(x, y, x0, y0, x1, y1, peak, soft, melt, curl):
+    """A soft swirl from (x0, y0) to (x1, y1), an S that curls by `curl`: softly ended under it, melting longer over it."""
+    u = (x - x0) / (x1 - x0)
+    k = np.clip(u, 0, 1)
+    lean = ((y1 - y0) * 6 * k * (1 - k) + 2 * np.pi * curl * np.cos(2 * np.pi * k)) / (x1 - x0)
+    d = (y - (y0 + (y1 - y0) * k * k * (3 - 2 * k)) - curl * np.sin(2 * np.pi * k)) / np.sqrt(1 + lean ** 2)
+    on = ease(u, -.05, .35) * (1 - ease(u, .7, 1.08))
+    w = 1 + .8 * (1 - on)
+    return peak * on * np.where(d > 0, np.exp(-(np.abs(d) / (soft * w)) ** 1.7), np.exp(-(np.abs(d) / (melt * w)) ** 1.4))
+
+
 def veil():
-    w, h, card, wide, tall = 436, 220, 349, 1.35, 1.02     # a quarter wider than the card, which shows 0 to 349 and about 0 to 101 down
-    y, x = np.mgrid[0:h * K, 0:w * K] / K
-    points = [(190, 66, 0), (240, 70, .4), (290, 58, .9), (326, 34, 1), (352, 6, 1), (376, -20, 1)]
-    light = .68 * big(ribbon(w, h, [(card - (card - a) * wide, b * tall, s) for a, b, s in points], 10, 48, 1.3), w, h)
-    haze = .36 * np.exp(-((x - card + 9 * wide) / (90 * wide)) ** 2 - ((y - 30 * tall) / (60 * tall)) ** 2)
-    haze = haze * ease(x, card - 149 * wide, card - 64 * wide)
-    v = np.maximum(light, haze) * (1 - .6 * ease(y, 64, 84))                                          # quieter behind the bar
-    Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)).resize((w * 2, h * 2), Image.LANCZOS).save(os.path.join(OUT, 'veil.png'), optimize=True)
+    """Where js/light.js starts from, at its t = 0."""
+    w, h = 346, 101
+    y, x = (np.mgrid[0:h * K, 0:w * K] + .5) / K
+    one = swirl(x + 12 * np.sin(y * .02), y + 7 * np.sin(x * .013) + 3 * np.sin(-x * .021), 20, -10, 450, 66, .61, 24, 42, -20)
+    two = swirl(x + 12 * np.sin(2 - y * .02), y + 7 * np.sin(1.7 + x * .012) + 3 * np.sin(x * .023), -110, 34, 330, 112, .58, 23, 42, 18)
+    v = np.maximum(one, two) * (.68 + .32 * ease(x, 215, 320)) * (1 - .4 * ease(y, 58, 78))   # quieter behind the words and the bar
     for t in TONES:
         save(f'veil-{t}.webp', ramp(v, tone(t)))
 

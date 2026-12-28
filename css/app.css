@@ -144,13 +144,12 @@ h1, h2, p { margin: 0; }
 .fig { font-family: var(--fig); font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
 
 /* ------------------------------------------------------------------ the totals */
-/* the open section's total wears the section's colour in the trip's bar, in words of ecru: one soft sweep of light out of
-   the top right corner, with a film's grain (assets/veil-*.webp, drawn by tools/light.py; --light is its row in
-   assets/ramp.png); the words' side stays near black, and the picture is a quarter wider than the card, so the longest
-   heading ends before the light. Its bar, and the thin ones under its costs, are in the same family */
+/* the open section's total wears the section's colour in the trip's bar, in words of ecru: two soft swirls of light over
+   the whole card, with a film's grain (assets/veil-*.webp, drawn by tools/light.py; --light is its row in
+   assets/ramp.png); they are quieter behind the words and the bar. Its bar, and the thin ones under its costs, are in the same family */
 .pn-lead { --ink: var(--ecru); --warn: var(--ecru); --accent: var(--ecru); --card: #050911; --soft: var(--ecru); --label: var(--ecru);
-  position: relative; isolation: isolate; padding: 14px 16px; color: var(--ink); background: var(--card) var(--veil) left top / max(125%, 436px) max(100%, 220px) no-repeat; }
-.pn-lead > .veil { position: absolute; inset: 0; z-index: -1; overflow: hidden; } /* the same light, its grain living (js/light.js) */
+  position: relative; isolation: isolate; padding: 14px 16px; color: var(--ink); background: var(--card) var(--veil) left top / 100% 100% no-repeat; }
+.pn-lead > .veil { position: absolute; inset: 0; z-index: -1; overflow: hidden; } /* the same light, alive (js/light.js) */
 .veil canvas { display: block; width: 100%; height: 100%; }
 .tone-flights { --light: 1; --veil: url('../assets/veil-flights.webp'); --bar: var(--navy-400); }
 .tone-stays { --light: 2; --veil: url('../assets/veil-stays.webp'); --bar: var(--sand-400); }
