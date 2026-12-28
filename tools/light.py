@@ -4,8 +4,8 @@ side and melting on the other.
     python3 tools/light.py            (needs numpy and Pillow)
 
     assets/ground.webp   behind the top of every page: a sweep over it and an arc at its foot
-    assets/ramp.png      their order of colour, for js/light.js, which draws the same picture moving
-    assets/veil.webp     on a section's total: one sweep out of its top right corner, in the same colours
+    assets/ramp.png      the orders of colour, a row each (the page's, then the sections'), for js/light.js, which draws the same moving
+    assets/veil-*.webp   on a section's total: one sweep out of its top right corner, in the section's colour in the trip's bar
     assets/veil.png      the same sweep as plain figures, for js/light.js, which gives it its living grain
 
 The rules: most of it stays near black; the colours keep one order, as heat has; the grain is strongest midway and faint in the
@@ -18,6 +18,15 @@ from PIL import Image
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets')
 K = 3                        # pixels to each of a picture's units (a phone's px)
 HEAT = [(0, '#050911'), (.18, '#0C1A28'), (.34, '#1E4048'), (.50, '#4A7F86'), (.62, '#CDBF94'), (.75, '#C08F3C'), (.90, '#7A431C'), (1, '#1C0F0C')]
+# the sections, each in its colour in the trip's bar (css/app.css, --cat-0 to 5) at .75, where the ground has its gold; around it
+# its family's steps, from the same near black through a rim one step lighter and back into the dark. css/app.css numbers them as here (--light)
+TONES = dict(
+    flights=['#151C28', '#1D293B', '#45566D', '#AAB9CD', '#8E9DB2', '#263247', '#151C28'],       # navy
+    stays=['#1F180F', '#322A1E', '#4E4130', '#8D7A61', '#6F5D44', '#322A1E', '#1F180F'],         # sand
+    food=['#1A1A10', '#303126', '#625A49', '#BCB8A0', '#AAA58C', '#454638', '#1A1A10'],          # olive
+    transit=['#101C1C', '#1D2F2F', '#2F4949', '#618584', '#476767', '#1D2F2F', '#101C1C'],       # spruce
+    experiences=['#20161B', '#36262E', '#755665', '#E2CED6', '#CAAFBA', '#533B47', '#20161B'],   # plum
+    insurance=['#1B1916', '#2D2B26', '#57534B', '#A09B90', '#827D73', '#45423B', '#1B1916'])     # stone
 rng = np.random.default_rng(4)
 
 
@@ -34,6 +43,10 @@ def ramp(t, stops):
     cols = np.array([[int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)] for _, c in stops])
     return np.stack([np.interp(t, g, np.convolve(np.pad(np.interp(g, [p for p, _ in stops], cols[:, i]), 120, 'edge'), k, 'valid'))
                      for i in range(3)], -1)
+
+
+def tone(name):
+    return [HEAT[0]] + [(p, c) for (p, _), c in zip(HEAT[1:], TONES[name])]
 
 
 def curve(points, n=260):
@@ -101,7 +114,8 @@ def sweep(x, y, mid, long, low, high, peak):
 def ground():
     w, h = 390, 850
     line = np.linspace(0, 1, 256)
-    Image.fromarray((np.clip(ramp(line, HEAT), 0, 1)[None] * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, 'ramp.png'), optimize=True)
+    rows = np.stack([ramp(line, HEAT)] + [ramp(line, tone(t)) for t in TONES])
+    Image.fromarray((np.clip(rows, 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, 'ramp.png'), optimize=True)
     y, x = (np.mgrid[0:h * K, 0:w * K] + .5) / K
     v = np.maximum(sweep(x, y, 230, 640, 130, -20, .74), world(x, y, 470, 330, 170))
     v = np.maximum(v, .30 * np.exp(-((y - 150) / 170) ** 2))
@@ -117,7 +131,8 @@ def veil():
     haze = haze * ease(x, card - 149 * wide, card - 64 * wide)
     v = np.maximum(light, haze) * (1 - .6 * ease(y, 64, 84))                                          # quieter behind the bar
     Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)).resize((w * 2, h * 2), Image.LANCZOS).save(os.path.join(OUT, 'veil.png'), optimize=True)
-    save('veil.webp', ramp(v, HEAT))
+    for t in TONES:
+        save(f'veil-{t}.webp', ramp(v, tone(t)))
 
 
 ground()

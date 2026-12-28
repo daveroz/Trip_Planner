@@ -301,7 +301,7 @@ still (`#1F2630`); the open trip's card is a step lighter than the others. A box
 
 Each section has one family of colour, on every bar: flights navy, stays sand, food olive, getting
 around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has one soft sweep of light out of the
-top right corner, the same in every section, in the colours of the picture at the top; `tools/light.py` draws it (`assets/veil.webp`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
+top right corner, in the section's colour in the trip's bar; `tools/light.py` draws it (`assets/veil-*.webp`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
 dark toward the top, where a thin line ends them; the thin ones that show progress are flat. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 

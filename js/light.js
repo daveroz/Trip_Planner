@@ -5,7 +5,7 @@
  * by chance too, bend and fold them. So it never repeats. The light on the open section's total stays where it is. Over
  * both the grain lives, as a film's does: new grains all the time, each fading into the next, so it shimmers and never
  * flickers.
- * Each starts from its still picture (assets/ground.webp and veil.webp, drawn by tools/light.py with the same figures);
+ * Each starts from its still picture (assets/ground.webp and veil-*.webp, drawn by tools/light.py with the same figures);
  * assets/ramp.png holds their colours, assets/veil.png the total's sweep. All is drawn with WebGL, 30 times a second, and
  * only while it can be seen: not in the background, not scrolled away, not under a dialog. Where the phone can't, or its
  * animations are off, the still pictures (css/app.css) are there instead.
@@ -18,11 +18,11 @@
   const EVERY = 1000 / 30, RISE = 4000; // ms between two pictures; ms it takes to come up from still
   const VERTEX = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }';
   const FILM = `precision highp float;
-    uniform sampler2D ramp; uniform float grain;
+    uniform sampler2D ramp; uniform float grain, row; // row: whose colours, of the ramp's 7
     float hash(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
     float bell(vec2 p, float n) { return (hash(vec3(p, n)) + hash(vec3(p, n + 311.)) + hash(vec3(p, n + 623.)) - 1.5) * 2.; }
     vec4 film(float v, vec2 at, float dim) { // the light's colour, with its grain: strongest midway, faint in the dark
-      vec3 c = texture2D(ramp, vec2(v, .5)).rgb * dim;
+      vec3 c = texture2D(ramp, vec2(v, (row + .5) / 7.)).rgb * dim;
       float n = floor(grain), k = smoothstep(0., 1., grain - n);
       float g = mix(bell(at, mod(n, 300.)), bell(at, mod(n + 1., 300.)), k) / sqrt(k * k + (1. - k) * (1. - k));
       return vec4(c + g * (.009 + .046 * smoothstep(.05, .42, (c.r + c.g + c.b) / 3.)), 1.);
@@ -158,7 +158,13 @@
   /** The total's light: it stays, and only its grain lives. */
   function veil(gl, [ramp, sweep]) {
     const { program, image } = tools(gl), show = program(VEIL), r = image(ramp), s = image(sweep);
-    return { step() {}, draw: (clock, box, px) => show({ ramp: r, sweep: s, box, px, grain: clock / 1000 * GRAIN }) };
+    let row = 1;
+    return {
+      /** Takes the colours of the section it lies on (--light, css/app.css); whether they are new. */
+      wear(home) { const was = row; row = +getComputedStyle(home).getPropertyValue('--light') || 1; return row !== was; },
+      step() {},
+      draw: (clock, box, px) => show({ ramp: r, row, sweep: s, box, px, grain: clock / 1000 * GRAIN }),
+    };
   }
 
   /** The fluid and the light in it. */
@@ -232,7 +238,7 @@
       },
       draw(clock, box) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, box[0], box[1]);
-        run.show({ ramp: r, ink: ink.t, box, grain: clock / 1000 * GRAIN });
+        run.show({ ramp: r, row: 0, ink: ink.t, box, grain: clock / 1000 * GRAIN });
       },
     };
   }
@@ -279,12 +285,12 @@
       if (off || calm.matches) return;
       if (!asked) { asked = true; Promise.all(names.map(load)).then(start).catch(give); }
       if (!looking) return;
-      const to = document.querySelector(where);
+      const to = document.querySelector(where), other = to && art.wear && art.wear(to);
       if (to !== home) {
         sizes.disconnect(); looking.disconnect();
         home = to; seen = true;
         if (to) { to.appendChild(canvas); sizes.observe(to); looking.observe(to.parentNode); size(); }
-      }
+      } else if (other) draw();
       go();
     }
     const rest = () => { if (canvas) canvas.remove(); home = null; };
