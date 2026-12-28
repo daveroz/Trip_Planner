@@ -43,7 +43,7 @@ test('Spanish fills the blanks and counts with the right noun', () => {
   I.setLang('es');
   try {
     assert.strictEqual(I.T('Trip total'), 'Total del viaje');
-    assert.strictEqual(I.T('Paid in {cur}, no fees', { cur: 'EUR' }), 'Pagado en EUR, sin comisiones');
+    assert.strictEqual(I.T('Show totals in {cur}', { cur: 'EUR' }), 'Mostrar los totales en EUR');
     assert.strictEqual(I.n(1, 'night'), '1 noche');
     assert.strictEqual(I.n(3, 'night'), '3 noches');
     assert.strictEqual(I.n(2, 'person'), '2 personas');
@@ -54,7 +54,7 @@ test('Spanish fills the blanks and counts with the right noun', () => {
 test('English is the key and stays as written', () => {
   I.setLang('en');
   assert.strictEqual(I.T('Trip total'), 'Trip total');
-  assert.strictEqual(I.T('{amount} in cash at {rate}', { amount: '50 EUR', rate: '4,400 COP' }), '50 EUR in cash at 4,400 COP');
+  assert.strictEqual(I.T('{name} · {p} of the trip', { name: 'Flights', p: '33%' }), 'Flights · 33% of the trip');
   assert.strictEqual(I.n(1, 'person'), '1 person');
   assert.strictEqual(I.n(2, 'person'), '2 people');
   assert.strictEqual(I.currencyName('EUR', 'Euro'), 'Euro');

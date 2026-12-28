@@ -15,7 +15,7 @@
   const ES = {
     // pages and the tab bar
     'Trip planner': 'Planeador de viajes',
-    'Plan': 'Plan', 'Summary': 'Resumen', 'Trips': 'Viajes', 'Rates': 'Tasas', 'Pages': 'Páginas',
+    'Plan': 'Plan', 'Summary': 'Resumen', 'Settings': 'Ajustes', 'Pages': 'Páginas',
 
     // categories (js/data.js)
     'Flights': 'Vuelos', 'Stays': 'Alojamiento', 'Food & drink': 'Comida y bebida', 'Getting around': 'Transporte',
@@ -93,17 +93,12 @@
     '~ marks an estimate from typical airline and platform fees: tap it to put in the real price. Switching a section between {home} and {trip} converts its prices at the market rate, so only the fee changes.':
       '~ marca un estimado con tarifas típicas de aerolíneas y plataformas: tócalo para poner el precio real. Al cambiar una sección entre {home} y {trip}, sus precios se convierten a la tasa del mercado, así que solo cambia la comisión.',
     'Paid in {cur}': 'Pagado en {cur}', 'Card': 'Tarjeta', 'Cash': 'Efectivo', 'Add a cost': 'Agregar un gasto',
-    'No rate for {cur} yet': 'Aún no hay tasa para {cur}',
-    '{amount} in cash at {rate}': '{amount} en efectivo a {rate}',
-    '{amount} in cash at {rate}, via dollars': '{amount} en efectivo a {rate}, con dólares',
-    '{amount} in cash at the market rate': '{amount} en efectivo a la tasa del mercado',
-    '{amount} in cash at the market rate, via dollars': '{amount} en efectivo a la tasa del mercado, con dólares',
-    '{amount} + {pct}% card fee': '{amount} + {pct}% de comisión de tarjeta',
-    '{amount}, no fees': '{amount}, sin comisiones', 'Paid in {cur}, no fees': 'Pagado en {cur}, sin comisiones',
+   
+   
+   
     // the sections' strip and the open section
     'Sections': 'Secciones', '{name}, {p} of the trip': '{name}, {p} del viaje', '{name} · {p} of the trip': '{name} · {p} del viaje',
     'Estimate · {p}': 'Estimado · {p}',
-    'Set the cash rate': 'Poner la tasa del efectivo', 'What is the card fee?': '¿Qué es la comisión de tarjeta?',
     'Your own fees': 'Tus propias tarifas', 'Low cost': 'Bajo costo', 'Full service': 'Servicio completo',
     'long-haul': 'largo recorrido', 'short-haul': 'corto recorrido', 'round trip': 'ida y vuelta', 'one way': 'solo ida',
     ', {stops} each way': ', {stops} por trayecto', ', direct': ', directo',
@@ -267,10 +262,9 @@
     'Search currencies': 'Buscar monedas', 'No currency by that name.': 'No hay una moneda con ese nombre.',
     'Trip': 'Viaje', 'Name': 'Nombre', 'Where to?': '¿A dónde?', 'Duplicate': 'Duplicar', 'Delete': 'Eliminar',
     // the summary: what one more adds, the split, and the two lists
-    'What one more adds, and the money there': 'Lo que suma uno más, y el dinero allá', '{cur} · {what} in all': '{cur} · {what} en total',
+    'What one more adds, and the split': 'Lo que suma uno más, y el reparto', '{cur} · {what} in all': '{cur} · {what} en total',
     'Paid before you go {a}, spent there {b}': 'Pagado antes de viajar {a}, gastado allá {b}',
-    'Spending money there': 'Dinero para gastar allá', '{amount} a person a day': '{amount} por persona al día',
-    '{a} a day for {people} · {b} for {days}': '{a} al día para {people} · {b} en {days}', '{b} for {days}': '{b} en {days}',
+   
     'Before you go': 'Antes de viajar', "While you're there": 'Durante el viaje',
     'Card, in {cur} · no fees': 'Tarjeta, en {cur} · sin comisiones', 'Cash, in {cur} · no fees': 'Efectivo, en {cur} · sin comisiones',
     '{amount} a day': '{amount} al día', '{amount} a night': '{amount} por noche', '{amount} a person': '{amount} por persona',
@@ -289,8 +283,8 @@
     'What paying by card abroad costs': 'Lo que cuesta pagar con tarjeta afuera',
     'Paying by card abroad, your bank converts at about the market rate and adds its foreign transaction fee, usually 1–3% (some cards charge nothing). If a shop or ATM offers to charge you in your own currency, say no: their rate is usually worse.':
       'Al pagar con tarjeta afuera, tu banco convierte a más o menos la tasa del mercado y suma su comisión por transacciones en el exterior, por lo general 1–3% (algunas tarjetas no cobran nada). Si una tienda o un cajero te ofrece cobrarte en tu propia moneda, di que no: su tasa suele ser peor.',
-    "Set your bank's fee on the Rates page. It only applies to card payments in {cur}; payments in {home} cost nothing extra.":
-      'Pon la comisión de tu banco en la página Tasas. Solo aplica a los pagos con tarjeta en {cur}; los pagos en {home} no cuestan nada extra.',
+    "Set your bank's fee on the Settings page. It only applies to card payments in {cur}; payments in {home} cost nothing extra.":
+      'Pon la comisión de tu banco en la página Ajustes. Solo aplica a los pagos con tarjeta en {cur}; los pagos en {home} no cuestan nada extra.',
     'another currency': 'otra moneda', 'Cash rate': 'Tasa del efectivo', 'What {cur} in cash costs you': 'Lo que te cuestan los {cur} en efectivo',
     'What cash costs you': 'Lo que te cuesta el efectivo', 'Dollars, changed there': 'Dólares, cambiados allá',
     "The exchange house's rate": 'La tasa de la casa de cambio',
@@ -304,8 +298,8 @@
     'Second checked bag': 'Segunda maleta de bodega', 'Standard seat': 'Asiento estándar',
     'Refreshing': 'Actualizando', 'Refresh': 'Actualizar', 'Imported': 'Importado', '{trips} added to this device.': '{trips} agregados a este dispositivo.',
     "Couldn't import": 'No se pudo importar',
-    "That file isn't a trip backup. Save one on the Trips page and try it again.":
-      'Ese archivo no es una copia de seguridad de viajes. Guarda una en la página Viajes e inténtalo de nuevo.',
+    "That file isn't a trip backup. Save one on the Settings page and try it again.":
+      'Ese archivo no es una copia de seguridad de viajes. Guarda una en la página Ajustes e inténtalo de nuevo.',
 
     // Google Drive backups (the Android app)
     'A copy of every trip, with its people, days, currency and costs, goes to a Trip planner folder in your own Google Drive, as often as you choose. The trip planner has no server.':
@@ -343,13 +337,11 @@
     'Over budget': 'Sobre el presupuesto', 'Spent': 'Gastado', 'Paid': 'Pagado',
     '{p} of the budget': '{p} del presupuesto', 'Where the money went: {list}': 'A dónde fue el dinero: {list}',
     'Nothing paid yet': 'Nada pagado aún', 'Nothing planned yet': 'Aún no hay nada planeado',
-    'Nothing in the plan for it': 'No hay nada en el plan para esto',
     'Nothing paid yet: tap a section below, then a cost, to add what you paid':
       'Nada pagado aún: toca una sección abajo y luego un gasto para agregar lo que pagaste',
     '{name}, {p} of its budget spent': '{name}, {p} de su presupuesto gastado', '{name}, nothing planned': '{name}, nada planeado',
     '{name} · {p} of its budget': '{name} · {p} de su presupuesto', 'Paid in this section: {list}': 'Pagado en esta sección: {list}',
-    'Of a budget of {budget} · {amount} left': 'De un presupuesto de {budget} · quedan {amount}',
-    'Of a budget of {budget} · {amount} over': 'De un presupuesto de {budget} · {amount} de más',
+   
     'Budget {amount}': 'Presupuesto {amount}',
     '{amount} over': '{amount} de más', '{amount} left': 'quedan {amount}',
     'Flights, with seats and bags': 'Vuelos, con asientos y maletas', 'Lodging, all in': 'Alojamiento, todo incluido',
