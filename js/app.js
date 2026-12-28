@@ -146,7 +146,7 @@
       : `<nav class="strip" data-key="strip" aria-label="${T('Your trips')}">${cells}</nav>`;
   }
   /** The picture behind a page's top; it goes up slower than the page does (css/app.css, .scene). */
-  const SCENE = '<div class="scene" aria-hidden="true"><i data-keep></i></div>'; // js/waves.js moves it
+  const SCENE = '<div class="scene" aria-hidden="true"><i data-keep></i></div>'; // js/light.js moves it
   /** A page's top: its main card on the picture, then the trips and the page's round buttons on one line, over the seam. */
   const stage = (card, btns) => `<div class="stage">${SCENE}${card}<div class="lead-line">${tripBar()}${btns}</div></div>`;
   /** A top that is one figure and one button (Settings): `more` sits beside the figure, `line` under it. */
@@ -302,7 +302,7 @@
     const fig = s.home * r.rate(h, disp);
     return `
       <section class="card sec-panel tone-${c.id}" data-key="panel" id="sec-${c.id}" aria-label="${esc(T(c.name))}">
-        <div class="pn-lead">
+        <div class="pn-lead"><i class="veil" data-keep aria-hidden="true"></i>
           <h2 class="lbl">${esc(T('{name} · {p} of the trip', { name: T(c.name), p: pct(shareOf(c.id)) }))}</h2>
           <div class="st-fig"><span class="fig num" data-n="${isFinite(fig) ? Math.round(fig) : ''}">${money(fig)}</span><span class="unit">${esc(disp)}</span></div>
           ${bar}
@@ -580,7 +580,7 @@
       live.length ? T('Paid in this section: {list}', { list: live.map((l) => `${lineName(c, l)} ${pct(l.spent / x.spent)}`).join(', ') }) : T('Nothing paid yet'));
     return `
       <section class="card sec-panel ex-panel tone-${c.id}" data-key="ex-panel" id="ex-${c.id}" aria-label="${esc(T(c.name))}">
-        <div class="pn-lead">
+        <div class="pn-lead"><i class="veil" data-keep aria-hidden="true"></i>
           <h2 class="lbl">${esc(x.budget > 0 ? T('{name} · {p} of its budget', { name: T(c.name), p: pct(x.spent / x.budget) }) : T(c.name))}</h2>
           <div class="st-fig"><span class="fig num" data-n="${Math.round(x.spent * 100) / 100}" data-cur="${esc(cur)}">${price(x.spent, cur)}</span><span class="unit">${esc(cur)}</span></div>
           ${bar}
@@ -1110,7 +1110,7 @@
     for (const p of ['plan', 'summary', 'expenses', 'settings']) $('#page-' + p).hidden = ui.tab !== p;
     renderTabs();
     renderDialog(t);
-    Waves.place();
+    Light.place();
     fitSwitches();
     rollChanged();
   }

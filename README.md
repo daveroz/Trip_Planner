@@ -288,7 +288,9 @@ lighter navy (`#303743`). Ochre (`#745D2B`) is the accent (10% at most): the
 chosen cell of a strip and a page's one filled button; its lighter step, `#AF9967`, draws lines and words on navy. What went over its budget is in clay (`#C18B68`). It is never a section's colour.
 
 No page has a title: its main card comes first, on a picture that runs corner to corner from the top of the screen, under
-the phone's clock (`assets/ground.webp`: first light on the curve of the earth, from a plane's window; `tools/ground.py` draws it), its lines drifting slowly like calm water (`js/waves.js`; still when the phone's animations are off). The switch of trips and the round buttons stand
+the phone's clock (`assets/ground.webp`: grainy light out of near black, teal
+with a rim of gold, a sweep over it and an arc at its foot; `tools/light.py` draws it). It is alive: ink in a small simulation of a fluid,
+where arcs and sweeps picked by chance drift from right to left and are bent by its eddies, so it never repeats, under a grain that lives as a film's does (`js/light.js`; the sections' totals have it too); it rests when out of sight or when the phone's animations are off. The switch of trips and the round buttons stand
 on the picture's foot, half on it and half on the page's solid ground, which rounds up over it; in Settings one
 long button does. The picture goes up 20 px for every 100 the page does, as Koma's, and stays put with "reduce motion"
 on. Everything after that is on solid ground.
@@ -298,9 +300,8 @@ bars' parts square. Nothing has a frame: what you can tap sits on a lighter grou
 still (`#1F2630`); the open trip's card is a step lighter than the others. A box you type in lightens while you type.
 
 Each section has one family of colour, on every bar: flights navy, stays sand, food olive, getting
-around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has a sweep of light from the top
-right, the same in every section, in the picture's own colours: navy and spruce up to ochre; `tools/glow.py` draws it from
-the scales (`assets/glow/navy.png`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
+around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has two soft swirls of light over the
+whole card, swaying where they are, in the section's colour in the trip's bar; `tools/light.py` draws it (`assets/veil-*.webp`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
 dark toward the top, where a thin line ends them; the thin ones that show progress are flat. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 
@@ -367,6 +368,6 @@ android/               the Android app: a full-screen web view over the bundled 
 tests/model.test.js    workbook parity and calculation tests
 tests/i18n.test.js     every phrase in the app has its Spanish, with the same blanks
 tools/icon.py          draws the app icon (Android and web)
-tools/glow.py          draws the light on the sections' totals (assets/glow/)
+tools/light.py         draws the picture at the top, still and for js/light.js, and the light on the sections' totals
 sw.js, manifest.webmanifest, assets/   offline cache and app icons
 ```
