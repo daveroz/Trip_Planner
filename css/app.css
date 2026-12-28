@@ -149,7 +149,9 @@ h1, h2, p { margin: 0; }
    the picture is a quarter wider than the card, so the longest heading ends before the light. Its bar, and
    the thin ones under its costs, are in the section's family */
 .pn-lead { --ink: var(--ecru); --warn: var(--ecru); --accent: var(--ecru); --card: #050911; --soft: var(--ecru); --label: var(--ecru);
-  padding: 14px 16px; color: var(--ink); background: var(--card) url('../assets/veil.webp') left top / max(125%, 436px) max(100%, 220px) no-repeat; }
+  position: relative; isolation: isolate; padding: 14px 16px; color: var(--ink); background: var(--card) url('../assets/veil.webp') left top / max(125%, 436px) max(100%, 220px) no-repeat; }
+.pn-lead > .veil { position: absolute; inset: 0; z-index: -1; overflow: hidden; } /* the same light, its grain living (js/light.js) */
+.veil canvas { display: block; width: 100%; height: 100%; }
 .tone-flights { --bar: var(--navy-400); }
 .tone-stays { --bar: var(--sand-400); }
 .tone-food { --bar: var(--olive-400); }

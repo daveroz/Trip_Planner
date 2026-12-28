@@ -302,7 +302,7 @@
     const fig = s.home * r.rate(h, disp);
     return `
       <section class="card sec-panel tone-${c.id}" data-key="panel" id="sec-${c.id}" aria-label="${esc(T(c.name))}">
-        <div class="pn-lead">
+        <div class="pn-lead"><i class="veil" data-keep aria-hidden="true"></i>
           <h2 class="lbl">${esc(T('{name} · {p} of the trip', { name: T(c.name), p: pct(shareOf(c.id)) }))}</h2>
           <div class="st-fig"><span class="fig num" data-n="${isFinite(fig) ? Math.round(fig) : ''}">${money(fig)}</span><span class="unit">${esc(disp)}</span></div>
           ${bar}
@@ -580,7 +580,7 @@
       live.length ? T('Paid in this section: {list}', { list: live.map((l) => `${lineName(c, l)} ${pct(l.spent / x.spent)}`).join(', ') }) : T('Nothing paid yet'));
     return `
       <section class="card sec-panel ex-panel tone-${c.id}" data-key="ex-panel" id="ex-${c.id}" aria-label="${esc(T(c.name))}">
-        <div class="pn-lead">
+        <div class="pn-lead"><i class="veil" data-keep aria-hidden="true"></i>
           <h2 class="lbl">${esc(x.budget > 0 ? T('{name} · {p} of its budget', { name: T(c.name), p: pct(x.spent / x.budget) }) : T(c.name))}</h2>
           <div class="st-fig"><span class="fig num" data-n="${Math.round(x.spent * 100) / 100}" data-cur="${esc(cur)}">${price(x.spent, cur)}</span><span class="unit">${esc(cur)}</span></div>
           ${bar}

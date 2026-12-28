@@ -6,6 +6,7 @@ side and melting on the other.
     assets/ground.webp   behind the top of every page: two worlds of light, one over it and one at its foot
     assets/ramp.png      their order of colour, for js/light.js, which draws the same picture moving
     assets/veil.webp     on a section's total: one sweep out of its top right corner, in the same colours
+    assets/veil.png      the same sweep as plain figures, for js/light.js, which gives it its living grain
 
 The rules: most of it stays near black; the colours keep one order, as heat has; the grain is strongest midway and faint in the
 dark. On the total the words' side is dark, so its heading and figure read."""
@@ -79,11 +80,11 @@ def save(name, rgb):
 
 
 def world(x, y, cx, cy, r):
-    """One world of light: teal, a pale rim and gold at its edge, an ember dark inside; it melts longer behind it (to the
-    right) than ahead, as it goes left. js/light.js has the same figures."""
+    """One world of light: a pale rim and gold at its crisp edge, an ember dark inside; only behind it (to the right, as it
+    goes left) does it melt. js/light.js has the same figures."""
     d = np.hypot(x - cx, y - cy)
-    out = np.maximum(d - r, 0) / (34 * (1 + .6 * (x - cx) / np.maximum(d, 1)))
-    return np.where(d > r, .60 * np.exp(-out ** 1.3), .60 + .40 * (1 - np.exp(np.minimum(d - r, 0) / 40)))
+    out = np.maximum(d - r, 0) / (9 + 50 * ease((x - cx) / np.maximum(d, 1), .25, 1))
+    return np.where(d > r, .62 * np.exp(-out ** 1.5), .62 + .38 * (1 - np.exp(np.minimum(d - r, 0) / 34)))
 
 
 def ground():
@@ -104,6 +105,7 @@ def veil():
     haze = .36 * np.exp(-((x - card + 9 * wide) / (90 * wide)) ** 2 - ((y - 30 * tall) / (60 * tall)) ** 2)
     haze = haze * ease(x, card - 149 * wide, card - 64 * wide)
     v = np.maximum(light, haze) * (1 - .6 * ease(y, 64, 84))                                          # quieter behind the bar
+    Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)).resize((w * 2, h * 2), Image.LANCZOS).save(os.path.join(OUT, 'veil.png'), optimize=True)
     save('veil.webp', ramp(v, HEAT))
 
 
