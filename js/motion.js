@@ -56,12 +56,31 @@
   // ---------------------------------------------------------------- numbers that count up
   const counts = new Set();
   const FRAME = 17; // ms, one frame at 60 Hz
+  /*
+   * A row's amount holds the room its last figure takes from the start: growing from "0", it would take room from the
+   * words beside it, and they would wrap onto another line midway and make the page jump. Exactly that room: its digits aren't
+   * all as wide, so a figure on the way can be a pixel wider than the last.
+   */
+  const roomOf = (el) => el.closest && el.closest('.value, .sp-val');
+  function keepRoom(el, format) {
+    const box = roomOf(el), last = +el.dataset.n;
+    if (!box || !isFinite(last)) return;
+    el.textContent = format(last);
+    box.style.minWidth = box.style.maxWidth = '';
+    box.style.minWidth = box.style.maxWidth = `${box.getBoundingClientRect().width}px`;
+  }
+  function drop(c) {
+    counts.delete(c);
+    const box = roomOf(c.el);
+    if (box) box.style.minWidth = box.style.maxWidth = '';
+  }
   /** Counts an element's figure up from nothing (or from `was`, the figure it showed before); it reads its target from
    *  data-n each frame, so a redraw midway is fine. */
   function countUp(el, format, delay, duration, was) {
     if (!el) return;
-    for (const c of counts) if (c.el === el) counts.delete(c);
+    for (const c of counts) if (c.el === el) drop(c);
     if (still()) return;
+    keepRoom(el, format);
     const base = isFinite(was) ? +was : 0;
     // from the tap, or else from the first frame, as the animations beside it start
     const c = { el, format, base, from: held ? null : zero, delay: delay || 0, t0: null, dur: duration || 1000 };
@@ -80,12 +99,12 @@
       prev = now;
       for (const c of counts) {
         const live = c.el.isConnected ? +c.el.dataset.n : NaN;
-        if (!isFinite(live)) { counts.delete(c); continue; }
+        if (!isFinite(live)) { drop(c); continue; }
         if (c.t0 == null) c.t0 = (c.from != null ? c.from : now) + c.delay;
         // the last figure is shown on the frame before the end, never on one after it
         const t = now + gap >= c.t0 + c.dur ? 1 : Math.max(0, (now - c.t0) / c.dur), k = land(t);
         c.el.textContent = c.format(c.base + (live - c.base) * k);
-        if (t >= 1) counts.delete(c);
+        if (t >= 1) drop(c);
       }
       if (counts.size) requestAnimationFrame(frame); else ticking = false;
     });

@@ -1,7 +1,7 @@
-"""The light on a section's total: one sweep, the same shape for every section;
-only its colours change. (Budgetwise's tools/glow.py, with this app's sections.) They are read from css/app.css, so run this again after changing a scale there.
+"""The light on a section's total: one sweep, in the app's own colours, the same for every section.
+(Budgetwise's tools/glow.py, with this app's colours.) They are read from css/app.css, so run this again after changing a scale there.
 
-    python3 tools/glow.py            writes assets/glow/<family>.png (needs numpy and Pillow)
+    python3 tools/glow.py            writes assets/glow/navy.png (needs numpy and Pillow)
 
 A card's picture is a quarter wider than the card and 220 px tall, pinned to the top (css/app.css), so a taller card only shows
 more of the same one. Its left, where the words are, stays near black."""
@@ -14,14 +14,9 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSS = open(os.path.join(ROOT, 'css/app.css')).read()
 
-# each family: the low fold's colour, and the sweep's as it rises, in its middle and at its crest (crests of close to one lightness)
+# the low fold's colour, and the sweep's as it rises, in its middle and at its crest: the picture's own (assets/ground.webp)
 GLOW = {
-    'navy': ('spruce-600', ('navy-600', 'rust-600', 'rust-400')),             # flights
-    'sand': ('olive-700', ('sand-600', 'rust-600', 'rust-400')),              # stays
-    'olive': ('spruce-700', ('olive-600', 'olive-500', 'sand-400')),          # food
-    'spruce': ('navy-600', ('spruce-600', 'spruce-500', 'spruce-400')),       # getting around
-    'plum': ('heather-700', ('plum-600', 'plum-500', 'plum-400')),            # experiences
-    'stone': ('stone-600', ('stone-600', 'stone-500', 'stone-400')),          # insurance
+    'navy': ('spruce-600', ('navy-600', 'ochre-600', 'ochre-400')),
 }
 
 

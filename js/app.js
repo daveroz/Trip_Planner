@@ -146,7 +146,7 @@
       : `<nav class="strip" data-key="strip" aria-label="${T('Your trips')}">${cells}</nav>`;
   }
   /** The picture behind a page's top; it goes up slower than the page does (css/app.css, .scene). */
-  const SCENE = '<div class="scene" aria-hidden="true"><i></i></div>';
+  const SCENE = '<div class="scene" aria-hidden="true"><i data-keep></i></div>'; // js/waves.js moves it
   /** A page's top: its main card on the picture, then the trips and the page's round buttons on one line, over the seam. */
   const stage = (card, btns) => `<div class="stage">${SCENE}${card}<div class="lead-line">${tripBar()}${btns}</div></div>`;
   /** A top that is one figure and one button (Settings): `more` sits beside the figure, `line` under it. */
@@ -1110,6 +1110,7 @@
     for (const p of ['plan', 'summary', 'expenses', 'settings']) $('#page-' + p).hidden = ui.tab !== p;
     renderTabs();
     renderDialog(t);
+    Waves.place();
     fitSwitches();
     rollChanged();
   }

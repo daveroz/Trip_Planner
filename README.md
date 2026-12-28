@@ -288,7 +288,7 @@ lighter navy (`#303743`). Ochre (`#745D2B`) is the accent (10% at most): the
 chosen cell of a strip and a page's one filled button; its lighter step, `#AF9967`, draws lines and words on navy. What went over its budget is in clay (`#C18B68`). It is never a section's colour.
 
 No page has a title: its main card comes first, on a picture that runs corner to corner from the top of the screen, under
-the phone's clock (`assets/ground.webp`: first light on the curve of the earth, from a plane's window; `tools/ground.py` draws it). The switch of trips and the round buttons stand
+the phone's clock (`assets/ground.webp`: first light on the curve of the earth, from a plane's window; `tools/ground.py` draws it), its lines drifting slowly like calm water (`js/waves.js`; still when the phone's animations are off). The switch of trips and the round buttons stand
 on the picture's foot, half on it and half on the page's solid ground, which rounds up over it; in Settings one
 long button does. The picture goes up 20 px for every 100 the page does, as Koma's, and stays put with "reduce motion"
 on. Everything after that is on solid ground.
@@ -297,10 +297,10 @@ Corners are 12 px, 6 inside a card and never under 4; buttons are round (a disc 
 bars' parts square. Nothing has a frame: what you can tap sits on a lighter ground (`#0E141E`), what is held on a lighter one
 still (`#1F2630`); the open trip's card is a step lighter than the others. A box you type in lightens while you type.
 
-Each section has one family of colour, on every bar and on its own total: flights navy, stays sand, food olive, getting
+Each section has one family of colour, on every bar: flights navy, stays sand, food olive, getting
 around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has a sweep of light from the top
-right, the same shape in every section, only its colours change; `tools/glow.py` draws it from the scales
-(`assets/glow/`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
+right, the same in every section, in the picture's own colours: navy and spruce up to ochre; `tools/glow.py` draws it from
+the scales (`assets/glow/navy.png`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
 dark toward the top, where a thin line ends them; the thin ones that show progress are flat. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 
@@ -319,7 +319,7 @@ twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
   swipe across.
 - **Spacing:** one rhythm down every page: 8 px under the phone's clock, 16 px between any two blocks (a strip, a card, the
   total), a section's title 32 px under what is above it and 12 px over its block, a note 12 px under its card.
-- **The open section** shows what it is made of: in its coloured total, a slim bar (8 px) with a part for each cost, each a step of the section's
+- **The open section** shows what it is made of: in its total, a slim bar (8 px) with a part for each cost, each a step of the section's
   colour family from light to dark (`FAMILIES` in `js/data.js`), matching the square beside each cost.
 - **The categories' colours:** navy, sand, olive, spruce, plum and stone, one a category and fixed, on the plan's bar
   and each saved trip's small bar: steps that keep neighbours far apart, to colour-blind eyes too, and
