@@ -1,32 +1,91 @@
 /*
- * The app's light, alive. Behind the top of every page it is silk: long folds falling side by side, gold where they
- * catch the light, swaying where they are, each at its own pace, so it never repeats. On the open section's total two soft swirls in its colour sway where
- * they are, quieter behind the words. Over both the grain lives, as a film's does: new grains all the time, each fading
- * into the next, so it shimmers and never flickers.
- * Each comes in over its still picture (assets/ground.webp and veil-*.webp, drawn by tools/light.py with the same
- * figures); assets/ramp.png holds their colours. All is drawn with WebGL, 30 times a second, and only while it can be
- * seen: not in the background, not scrolled away, not under a dialog. Where the phone can't, or its animations are off,
- * the still pictures (css/app.css) are there instead.
+ * The app's light, alive. Behind the top of every page it is silk: long folds falling side by side, blue, then a
+ * line of soft yellow, then gold in their heart (opposite colours never touch), swaying where they are, each at its
+ * own pace, so it never repeats. On the open section's total two soft swirls in its section's colour sway where they are,
+ * quieter behind the words. Over both lies the grain of Paper's Grain Gradient (vendor/paper): it gives
+ * the light a little more or less, as spray does, with a few specks of the next colour, and holds still while the light moves under it.
+ * So it is drawn once for each size, and only the light 30 times a second.
+ * Each comes in over its still picture (assets/ground.webp and veil-*.webp, made of these same shaders by
+ * tools/light.js). All is drawn with WebGL, and only while it can be seen: not in the background, not scrolled away,
+ * not under a dialog. Where the phone can't, or its animations are off, the still pictures (css/app.css) are there instead.
  */
 (function (root) {
   'use strict';
-  const GRAIN = 11;    // new grains a second
   const EVERY = 1000 / 30; // ms between two pictures
-  const VERTEX = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }';
-  const FILM = `precision highp float;
-    uniform sampler2D ramp; uniform float grain, row; // row: whose colours, of the ramp's 7
-    float hash(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-    float bell(vec2 p, float n) { return (hash(vec3(p, n)) + hash(vec3(p, n + 311.)) + hash(vec3(p, n + 623.)) - 1.5) * 2.; }
-    vec4 film(float v, vec2 at, float dim) { // the light's colour, with its grain: strongest midway, faint in the dark
-      vec3 c = texture2D(ramp, vec2(v, (row + .5) / 7.)).rgb * dim;
-      float n = floor(grain), k = smoothstep(0., 1., grain - n);
-      float g = mix(bell(at, mod(n, 300.)), bell(at, mod(n + 1., 300.)), k) / sqrt(k * k + (1. - k) * (1. - k));
-      return vec4(c + g * (.009 + .046 * smoothstep(.05, .42, (c.r + c.g + c.b) / 3.)), 1.);
+  // what each light is, from none to the most: the page's silk, near black, navy to blue, a line of soft yellow, gold in the heart of a
+  // fold and dark again; then each section's, by --light (css/app.css), through its colour in the trip's bar and back
+  const HEAT = [[0, '#050911'], [.20, '#08142A'], [.31, '#11356A'], [.395, '#3A78BE'], [.43, '#A3C0BC'], [.47, '#FFE08E'], [.55, '#F8C660'], [.635, '#BE8322'], [.74, '#5C3A0C'], [.85, '#140D05']];
+  const COLOURS = [HEAT, ...[
+    ['#151C28', '#1D293B', '#45566D', '#AAB9CD', '#8E9DB2', '#263247', '#151C28'], // flights, navy
+    ['#1F180F', '#322A1E', '#4E4130', '#8D7A61', '#6F5D44', '#322A1E', '#1F180F'], // stays, sand
+    ['#1A1A10', '#303126', '#625A49', '#BCB8A0', '#AAA58C', '#454638', '#1A1A10'], // food, olive
+    ['#101C1C', '#1D2F2F', '#2F4949', '#618584', '#476767', '#1D2F2F', '#101C1C'], // transit, spruce
+    ['#20161B', '#36262E', '#755665', '#E2CED6', '#CAAFBA', '#533B47', '#20161B'], // experiences, plum
+    ['#1B1916', '#2D2B26', '#57534B', '#A09B90', '#827D73', '#45423B', '#1B1916'], // insurance, stone
+  ].map((row) => [HEAT[0], ...row.map((c, i) => [[.18, .34, .50, .62, .75, .90, 1][i], c])])];
+  /** A row of COLOURS as one continuous blend, 256 steps, smoothed so that no colour leaves a ring. */
+  function blend(row) {
+    const stops = COLOURS[row].map(([at, c]) => [at, ...[1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))]), soft = row ? .0356 : .0309;
+    const at = (x, k) => {
+      const n = stops.findIndex((s) => s[0] >= x);
+      if (n < 1) return n ? stops[stops.length - 1][k] : stops[0][k];
+      const [a, b] = [stops[n - 1], stops[n]];
+      return a[k] + (b[k] - a[k]) * (x - a[0]) / (b[0] - a[0]);
+    };
+    const out = new Uint8Array(256 * 4).fill(255);
+    for (let i = 0; i < 256; i++) for (let k = 0; k < 3; k++) {
+      let sum = 0, all = 0;
+      for (let d = -3; d <= 3; d += .1) { const w = Math.exp(-d * d / 2); all += w; sum += w * at(i / 255 + d * soft, k + 1); }
+      out[i * 4 + k] = Math.round(sum / all);
+    }
+    return out;
+  }
+  const HEAD = `#version 300 es
+    precision highp float; precision highp int;
+    uniform vec2 box;
+  `;
+  const VERTEX = `#version 300 es
+    in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
+
+  // The grain, and that it moves the light along its colours (film, below), are from Paper Shaders 0.0.84's grain-gradient, Copyright 2026 Paper,
+  // Apache License 2.0 (vendor/paper/LICENSE). Changed here: the grain is worked out once, into a picture; the shapes are our own.
+  const GRAIN = HEAD + `
+    uniform sampler2D noise; uniform float wide; out vec4 o; // wide: the picture's width in its own units
+    vec2 rotate(vec2 uv, float th) { return mat2(cos(th), sin(th), -sin(th), cos(th)) * uv; }
+    vec3 permute(vec3 x) { return mod(((x * 34.) + 1.) * x, 289.); }
+    float snoise(vec2 v) {
+      const vec4 C = vec4(.211324865405187, .366025403784439, -.577350269189626, .024390243902439);
+      vec2 i = floor(v + dot(v, C.yy)), x0 = v - i + dot(i, C.xx), i1 = (x0.x > x0.y) ? vec2(1., 0.) : vec2(0., 1.);
+      vec4 x12 = x0.xyxy + C.xxzz; x12.xy -= i1; i = mod(i, 289.);
+      vec3 p = permute(permute(i.y + vec3(0., i1.y, 1.)) + i.x + vec3(0., i1.x, 1.));
+      vec3 m = max(.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.); m = m * m; m = m * m;
+      vec3 x = 2. * fract(p * C.www) - 1., h = abs(x) - .5, a0 = x - floor(x + .5);
+      m *= 1.79284291400159 - .85373472095314 * (a0 * a0 + h * h);
+      return 130. * dot(m, vec3(a0.x * x0.x + h.x * x0.y, a0.yz * x12.xz + h.yz * x12.yw));
+    }
+    float randomR(vec2 p) { return texture(noise, fract(floor(p) / 100. + .5)).r; }
+    float valueNoiseR(vec2 st) {
+      vec2 i = floor(st), f = fract(st), u = f * f * (3. - 2. * f);
+      return mix(mix(randomR(i), randomR(i + vec2(1., 0.)), u.x), mix(randomR(i + vec2(0., 1.)), randomR(i + vec2(1.)), u.x), u.y);
+    }
+    float fbm(vec2 n) { float a = .2, all = 0.; for (int i = 0; i < 3; i++) { n = rotate(n, .3); all += valueNoiseR(n) * a; n *= 1.99; a *= .6; } return all; }
+    void main() {
+      vec2 g = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y) * wide / box.x * 1.25; // the specks' size: more is finer
+      float base = snoise(g * .5);
+      float edge = base * snoise(g * .2) - fbm(.002 * g + 10.) - fbm(.003 * g);
+      float specks = .75 * base - fbm(.001 * g) - fbm(rotate(.4 * g, 2.));
+      o = vec4(clamp(edge * .25 + .5, 0., 1.), clamp(specks, 0., 1.), 0., 1.);
+    }`;
+  const FILM = HEAD + `
+    uniform float t; uniform sampler2D grain, ramp; out vec4 o;
+    vec3 film(float v) { // the light's colour, where the grain gives it a little more or less light, or a speck of the next colour
+      vec2 g = texelFetch(grain, ivec2(gl_FragCoord.xy), 0).rg;
+      v += .06 * ((g.x - .5) * 4. + .32) + .2 * (g.y - .026); // about its mean, so the light stays as it is
+      return texture(ramp, vec2(v * (255. / 256.) + .5 / 256., .5)).rgb;
     }
 `;
-  // two soft swirls over the whole card, swaying where they are; its units are 346 across and 101 down (tools/light.py's)
+  // two soft swirls over the whole card, swaying where they are; its units are 346 across and 101 down
   const VEIL = FILM + `
-    uniform vec2 box; uniform float t;
     float swirl(vec2 q, vec4 a, vec4 s) { // from a.xy to a.zw, rising as an S; s: its peak, its soft edge, its longer melt, how far it curls
       float u = (q.x - a.x) / (a.z - a.x), k = clamp(u, 0., 1.), lean = ((a.w - a.y) * 6. * k * (1. - k) + 6.2832 * s.w * cos(6.2832 * k)) / (a.z - a.x);
       float d = (q.y - mix(a.y, a.w, k * k * (3. - 2. * k)) - s.w * sin(6.2832 * k)) / sqrt(1. + lean * lean);
@@ -40,13 +99,13 @@
       float v = 0.;
       v = max(swirl(a, vec4(20., -10., 450., 66.), vec4(.61, 24., 42., -20.)), swirl(b, vec4(-110., 34., 330., 112.), vec4(.58, 23., 42., 18.)));
       v *= mix(.68, 1., smoothstep(215., 320., q.x)) * (1. - .4 * smoothstep(58., 78., q.y)); // quieter behind the words and the bar
-      gl_FragColor = film(v, at, 1.);
+      o = vec4(film(v), 1.);
     }`;
 
   // the silk behind the page's top, in units of 390 across: long folds falling side by side, each with its own sway, width
   // and light, lit as the totals' swirls are: softly ended under it, melting longer over it
   const SILK = FILM + `
-    uniform vec2 box; uniform float t;
+    float hash(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
     float silk(vec2 q) {
       vec2 r = vec2(q.x * .921 + q.y * .389, q.y * .921 - q.x * .389); // x along the folds, y across them
       float v = 0., first = floor(r.y / 118.);
@@ -62,7 +121,7 @@
     }
     void main() {
       vec2 at = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y), q = at * 390. / box.x;
-      gl_FragColor = film(clamp(silk(q), 0., 1.), at, .66 + .34 * smoothstep(14., 50., q.y)); // quieter behind the clock
+      o = vec4(film(silk(q)) * (.66 + .34 * smoothstep(14., 50., q.y)), 1.); // quieter behind the clock
     }`;
 
   const calm = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -88,39 +147,58 @@
         gl.useProgram(prog);
         for (const [name, v] of Object.entries(values)) {
           if (!(name in at)) at[name] = gl.getUniformLocation(prog, name);
-          if (v instanceof WebGLTexture) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(at[name], 0); }
+          if (v instanceof WebGLTexture) { const u = name === 'grain' ? 1 : 0; gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(at[name], u); }
           else if (typeof v === 'number') gl.uniform1f(at[name], v);
           else gl.uniform2fv(at[name], v);
         }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
     }
-    function image(img) {
+    /** A picture, a blend's 256 steps, or an empty one of this size to draw into. */
+    function image(img, w, h) {
       const t = gl.createTexture();
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      if (img instanceof Uint8Array) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      else if (img) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, img ? gl.LINEAR : gl.NEAREST);
       return t;
     }
-    return { program, image };
+    /** The grain for a picture so many units wide: drawn when its size is new, kept while it isn't. */
+    function grain(noise, wide) {
+      const show = program(GRAIN), from = image(noise), onto = gl.createFramebuffer();
+      let made = null, size = '';
+      return (box) => {
+        if (size === box.join()) return made;
+        size = box.join();
+        if (made) gl.deleteTexture(made);
+        made = image(null, box[0], box[1]);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, onto);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, made, 0);
+        show({ noise: from, wide, box });
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return made;
+      };
+    }
+    return { program, image, grain };
   }
 
   /** The total's light, in its section's colours. */
-  function veil(gl, [ramp]) {
-    const { program, image } = tools(gl), show = program(VEIL), r = image(ramp);
+  function veil(gl, [noise]) {
+    const { program, image, grain } = tools(gl), show = program(VEIL), film = grain(noise, 346), ramps = {};
     let row = 1;
     return {
       /** Takes the colours of the section it lies on (--light, css/app.css); whether they are new. */
       wear(home) { const was = row; row = +getComputedStyle(home).getPropertyValue('--light') || 1; return row !== was; },
-      draw: (clock, box) => show({ ramp: r, row, box, t: clock / 1000, grain: clock / 1000 * GRAIN }),
+      draw: (clock, box) => show({ grain: film(box), ramp: ramps[row] = ramps[row] || image(blend(row)), box, t: clock / 1000 }),
     };
   }
 
   /** The silk: it begins at some other moment each time. */
-  function silk(gl, [ramp]) {
-    const { program, image } = tools(gl), show = program(SILK), r = image(ramp), from = Math.random() * 900;
-    return { draw: (clock, box) => show({ ramp: r, row: 0, box, t: from + clock / 1000, grain: clock / 1000 * GRAIN }) };
+  function silk(gl, [noise]) {
+    const { program, image, grain } = tools(gl), show = program(SILK), film = grain(noise, 390), ramp = image(blend(0)), from = Math.random() * 900;
+    return { draw: (clock, box) => show({ grain: film(box), ramp, box, t: from + clock / 1000 }) };
   }
 
   /** A living picture: `where` finds the element it lies in, on the page that shows; `make` draws it from its pictures. */
@@ -129,7 +207,7 @@
     let asked = false, off = false, seen = true, going = 0, last = 0, clock = 0;
     function start(pictures) {
       canvas = document.createElement('canvas');
-      gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+      gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
       if (!gl) return give();
       art = make(gl, pictures); // throws where the phone can't: the still picture stays
       canvas.addEventListener('webglcontextlost', give); // the phone took the graphics back: the still picture again
@@ -179,8 +257,8 @@
   }
 
   const pictures = [
-    picture('.page:not([hidden]) > .stage > .scene > i', silk, ['assets/ramp.png']),
-    picture('.page:not([hidden]) .pn-lead > .veil', veil, ['assets/ramp.png']),
+    picture('.page:not([hidden]) > .stage > .scene > i', silk, ['vendor/paper/noise.png']),
+    picture('.page:not([hidden]) .pn-lead > .veil', veil, ['vendor/paper/noise.png']),
   ];
   const go = () => pictures.forEach((x) => x.go());
   /** Puts the living pictures on the page that shows (they go with you from tab to tab), and starts or rests them; to
@@ -191,5 +269,14 @@
   }
   document.addEventListener('visibilitychange', go);
   if (calm.addEventListener) calm.addEventListener('change', () => { if (calm.matches) pictures.forEach((x) => x.rest()); else place(); });
-  root.Light = { place };
+  /** One still picture, as a data URL (tools/light.js): the page's for row 0, else the total's in that row's colours. */
+  async function still(row, w, h) {
+    const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h }), gl = canvas.getContext('webgl2', { alpha: false });
+    const art = (row ? veil : silk)(gl, [await load('vendor/paper/noise.png')]);
+    if (row) { const home = document.body.appendChild(document.createElement('i')); home.style.setProperty('--light', row); art.wear(home); home.remove(); }
+    gl.viewport(0, 0, w, h);
+    art.draw(0, [w, h]);
+    return canvas.toDataURL('image/webp', .86);
+  }
+  root.Light = { place, still };
 })(window);

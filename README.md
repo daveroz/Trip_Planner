@@ -288,10 +288,11 @@ lighter navy (`#303743`). Ochre (`#745D2B`) is the accent (10% at most): the
 chosen cell of a strip and a page's one filled button; its lighter step, `#AF9967`, draws lines and words on navy. What went over its budget is in clay (`#C18B68`). It is never a section's colour.
 
 No page has a title: its main card comes first, on a picture that runs corner to corner from the top of the screen, under
-the phone's clock (`assets/ground.webp`: silk falling in long folds, grainy, near black
-and teal with gold where its folds catch the light; `tools/light.py` draws it). It is alive: its folds sway where
-they are, each at its own pace, so it never repeats, under a grain that lives as a film's does
-(`js/light.js`; the sections' totals have it too); it rests when out of sight or when the phone's animations are off. The switch of trips and the round buttons stand
+the phone's clock (`assets/ground.webp`: silk falling in long folds, near black navy
+that turns a vivid blue, meets a line of soft yellow, and glows gold in the heart of each fold, so the two opposite colours
+never touch; `node tools/light.js` draws it). It is alive: its folds sway where
+they are, each at its own pace, so it never repeats, under the sprayed grain of
+Paper's [Grain Gradient](https://shaders.paper.design/grain-gradient), which holds still (`js/light.js`; the sections' totals have it too); it rests when out of sight or when the phone's animations are off. The switch of trips and the round buttons stand
 on the picture's foot, half on it and half on the page's solid ground, which rounds up over it; in Settings one
 long button does. The picture goes up 20 px for every 100 the page does, as Koma's, and stays put with "reduce motion"
 on. Everything after that is on solid ground.
@@ -302,7 +303,7 @@ still (`#1F2630`); the open trip's card is a step lighter than the others. A box
 
 Each section has one family of colour, on every bar: flights navy, stays sand, food olive, getting
 around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has two soft swirls of light over the
-whole card, swaying where they are, in the section's colour in the trip's bar; `tools/light.py` draws it (`assets/veil-*.webp`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
+whole card, swaying where they are, in the section's colour in the trip's bar; `tools/light.js` draws it (`assets/veil-*.webp`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
 dark toward the top, where a thin line ends them; the thin ones that show progress are flat. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 
@@ -362,6 +363,8 @@ js/morph.js            patches the page in place so controls animate instead of 
 js/motion.js           the motion: start-up, page changes, switches, round buttons, charts
 js/app.js              rendering and interaction
 vendor/nova/icons/     line icons from Nova (github.com/daveroz/Nova_Visuals), vendored as they are
+vendor/paper/          the noise, licence and notice of Paper Shaders (github.com/paper-design/shaders, Copyright 2026 Paper,
+                       Apache License 2.0), whose Grain Gradient's grain js/light.js has, changed as it says there
 js/icons-extra.js      extra glyphs drawn in Nova's icon style
 android/               the Android app: a full-screen web view over the bundled planner (MainActivity.java),
                        and the Google Drive backups (DriveBackup.java, BackupJob.java)
@@ -369,6 +372,6 @@ android/               the Android app: a full-screen web view over the bundled 
 tests/model.test.js    workbook parity and calculation tests
 tests/i18n.test.js     every phrase in the app has its Spanish, with the same blanks
 tools/icon.py          draws the app icon (Android and web)
-tools/light.py         draws the picture at the top, still and for js/light.js, and the light on the sections' totals
+tools/light.js         draws the still pictures of js/light.js: the one at the top and the light on the sections' totals
 sw.js, manifest.webmanifest, assets/   offline cache and app icons
 ```
