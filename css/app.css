@@ -42,8 +42,8 @@
   /* 10: ochre filled; its lighter step for lines and words on navy. Never a section's colour */
   --accent: var(--ochre-400); --fill: var(--ochre-600); --on-accent: var(--ecru);
   --ok: var(--olive-400); --warn: var(--rust-400);
-  /* one colour a section, in planning order (js/data.js LAMPS) */
-  --cat-0: var(--navy-400); --cat-1: var(--sand-600); --cat-2: var(--olive-400); --cat-3: var(--spruce-600); --cat-4: var(--plum-300); --cat-5: var(--stone-500);
+  /* one colour a section, in planning order (js/data.js LAMPS): its family, halfway to the vivid colours of the silk */
+  --cat-0: #648BB8; --cat-1: #996340; --cat-2: #AAA360; --cat-3: #39827A; --cat-4: #C784A4; --cat-5: #8C8679;
   /* type */
   --font: 'Futura 100 Installed', 'Jost', 'Futura', 'Century Gothic', system-ui, sans-serif;
   --fig: 'Futura 100 Figures', 'Futura 100 Installed', 'Jost', 'Futura', 'Century Gothic', system-ui, sans-serif;
@@ -151,12 +151,12 @@ h1, h2, p { margin: 0; }
   position: relative; isolation: isolate; padding: 14px 16px; color: var(--ink); background: var(--card) var(--veil) left top / 100% 100% no-repeat; }
 .pn-lead > .veil { position: absolute; inset: 0; z-index: -1; overflow: hidden; } /* the same light, alive (js/light.js) */
 .veil canvas { display: block; width: 100%; height: 100%; }
-.tone-flights { --light: 1; --veil: url('../assets/veil-flights.webp'); --bar: var(--navy-400); }
-.tone-stays { --light: 2; --veil: url('../assets/veil-stays.webp'); --bar: var(--sand-400); }
-.tone-food { --light: 3; --veil: url('../assets/veil-food.webp'); --bar: var(--olive-400); }
-.tone-transit { --light: 4; --veil: url('../assets/veil-transit.webp'); --bar: var(--spruce-400); }
-.tone-experiences { --light: 5; --veil: url('../assets/veil-experiences.webp'); --bar: var(--plum-400); }
-.tone-insurance { --light: 6; --veil: url('../assets/veil-insurance.webp'); --bar: var(--stone-400); }
+.tone-flights { --light: 1; --veil: url('../assets/veil-flights.webp'); --bar: #83A2C6; }
+.tone-stays { --light: 2; --veil: url('../assets/veil-stays.webp'); --bar: #AD8266; }
+.tone-food { --light: 3; --veil: url('../assets/veil-food.webp'); --bar: #BBB580; }
+.tone-transit { --light: 4; --veil: url('../assets/veil-transit.webp'); --bar: #619B95; }
+.tone-experiences { --light: 5; --veil: url('../assets/veil-experiences.webp'); --bar: #D29DB6; }
+.tone-insurance { --light: 6; --veil: url('../assets/veil-insurance.webp'); --bar: #A39E94; }
 
 /* ------------------------------------------------------------------ buttons */
 /* no frames: a button sits on the switch's ground , lighter while held; the one that does the thing is
@@ -229,10 +229,11 @@ h1, h2, p { margin: 0; }
 button.tt-swap { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: -14px 0; padding: 0; border: 0; background: none;
   color: var(--soft); font: 400 14px/1.4 var(--font); }
 button.tt-swap .icon { width: 14px; height: 14px; }
-/* a bar in parts: each lit from its foot in its own colour, dark toward the top, where a thin line ends it (lit() in
-   js/app.js) */
+/* a bar in parts: each lit from its left in its own colour, dark toward its right, where a thin line ends it (lit() in
+   js/app.js); its canvas is the same light with its grain (js/light.js) */
 :is(.tt-bar, .sp-bar, .ex-bar) { height: 16px; display: flex; gap: 2px; }
-:is(.tt-bar, .sp-bar, .ex-bar) > .lit { background: linear-gradient(var(--line), var(--line)) top / 100% 1.5px no-repeat, linear-gradient(to top, var(--lit), var(--dark)); }
+:is(.tt-bar, .sp-bar, .ex-bar) > .lit { overflow: hidden; background: linear-gradient(var(--c), var(--c)) right / 1.5px 100% no-repeat, linear-gradient(to right, var(--c), color-mix(in srgb, var(--c) 17%, black)); }
+.lit canvas { display: block; width: 100%; height: 100%; }
 .tt-bar { margin-top: 14px; }
 .tt-bar span { min-width: 3px; transform-origin: 0 50%; }
 .tt-keys { margin-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px; font: 400 14px/1.25 var(--font); color: var(--soft); }
@@ -361,8 +362,6 @@ button.row:active { background: var(--press); }
 .om-note.om-also { margin-top: 4px; } /* a saving inside the figure, named */
 .sp { padding: 14px 16px; }
 .sp-bar span { min-width: 3px; transform-origin: 0 50%; }
-.sp-key i.before { background: var(--moss-400); }
-.sp-key i.there { background: var(--moss-600); }
 .sp-keys { margin-top: 8px; display: grid; gap: 3px; font: 400 14px/1.3 var(--font); color: var(--soft); }
 .sp-key { display: flex; align-items: center; gap: 8px; }
 .sp-key i { width: 8px; height: 8px; flex: none; }

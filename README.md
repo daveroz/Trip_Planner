@@ -303,8 +303,9 @@ still (`#1F2630`); the open trip's card is a step lighter than the others. A box
 
 Each section has one family of colour, on every bar: flights navy, stays sand, food olive, getting
 around spruce, experiences plum, insurance stone (`LAMPS` and `FAMILIES` in `js/data.js`). Its total has two soft swirls of light over the
-whole card, swaying where they are, in the section's colour in the trip's bar; `tools/light.js` draws it (`assets/veil-*.webp`). Bars stay in their cards, never on the picture. The thick ones, 16 px, are lit from the foot in each part's own colour and go
-dark toward the top, where a thin line ends them; the thin ones that show progress are flat. All
+whole card, swaying where they are, in the section's colour in the trip's bar; `tools/light.js` draws it (`assets/veil-*.webp`). Bars stay in their cards, never on the picture. The thick ones, 16 px, hold still: each part is lit from its left in its own colour, under a sprayed grain, and goes
+dark toward its right, where a thin line ends it (`js/light.js` paints each once); the thin ones are flat. The bars' colours are halfway between
+Nova's muted families and the vivid colours of the silk. All
 twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
 
 - **The plan's total** reads left to right like a headline, with the other currency at the end of its label's line: tap "≈ 13,804 EUR" to
@@ -332,7 +333,7 @@ The motion (`js/motion.js`) follows the car's lights. At start-up the total coun
 money goes lights up from the left, part after part; on the summary, what one more day and one more person would add
 count up while the bar of before you go and while you're there lights up. Pages rise from the bottom while a light
 opens along the top and glides along the tab bar, in ochre. A light runs once round a pressed round button, and bars
-light up from the left. Beside the lights, a page puts itself together: its small type lights up, a section's figure comes into focus as it counts, and its rows and trips arrive one after
+open from the left, in their own colours all along. Beside the lights, a page puts itself together: its small type lights up, a section's figure comes into focus as it counts, and its rows and trips arrive one after
 another; a dialog does the same, its button growing out from its centre. A figure that
 changes where it stands (a person added, a cost typed) rolls from what it showed to what it shows. The strips have no
 motion of their own: they rise with the page, as the cards do. The plan's start-up and the summary's both end 1.2 s after your finger
