@@ -196,10 +196,15 @@
   const lasting = (duration, i, ms) => typeof duration === 'function' ? duration(i) : duration || ms;
   /** How every chart starts, in its own colours all along: it is whole a little past halfway, and rests. */
   const open = (from, whole) => [from, { ...whole, offset: 0.55 }, whole];
-  /** Bars open one after another, left to right. */
+  /** Bars open one after another, left to right. One with a grain (.lit) is uncovered instead of stretched, so its grain holds still
+   *  and is there from the start; the line it ends in goes along its edge. */
   function ignite(spans, delay, step, duration) {
-    Array.from(spans).forEach((s, i) => play(s, open({ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }),
-      { duration: lasting(duration, i, 760), easing: LAND, delay: (delay || 0) + i * (step == null ? 110 : step) }));
+    Array.from(spans).forEach((s, i) => {
+      const o = { duration: lasting(duration, i, 760), easing: LAND, delay: (delay || 0) + i * (step == null ? 110 : step) };
+      if (!s.classList.contains('lit')) { play(s, open({ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }), o); return; }
+      play(s, open({ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }), o);
+      play(s, open({ opacity: 1, transform: 'translateX(-100%)' }, { opacity: 1, transform: 'none' }), { ...o, pseudoElement: '::after' });
+    });
   }
   /*
    * Every chart starts at the same speed (Nova visual rules, chapter 11): with its page from 380 ms, landing at SETTLED;
