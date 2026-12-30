@@ -67,8 +67,8 @@ jobs:
             echo "SIGNED_WITH_FIXED_KEY=true"
           } >> "$GITHUB_ENV"
 
-      # Futura 100 is a licensed face, so it is never readable in the repository: .github/futura100.tar.enc holds its four
-      # Latin cuts (Text Book, Text Medium, Bold, Medium for figures) locked with AES-256, and one secret, FUTURA100_KEY,
+      # Futura 100 is a licensed face, so it is never readable in the repository: .github/futura100.tar.enc holds its five
+      # Latin cuts (Text Book, Medium, Demibold and Bold, Medium for figures) locked with AES-256, and one secret, FUTURA100_KEY,
       # unlocks them into fonts/ for the APK. Without it the app shows Jost, as the web app does.
       - name: Futura 100
         env:
@@ -79,7 +79,7 @@ jobs:
             exit 0
           fi
           export KEY="$(printf '%s' "$KEY" | tr -d '[:space:]')"
-          files="futura100-text-400.woff2 futura100-text-500.woff2 futura100-700.woff2 futura100-figures-500.woff2"
+          files="futura100-text-400.woff2 futura100-text-500.woff2 futura100-text-600.woff2 futura100-text-700.woff2 futura100-figures-500.woff2"
           if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in .github/futura100.tar.enc -out "$RUNNER_TEMP/futura100.tar" 2>/dev/null \
             || ! tar -x -C fonts -f "$RUNNER_TEMP/futura100.tar" $files 2>/dev/null; then
             echo "::warning::FUTURA100_KEY doesn't unlock .github/futura100.tar.enc (pasted only in part, or another key), so this APK shows Jost."

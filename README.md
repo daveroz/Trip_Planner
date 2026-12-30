@@ -76,7 +76,7 @@ Each run's summary prints the APK's signing certificate (SHA-1 and SHA-256), so 
 ### The typeface
 
 One more secret unlocks Futura 100, the app's typeface: a licensed font, so it is never readable in the repository.
-`.github/futura100.tar.enc` holds its four cuts (Text Book, Text Medium, Bold, and Medium for figures, with Latin
+`.github/futura100.tar.enc` holds its five cuts (Text Book, Medium, Demibold and Bold, and Medium for figures, with Latin
 Extended-A, so names like Łódź and Kraków draw in it too) locked with AES-256, and **FUTURA100_KEY** (one short line,
 the same key as Budgetwise's) is the key the build uses to unlock them into the APK. The build checks each font comes
 out whole. Without the key the APK shows Jost, as the web app does.
@@ -287,8 +287,8 @@ figures only: no card, bar or button is filled with it. The tab bar is the cards
 lighter navy (`#303743`). Ochre (`#745D2B`) is the accent (10% at most): the
 chosen cell of a strip and a page's one filled button; its lighter step, `#AF9967`, draws lines and words on navy. What went over its budget is in clay (`#C18B68`). It is never a section's colour.
 
-Type follows Nova's rules: capitals for section titles, tabs and buttons, sentences for all that's read; bold for section titles, buttons, what's
-chosen and a section's sum. A button is words or an icon, never both.
+Type follows Nova's rules: capitals for section titles, tabs and buttons, sentences for all that's read.
+Each weight has one job: Book is what's read, Medium the main amounts and small capitals, Demibold names (a title, a section), what's chosen and sums, Bold a button's words, nothing else. A button is words or an icon, never both.
 
 No page has a title: its main card comes first, on a picture that runs corner to corner from the top of the screen, under
 the phone's clock (`assets/ground.webp`: silk falling in long folds, near black navy
