@@ -1831,11 +1831,41 @@
   wideMQ.addEventListener('change', render);
   window.addEventListener('resize', fitSwitches);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSwitches); // measured again in the app's own type
-  /** The top of the screen is the picture's until the page is scrolled; then what passes under the clock is dimmed. */
-  const dimTop = () => document.documentElement.classList.toggle('scrolled', window.scrollY > 4);
+  /**
+   * The melt at the top of the screen: a strip a little taller than the status bar, where every line of the page is drawn from
+   * further down the nearer it is to the edge, so what passes there stretches up, hardly at first. A map tells the filter how far, by its
+   * green; the blurs over it are css/app.css's. Where the filter isn't known, the strip only dims.
+   */
+  function melt() {
+    const strip = $('.page-shade'), w = strip.offsetWidth, h = strip.offsetHeight, far = h * 0.5;
+    if (!w || !h || !window.CSS || !CSS.supports('backdrop-filter', 'url(#melt)')) return;
+    const map = Object.assign(document.createElement('canvas'), { width: 1, height: h * 2 }), g = map.getContext('2d');
+    for (let y = 0; y < h * 2; y++) {
+      g.fillStyle = `rgb(128 ${Math.round((Math.pow(1 - (y + 0.5) / (h * 2), 2) / 2 + 0.5) * 255)} 128)`;
+      g.fillRect(0, y, 1, 1);
+    }
+    const box = `x="0" y="0" width="${w}" height="${h}"`, old = $('svg', strip);
+    if (old) old.remove();
+    strip.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute"><filter id="melt" filterUnits="userSpaceOnUse" ${box} color-interpolation-filters="sRGB">
+      <feImage href="${map.toDataURL()}" ${box} preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="0" data-far="${far * 2}" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`);
+    document.documentElement.classList.add('melts');
+    melted = -1; dimTop();
+  }
+  /** The top of the screen is the picture's until the page is scrolled; then what passes under the clock melts into the dark, more with each pixel up to 56. */
+  let melted = -1;
+  function dimTop() {
+    const x = Math.max(0, Math.min(1, window.scrollY / 56)), much = x * x * (3 - 2 * x);
+    if (much === melted) return;
+    melted = much;
+    document.documentElement.classList.toggle('scrolled', much > 0);
+    $('.page-shade').style.setProperty('--melt', much.toFixed(3));
+    const pull = $('#melt feDisplacementMap');
+    if (pull) pull.setAttribute('scale', (pull.dataset.far * much).toFixed(1));
+  }
   window.addEventListener('scroll', dimTop, { passive: true });
   /** How tall the phone's status bar is, in the page's pixels, from the Android app: the page is drawn under it. */
   const insetTop = (px) => { if (px > 0) document.documentElement.style.setProperty('--inset-top', Math.max(8, px) + 'px'); };
+  if (window.ResizeObserver) new ResizeObserver(melt).observe($('.page-shade'));
   try { if (window.TripAndroid && window.TripAndroid.insetTop) insetTop(window.TripAndroid.insetTop()); } catch (e) { /* an older app */ }
   R.onChange(() => render());
   window.addEventListener('pagehide', () => S.saveNow());

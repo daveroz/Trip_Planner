@@ -79,9 +79,19 @@ h1, h2, p { margin: 0; }
 .shell { position: relative; max-width: var(--col); margin: 0 auto; }
 .col.side { display: none; }
 .page { position: relative; padding: calc(var(--inset-top) + var(--under)) var(--page) calc(var(--tabbar) + var(--inset-bottom) + 96px); }
-.page-shade { position: fixed; left: 0; right: 0; top: 0; height: calc(var(--inset-top) + 14px); z-index: 5; pointer-events: none;
-  background: linear-gradient(180deg, rgb(2 4 11 / 0.94), rgb(2 4 11 / 0.6) 60%, transparent); opacity: 0; transition: opacity 0.2s; }
-.scrolled .page-shade { opacity: 1; } /* only once words pass under the clock: at rest the picture runs to the top edge */
+/* the melt: what goes up under the clock is drawn out toward the top edge (#melt, js/app.js), runs together and sinks into the dark,
+   each of them easing in from nothing at the strip's foot, so no line shows where it starts. At rest there is none of it: it
+   comes with the finger, all there once the page is 56 px up (--melt, 0 to 1) */
+.page-shade { position: fixed; left: 0; right: 0; top: 0; height: calc(var(--inset-top) + 22px); z-index: 5; pointer-events: none; visibility: hidden; }
+.scrolled .page-shade { visibility: visible; }
+.page-shade i { position: absolute; inset: 0; opacity: var(--melt, 0); }
+.melts .page-shade i:nth-child(1) { opacity: 1; backdrop-filter: url(#melt); }
+.melts .page-shade i:nth-child(2) { backdrop-filter: blur(0.7px); -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 1) 40%, rgb(0 0 0 / 0.93) 50%, rgb(0 0 0 / 0.74) 60%, rgb(0 0 0 / 0.5) 70%, rgb(0 0 0 / 0.26) 80%, rgb(0 0 0 / 0.07) 90%, rgb(0 0 0 / 0) 100%); }
+.melts .page-shade i:nth-child(3) { backdrop-filter: blur(1.6px); -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 1) 25%, rgb(0 0 0 / 0.93) 35%, rgb(0 0 0 / 0.74) 45%, rgb(0 0 0 / 0.5) 56%, rgb(0 0 0 / 0.26) 66%, rgb(0 0 0 / 0.07) 76%, rgb(0 0 0 / 0) 86%); }
+.melts .page-shade i:nth-child(4) { backdrop-filter: blur(3.5px); -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 1) 10%, rgb(0 0 0 / 0.93) 20%, rgb(0 0 0 / 0.74) 31%, rgb(0 0 0 / 0.5) 41%, rgb(0 0 0 / 0.26) 51%, rgb(0 0 0 / 0.07) 62%, rgb(0 0 0 / 0) 72%); }
+.melts .page-shade i:nth-child(5) { backdrop-filter: blur(7px); -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 0.93) 10%, rgb(0 0 0 / 0.74) 19%, rgb(0 0 0 / 0.5) 29%, rgb(0 0 0 / 0.26) 39%, rgb(0 0 0 / 0.07) 48%, rgb(0 0 0 / 0) 58%); }
+.melts .page-shade i:nth-child(6) { backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 0.93) 7%, rgb(0 0 0 / 0.74) 14%, rgb(0 0 0 / 0.5) 21%, rgb(0 0 0 / 0.26) 28%, rgb(0 0 0 / 0.07) 35%, rgb(0 0 0 / 0) 42%); }
+.page-shade i:nth-child(7) { background: linear-gradient(180deg, rgb(2 4 11 / 0.78) 0%, rgb(2 4 11 / 0.746) 12%, rgb(2 4 11 / 0.658) 25%, rgb(2 4 11 / 0.533) 38%, rgb(2 4 11 / 0.39) 50%, rgb(2 4 11 / 0.247) 62%, rgb(2 4 11 / 0.122) 75%, rgb(2 4 11 / 0.034) 88%, rgb(2 4 11 / 0) 100%); }
 .page-fade { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--tabbar) + var(--inset-bottom) + 40px); z-index: 5; pointer-events: none;
   background: linear-gradient(180deg, transparent, var(--bg) 40px); }
 /* the stage: a page's top, down to its switch and the round buttons on its line, on the picture (assets/ground.webp), which runs corner
