@@ -39,12 +39,12 @@ Each run's APK is also attached to the run in the Actions tab.
 
 ### Icon
 
-The icon is a carry-on crossed by the curve of the earth, in ochre on the navy of the page, with the lines of the app's
-picture behind it, drawn by `tools/icon.py`. It stands where the eye puts its middle, not where its box does. The script
+The icon is a white carry-on on the page's navy, an amber belt round it, a see-through handle and a second case behind,
+drawn by `tools/icon.js`. It stands where the eye puts its middle, not where its box does. The script
 writes the adaptive icon's layers, the legacy icons, the themed (monochrome) icon and the web app's icons:
 
 ```sh
-python3 tools/icon.py   # needs numpy, Pillow and shapely
+node tools/icon.js   # needs Playwright and its Chromium
 ```
 
 ### Signing, so updates install over each other
@@ -372,7 +372,7 @@ android/               the Android app: a full-screen web view over the bundled 
 .github/workflows/     builds, signs and publishes the APK
 tests/model.test.js    workbook parity and calculation tests
 tests/i18n.test.js     every phrase in the app has its Spanish, with the same blanks
-tools/icon.py          draws the app icon (Android and web)
+tools/icon.js          draws the app icon (Android and web)
 tools/light.js         draws the still pictures of js/light.js: the one at the top and the light on the sections' totals
 sw.js, manifest.webmanifest, assets/   offline cache and app icons
 ```
