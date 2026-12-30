@@ -5,7 +5,8 @@
  * quieter behind the words. Over both lies the grain of Paper's Grain Gradient (vendor/paper): it gives
  * the light a little more or less, as spray does, with a few specks of the next colour, and holds still while the light moves under it.
  * So it is drawn once for each size, and only the light 30 times a second.
- * Each comes in over its still picture (assets/ground.webp and veil-*.webp, made of these same shaders by
+ * The thick bars have a light and a grain of their own, painted once and still (bars, below).
+ * The living ones come in over their still pictures (assets/ground.webp and veil-*.webp, made of these same shaders by
  * tools/light.js). All is drawn with WebGL, and only while it can be seen: not in the background, not scrolled away,
  * not under a dialog. Where the phone can't, or its animations are off, the still pictures (css/app.css) are there instead.
  */
@@ -16,12 +17,12 @@
   // fold and dark again; then each section's, by --light (css/app.css), through its colour in the trip's bar and back
   const HEAT = [[0, '#050911'], [.20, '#08142A'], [.31, '#11356A'], [.395, '#3A78BE'], [.43, '#A3C0BC'], [.47, '#FFE08E'], [.55, '#F8C660'], [.635, '#BE8322'], [.74, '#5C3A0C'], [.85, '#140D05']];
   const COLOURS = [HEAT, ...[
-    ['#151C28', '#1D293B', '#45566D', '#AAB9CD', '#8E9DB2', '#263247', '#151C28'], // flights, navy
-    ['#1F180F', '#322A1E', '#4E4130', '#8D7A61', '#6F5D44', '#322A1E', '#1F180F'], // stays, sand
-    ['#1A1A10', '#303126', '#625A49', '#BCB8A0', '#AAA58C', '#454638', '#1A1A10'], // food, olive
-    ['#101C1C', '#1D2F2F', '#2F4949', '#618584', '#476767', '#1D2F2F', '#101C1C'], // transit, spruce
-    ['#20161B', '#36262E', '#755665', '#E2CED6', '#CAAFBA', '#533B47', '#20161B'], // experiences, plum
-    ['#1B1916', '#2D2B26', '#57534B', '#A09B90', '#827D73', '#45423B', '#1B1916'], // insurance, stone
+    ['#121921', '#1C2734', '#3A516B', '#93AECD', '#648BB8', '#263546', '#121921'], // flights, navy
+    ['#1C120C', '#2B1C12', '#593925', '#B89279', '#996340', '#3A2618', '#1C120C'], // stays, sand
+    ['#1F1D11', '#302E1B', '#635F38', '#C4BF90', '#AAA360', '#413E24', '#1F1D11'], // food, olive
+    ['#0A1716', '#102422', '#214B47', '#74A8A2', '#39827A', '#16312E', '#0A1716'], // transit, spruce
+    ['#24181E', '#38252E', '#734D5F', '#D8A9BF', '#C784A4', '#4C323E', '#24181E'], // experiences, plum
+    ['#191816', '#272622', '#514E46', '#AFAAA1', '#8C8679', '#35332E', '#191816'], // insurance, stone
   ].map((row) => [HEAT[0], ...row.map((c, i) => [[.18, .34, .50, .62, .75, .90, 1][i], c])])];
   /** A row of COLOURS as one continuous blend, 256 steps, smoothed so that no colour leaves a ring. */
   function blend(row) {
@@ -261,11 +262,59 @@
     picture('.page:not([hidden]) .pn-lead > .veil', veil, ['vendor/paper/noise.png']),
   ];
   const go = () => pictures.forEach((x) => x.go());
-  /** Puts the living pictures on the page that shows (they go with you from tab to tab), and starts or rests them; to
+
+  /*
+   * The thick bars (lit() in js/app.js): each part is lit from its left in its own colour and dark toward its right, where a
+   * line in that colour ends it, with a sprayed grain of the light's own steps, its brightest specks soft yellow. Each is painted
+   * once, at its very size, and again only when its size or colour changes, so nothing moves and nothing runs.
+   */
+  const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const sizes = new WeakMap(); // each part's, in the screen's pixels
+  function paint(el) {
+    const [w, h] = sizes.get(el) || [], key = `${el.dataset.c} ${w} ${h}`;
+    if (!w || !h || !el.dataset.c) return;
+    const canvas = el.firstElementChild || el.appendChild(document.createElement('canvas'));
+    if (canvas.painted === key) return;
+    canvas.painted = key;
+    canvas.width = w; canvas.height = h;
+    const pen = canvas.getContext('2d'), own = rgb(el.dataset.c), full = Math.max(...own) > 195 ? .9 : 1; // the palest let down a little
+    const yellow = [255, 224, 142], steps = [...[.1, .17, .36, .74 * full, full].map((k) => own.map((x) => x * k)), own.map((x, i) => x * .6 + yellow[i] * .4), yellow, yellow];
+    const out = pen.createImageData(w, h), line = w - Math.max(1, Math.round(h / 12)); // 1.3 of the bar's 16 px
+    for (let y = 0; y < h; y++) {
+      let seed = (y + 1) * 7919, speck = 0; // by row, so a part that grows keeps its grain
+      const chance = () => { seed = (seed + 0x6D2B79F5) | 0; let k = Math.imul(seed ^ seed >>> 15, 1 | seed); k = k + Math.imul(k ^ k >>> 7, 61 | k) ^ k; return ((k ^ k >>> 14) >>> 0) / 4294967296; };
+      for (let x = 0; x < w; x++) {
+        const light = 14 * (.05 + .265 * Math.pow(1 - x / w, 1.25)), grain = chance() + chance() + chance() - 1.5;
+        speck = chance() < .05 ? chance() : speck * .45;
+        const v = Math.min(6.9, Math.max(0, light + grain * .55 + speck * 1.5 * light / 4.4)), i = v | 0, at = (y * w + x) * 4;
+        for (let k = 0; k < 3; k++) out.data[at + k] = x >= line ? own[k] * full : steps[i][k] + (steps[i + 1][k] - steps[i][k]) * (v - i);
+        out.data[at + 3] = 255;
+      }
+    }
+    pen.putImageData(out, 0, 0);
+  }
+  const sized = root.ResizeObserver && new ResizeObserver((all) => {
+    for (const { target, contentRect: r, devicePixelContentBoxSize: d } of all) {
+      const px = root.devicePixelRatio || 1;
+      const own = d ? [d[0].inlineSize, d[0].blockSize] : [0, 0]; // to the pixel, a wide page's zoom in it (css/app.css)
+      sizes.set(target, [Math.max(own[0], Math.round(r.width * px)), Math.max(own[1], Math.round(r.height * px))]);
+      paint(target);
+    }
+  });
+  function bars() {
+    if (!sized) return; // the plain light (css/app.css)
+    for (const el of document.querySelectorAll('.lit[data-c]')) {
+      if (sizes.has(el)) paint(el); // perhaps another colour; another size is told of
+      else { sizes.set(el, []); try { sized.observe(el, { box: 'device-pixel-content-box' }); } catch (e) { sized.observe(el); } }
+    }
+  }
+
+  /** Paints the bars, puts the living pictures on the page that shows (they go with you from tab to tab), and starts or rests them; to
    *  call whenever the pages are drawn. */
   function place() {
     if (!layer && (layer = document.getElementById('layer'))) new MutationObserver(go).observe(layer, { attributes: true, attributeFilter: ['hidden'] });
     pictures.forEach((x) => x.place());
+    bars();
   }
   document.addEventListener('visibilitychange', go);
   if (calm.addEventListener) calm.addEventListener('change', () => { if (calm.matches) pictures.forEach((x) => x.rest()); else place(); });

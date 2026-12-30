@@ -19,17 +19,18 @@
    *  neighbours far apart, to colour-blind eyes too, and none is more saturated than the rest. Never ochre, which is the accent, nor rust, which warns. Each reads on the black
    *  cards (3:1 and up), and the bar's key names every part, so none is told by its colour alone. css/app.css repeats
    *  them as --cat-0 to --cat-5. */
-  const LAMPS = ['#8E9DB2', '#6F5D44', '#AAA58C', '#476767', '#CAAFBA', '#827D73'];
-  /** Each category's family, light to dark (steps 300 to 600 of the scales in css/app.css), its lamp among them: the open
-   *  section's costs take a step each, on its bar and on the square beside each cost. The steps past them would sink
-   *  into the black, and the near-whites belong to the words. */
+  const LAMPS = ['#648BB8', '#996340', '#AAA360', '#39827A', '#C784A4', '#8C8679'];
+  /** What's paid before you go, and there: one green, light and deep. */
+  const SPLIT = { before: '#76A375', there: '#4A7650' };
+  /** Each category's family, light to dark, its lamp among them: the open section's costs take a step each, on its bar
+   *  and on the square beside each cost. A step past them would sink into the black, and the near-whites belong to the words. */
   const FAMILIES = {
-    flights: ['#AAB9CD', '#8E9DB2', '#718096', '#45566D'], // navy
-    stays: ['#B5A18A', '#8D7A61', '#6F5D44'], // sand, from 400, as its paler steps read as ecru
-    food: ['#BCB8A0', '#AAA58C', '#89836B', '#625A49'], // olive
-    transit: ['#A3BEBC', '#82A3A1', '#618584', '#476767'], // spruce
-    experiences: ['#CAAFBA', '#B1919F', '#947282', '#755665'], // plum
-    insurance: ['#BCB7AC', '#A09B90', '#827D73', '#57534B'], // stone
+    flights: ['#A5BCD6', '#83A2C6', '#648BB8', '#445F7D'], // navy
+    stays: ['#C4A590', '#AD8266', '#996340', '#68432C'], // sand
+    food: ['#CECAA3', '#BBB580', '#AAA360', '#746F41'], // olive
+    transit: ['#8CB7B2', '#619B95', '#39827A', '#275853'], // spruce
+    experiences: ['#DFB8CA', '#D29DB6', '#C784A4', '#875A70'], // plum
+    insurance: ['#BCB9B1', '#A39E94', '#8C8679', '#5F5B52'], // stone
   };
 
   /** Currencies: code, name, the country whose round flag stands for it, decimals shown on small amounts. */
@@ -242,7 +243,7 @@
     };
   }
 
-  root.TripData = { CATEGORIES, LAMPS, FAMILIES, CURRENCIES, CURRENCY, SEED_RATES, AIRLINES, AIRLINE, STAYS, STAY_TAXES, GUESTS,
+  root.TripData = { CATEGORIES, LAMPS, FAMILIES, SPLIT, CURRENCIES, CURRENCY, SEED_RATES, AIRLINES, AIRLINE, STAYS, STAY_TAXES, GUESTS,
     DEFAULT_SETTINGS, sampleTrip, blankTrip, item, uid };
   if (typeof module !== 'undefined') module.exports = root.TripData;
 })(typeof window !== 'undefined' ? window : globalThis);

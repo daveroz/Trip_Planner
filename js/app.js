@@ -165,12 +165,8 @@
     });
   }
 
-  /** A part of a bar: as long as its share, lit from its foot in its own colour, the paler colours toned down the most. */
-  function lit(v, hex) {
-    const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), pale = Math.max(...rgb) / 255;
-    const at = (k) => `rgb(${rgb.map((x) => Math.round(x * k)).join(' ')})`;
-    return `<span class="lit" style="flex:${v} 1 0;--lit:${at(1.02 - 0.5 * pale)};--dark:${at(0.4 - 0.2 * pale)};--line:${at(1.2 - 0.45 * pale)}"></span>`;
-  }
+  /** A part of a thick bar: as long as its share, lit from its left in its own colour, on a canvas js/light.js lays in it. */
+  const lit = (v, hex) => `<span class="lit" data-keep data-c="${hex}" style="flex:${v} 1 0;--c:${hex}"></span>`;
 
   /*
    * The total, read left to right like a headline: the figure and the other currency under it; a bar of where the
@@ -467,8 +463,8 @@
     const len = Math.max(money(more.day * k).length, money(more.person * k).length) + 1; // both figures at one size
     // the split, in the currency the plan shows its total in: ≈ marks the part paid in another
     const groups = [[before, T('Before you go'), 'before'], [there, T("While you're there"), 'there']].filter(([g]) => g.ids.length);
-    const bar = groups.filter(([g]) => g.home > 0).map(([g, , tone]) => lit(g.home, tone === 'before' ? '#8FA28B' : '#536752')).join('');
-    const keys = groups.map(([g, name, tone]) => `<span class="sp-key"><i class="${tone}" aria-hidden="true"></i><span class="sp-name">${name}</span>
+    const bar = groups.filter(([g]) => g.home > 0).map(([g, , tone]) => lit(g.home, D.SPLIT[tone])).join('');
+    const keys = groups.map(([g, name, tone]) => `<span class="sp-key"><i style="background:${D.SPLIT[tone]}" aria-hidden="true"></i><span class="sp-name">${name}</span>
           <span class="sp-val">${g.cur !== disp && g.home > 0 ? '≈ ' : ''}${num(g.home * k)} ${esc(disp)} · ${pct(g.share)}</span></span>`).join('');
     const split = any ? `
         <div class="sp-bar" role="img" aria-label="${T('Paid before you go {a}, spent there {b}', { a: pct(before.share), b: pct(there.share) })}">${bar}</div>
@@ -1291,7 +1287,7 @@
     }
   }
   /**
-   * Every bar of a page or a section lights up from the left with a flash (js/motion.js SPEED): a bar in parts part after
+   * Every bar of a page or a section opens from the left (js/motion.js SPEED): a bar in parts part after
    * part (not the budget left), the thin ones of what was paid against a budget one after another. Those in view land
    * together (or every one, `all`: a dialog's); the rest wait until half of them is scrolled into view.
    */
