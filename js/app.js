@@ -1016,8 +1016,8 @@
         return { title: T('Trip'), sub: `${plural(t.days, 'day')} · ${plural(t.people, 'person')}`, body: `
           <div class="field"><span class="lbl">${T('Name')}</span><input class="well text" data-target="trip" data-field="name" value="${esc(t.name)}" maxlength="40" autocomplete="off" placeholder="${T('Where to?')}" enterkeyhint="done"></div>
           <div class="actions">
-            <button class="btn" data-act="dup-trip" data-id="${esc(t.id)}">${icon('copy')}${T('Duplicate')}</button>
-            <button class="btn" data-act="ask-delete" data-id="${esc(t.id)}">${icon('trash')}${T('Delete')}</button>
+            <button class="btn" data-act="dup-trip" data-id="${esc(t.id)}">${T('Duplicate')}</button>
+            <button class="btn" data-act="ask-delete" data-id="${esc(t.id)}">${T('Delete')}</button>
           </div>
           <div class="actions" style="margin-top:10px">${closeBtn()}</div>` };
       case 'delete': {
@@ -1061,7 +1061,7 @@
       }
       case 'restore-from':
         return { title: T('Restore'), sub: T('Google Drive or a file'), body: `<p class="dlg-text">${T("Google Drive's backup replaces the trips on this phone; a backup file adds its trips to them.")}</p>
-          <div class="actions"><button class="btn" data-act="restore-drive">${icon('download')}${T('From Google Drive')}</button><button class="btn" data-act="restore-file">${T('From a file')}</button></div>
+          <div class="actions"><button class="btn" data-act="restore-drive">${T('From Google Drive')}</button><button class="btn" data-act="restore-file">${T('From a file')}</button></div>
           <div class="actions"><button class="btn" data-act="close">${T('Cancel')}</button></div>` };
       case 'message':
         return { title: d.title, sub: d.sub || '', body: `<p class="dlg-text">${esc(d.text)}</p><div class="actions">${closeBtn(T('OK'))}</div>` };
@@ -1135,7 +1135,10 @@
     for (const sw of $$('.page:not([hidden]) .seg, #side .seg, #layer:not([hidden]) .seg')) {
       if (!sw.offsetParent) continue;
       sw.classList.remove('tight');
-      if ($$('button', sw).some(tight)) sw.classList.add('tight');
+      sw.classList.add('fitting'); // measured as if each were chosen (bold), so the size is the same whichever is
+      const over = $$('button', sw).some(tight);
+      sw.classList.remove('fitting');
+      sw.classList.toggle('tight', over);
     }
   }
 

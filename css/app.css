@@ -143,14 +143,16 @@ h1, h2, p { margin: 0; }
 }
 
 /* ------------------------------------------------------------------ text */
-.kicker, .lbl { font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
+/* Nova's type rules: capitals name a fixed part of the app (a title, a section, a tab) and stand on every button, what is read is a
+   sentence; bold marks titles, sections, buttons, what is chosen and a sum of rows */
+.kicker, .lbl { font: 400 14px/1.2 var(--font); color: var(--label); }
 .title { font: 700 34px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
 .sub { font: 400 14px/1.35 var(--font); color: var(--soft); margin-top: 10px; }
 /* a section's title names a block, so it is medium, not bold: the page's title is the one bold heading */
-.section { font: 500 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
+.section { font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
 .hint { font: 400 14px/1.5 var(--font); color: var(--label); padding: 12px 0 0; }
 /* the currency beside a total: quiet, as Budgetwise's words beside a figure are */
-.unit { font: 500 12px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
+.unit { font: 400 14px/1 var(--font); color: var(--label); }
 .fig { font-family: var(--fig); font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
 
 /* ------------------------------------------------------------------ the totals */
@@ -195,15 +197,16 @@ h1, h2, p { margin: 0; }
 
 /* ------------------------------------------------------------------ the switch, after the car's mode selector */
 /* one track on the ground; the chosen word stands on a lighter piece that slides to the next choice (--n cells, standing at
-   --k). Tap a word or swipe across. Words read as sentences, at one weight chosen or not. A page's own switch (.lead: the
+   --k). Tap a word or swipe across. Words read as sentences, the chosen one bold. A page's own switch (.lead: the
    trip, the section) has its piece filled in ochre */
 .seg, .strip { position: relative; display: flex; height: 44px; padding: 4px; background: var(--ground); user-select: none; -webkit-user-select: none; }
 .seg { touch-action: pan-y; }
-.seg button, .chip { position: relative; border: 0; background: none; color: var(--label); font: 500 14px/1.15 var(--font); transition: color 320ms ease, background-color 320ms ease; }
+.seg button, .chip { position: relative; border: 0; background: none; color: var(--label); font: 400 14px/1.15 var(--font); transition: color 320ms ease, background-color 320ms ease; }
 .seg button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
 /* tapped anywhere in the track's 44 px, not only on the cell */
 .seg button::after { content: ''; position: absolute; top: -4px; bottom: -4px; left: 0; right: 0; }
 .seg button[aria-pressed='true'] { color: var(--ink); }
+.seg button[aria-pressed='true'], .seg.fitting button, .chip.on { font-weight: 700; } /* the cells keep their width, so nothing moves */
 .seg .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); background: var(--picked); pointer-events: none;
   transform: translateX(calc(var(--k) * 100%)); transition: transform 320ms cubic-bezier(0.3, 0.8, 0.3, 1); }
 .seg.lead .thumb { background: var(--fill); }
@@ -230,7 +233,7 @@ h1, h2, p { margin: 0; }
 .tt-lead { padding: 14px 16px 0; }
 .tt-body { padding: 14px 16px 0; }
 .tt-body > :first-child { margin-top: 0; }
-.tt-lbl { display: block; font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
+.tt-lbl { display: block; font: 400 14px/1.2 var(--font); color: var(--label); }
 /* the label, and at the end of its line what goes with the figure (the other currency, the budget's part) */
 .tt-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
 .tt-head { margin-top: 4px; display: flex; align-items: baseline; gap: 8px; }
@@ -303,7 +306,7 @@ button.cur-row:active { background: var(--press); }
 /* the six side by side, a switch like the others (44 px, the open one's cell ochre): each its icon and its share of
    the trip on one line */
 .seg.secs { margin: var(--block) 0; }
-.seg.secs button { gap: 4px; padding: 0 1px; font: 500 12px/1 var(--fig); }
+.seg.secs button { gap: 4px; padding: 0 1px; font-size: 12px; line-height: 1; }
 .seg.secs button .icon { width: 16px; height: 16px; margin: 0; }
 /* the open one: its subtotal and share on its colour; on black, a bar of its costs, how it is paid, then its costs */
 .pn-head { padding: 16px; }
@@ -380,9 +383,9 @@ button.row:active { background: var(--press); }
 .sp-empty { font: 400 14px/1.45 var(--font); color: var(--label); }
 /* a section's sum beside its title, as Budgetwise's: the same size as the figures it adds up (its rows are 16 px) */
 .sec-head .sec-sum { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 8px; min-width: 0;
-  font: 500 16px/1 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+  font: 700 16px/1 var(--font); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
 /* where the words after the figure don't fit beside the title (Spanish on a narrow phone) they drop under it */
-.sec-head .sec-sum small { font: 500 12px/1 var(--font); letter-spacing: 0; color: var(--label); }
+.sec-head .sec-sum small { font: 400 12px/1 var(--font); letter-spacing: 0; color: var(--label); }
 
 /* ------------------------------------------------------------------ expenses */
 /* what's been spent so far, read as the plan's total; a bar of each section's part against the budget, the track
