@@ -295,7 +295,9 @@ they are, each at its own pace, so it never repeats, under the sprayed grain of
 Paper's [Grain Gradient](https://shaders.paper.design/grain-gradient), which holds still (`js/light.js`; the sections' totals have it too); it rests when out of sight or when the phone's animations are off. The switch of trips and the round buttons stand
 on the picture's foot, half on it and half on the page's solid ground, which rounds up over it; in Settings one
 long button does. The picture goes up 20 px for every 100 the page does, as Koma's, and stays put with "reduce motion"
-on. Everything after that is on solid ground.
+on. What passes
+under the clock stretches up, runs together and sinks into the dark, each easing in, in a strip 22 px taller than the status bar
+(`.page-shade`; Nova's melt). Everything after that is on solid ground.
 
 Corners are 12 px, 6 inside a card and never under 4; buttons are round (a disc for an icon, a pill for words) and the
 bars' parts square. Nothing has a frame: what you can tap sits on a lighter ground (`#0E141E`), what is held on a lighter one
