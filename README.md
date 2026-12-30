@@ -287,6 +287,9 @@ figures only: no card, bar or button is filled with it. The tab bar is the cards
 lighter navy (`#303743`). Ochre (`#745D2B`) is the accent (10% at most): the
 chosen cell of a strip and a page's one filled button; its lighter step, `#AF9967`, draws lines and words on navy. What went over its budget is in clay (`#C18B68`). It is never a section's colour.
 
+Type follows Nova's rules: capitals for section titles, tabs and buttons, sentences for all that's read; bold for section titles, buttons, what's
+chosen and a section's sum. A button is words or an icon, never both.
+
 No page has a title: its main card comes first, on a picture that runs corner to corner from the top of the screen, under
 the phone's clock (`assets/ground.webp`: silk falling in long folds, near black navy
 that turns a vivid blue, meets a line of soft yellow, and glows gold in the heart of each fold, so the two opposite colours
