@@ -81,7 +81,8 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
-            all { it.maxHeapSize = '3g'; it.systemProperties System.properties.findAll { k, v -> k.toString().startsWith('trip.') } }
+            // each class on a pretend phone of its own: one left by another class's tests stops drawing anew
+            all { it.maxHeapSize = '3g'; it.forkEvery = 1; it.systemProperties System.properties.findAll { k, v -> k.toString().startsWith('trip.') } }
         }
     }
 }
