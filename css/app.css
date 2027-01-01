@@ -156,6 +156,16 @@ h1, h2, p { margin: 0; }
 /* the currency beside a total: quiet, as Budgetwise's words beside a figure are */
 .unit { font: 400 14px/1 var(--font); color: var(--label); }
 .fig { font-family: var(--fig); font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
+/* a figure rolling (js/motion.js digits): the figure itself, unseen, keeps the room; over it each place has its strip of
+   digits, soft where they come in and leave, clear of a digit and a comma at rest (Futura stands a little below its line's middle) */
+.rolls { position: relative; display: inline-block; }
+.rolls .said { -webkit-text-fill-color: transparent; }
+.rolls .reels { --soft: linear-gradient(transparent calc(50% - 0.61em), #000 calc(50% - 0.43em), #000 calc(50% + 0.43em), transparent calc(50% + 0.6em));
+  position: absolute; top: 0; bottom: -0.22em; left: -0.5em; right: -0.5em; overflow: hidden; pointer-events: none; -webkit-mask-image: var(--soft); mask-image: var(--soft); }
+.reels > span { position: absolute; top: 0; margin-left: 0.5em; height: calc(100% - 0.22em); }
+.reels > span > span { display: block; height: 100%; }
+.reels i { display: block; height: 100%; font-style: normal; white-space: pre; }
+.reels .by { opacity: 0.4; text-align: center; } /* one that only passes */
 
 /* ------------------------------------------------------------------ the totals */
 /* the open section's total wears the section's colour in the trip's bar, in words of ecru: two soft swirls of light over
@@ -229,8 +239,8 @@ h1, h2, p { margin: 0; }
 /* ------------------------------------------------------------------ the total: a headline and a strip */
 /* the figure read left to right, the other currency under it, a bar of where the money goes (js/motion.js lights it up
    from the left at start-up), then a person's and a day's part side by side.
-   Totals are Budgetwise's: a tab's main total 34 px, a card's or a section's 30, two side by side 20, a section's sum
-   beside its title the size of the rows it adds up (16), all in the figures' cut at 500, 12 px under their label */
+   Totals are Budgetwise's: a tab's, a card's or a section's main total 34 px, two side by side 22 (16 where they wouldn't fit),
+   a section's sum beside its title the size of the rows it adds up (16) */
 .trip-total { background: var(--card); container-type: inline-size; }
 .tt-lead { padding: 14px 16px 0; }
 .tt-body { padding: 14px 16px 0; }
@@ -257,12 +267,13 @@ button.tt-swap .icon { width: 14px; height: 14px; }
 .tt-keys { margin-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px; font: 400 14px/1.25 var(--font); color: var(--soft); }
 .tt-keys > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tt-keys i { width: 9px; height: 9px; flex: none; }
+:is(.tt-val, .om-fig, .fact-val).less { font-size: 16px; } /* js/app.js fitFigures */
 .tt-body > .tt-strip:first-child { margin-top: 0; border-top: 0; }
 .tt-strip { margin: 12px -16px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--div); }
 .tt-cell { min-width: 0; padding: 10px 16px 10px; }
 .tt-cell + .tt-cell { border-left: 1px solid var(--div); }
 .tt-cell .lbl { display: block; }
-.tt-val { display: block; margin-top: 4px; font: 500 clamp(16px, 5.7vw, 22px)/1.15 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
+.tt-val { display: block; margin-top: 4px; font: 500 22px/1.15 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
 
 /* ------------------------------------------------------------------ people, days and the trip's currency: one card */
 .levers { margin-top: var(--block); background: var(--card); }
@@ -272,14 +283,14 @@ button.tt-swap .icon { width: 14px; height: 14px; }
 .fact-words { flex: 1; min-width: 0; }
 .fact-words .lbl { display: block; }
 .fact-val { display: block; margin-top: 4px; overflow: hidden; font: 500 22px/1 var(--fig);
-  font-size: clamp(16px, calc((100cqw - 100px) / (var(--d, 2) * 0.62)), 22px); color: var(--ink); }
+  color: var(--ink); }
 .fact-val span { display: inline-block; }
 /* on the narrowest phones the name goes above the number and its buttons, which give it a little room */
 @media (max-width: 359px) {
   .fact { flex-wrap: wrap; gap: 8px 4px; padding: 12px 8px 12px 12px; }
   .fact-words { display: contents; }
   .fact-words .lbl { flex-basis: 100%; }
-  .fact-val { flex: 1; margin-top: 0; font-size: clamp(16px, calc((100cqw - 84px) / (var(--d, 2) * 0.62)), 22px); }
+  .fact-val { flex: 1; margin-top: 0; }
   .fact .btn.round { width: 40px; height: 40px; min-height: 40px; }
   .fact .btn.round::before { content: ''; position: absolute; inset: -2px; } /* 44 to the finger */
 }
@@ -337,6 +348,7 @@ button.cur-row:active { background: var(--press); }
 .row .words { flex: 1; min-width: 0; }
 .row .name, .row .detail { display: block; }
 .row .name { font: 400 16px/1.25 var(--font); color: var(--ink); }
+.row .name:has(.sq) { padding-left: 18px; text-indent: -18px; } /* a second line starts under the first's words, not under its square */
 .row .detail { margin-top: 4px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .row .value { flex: none; font: 400 16px/1.2 var(--font); color: var(--ink); white-space: nowrap; text-align: right; }
 .row .value.zero { color: var(--label); }
@@ -371,10 +383,8 @@ button.row:active { background: var(--press); }
 .om-cell { min-width: 0; padding: 14px 16px 0; grid-row: span 4; display: grid; grid-template-rows: subgrid; align-content: start; }
 .om-cell + .om-cell { border-left: 1px solid var(--div); }
 .om-cell .lbl { display: block; }
-/* two side by side, as Budgetwise's tiles: up to 20 px, as big as fits half the card for as many characters as the
-   figure has (--len) */
+/* two side by side, as Budgetwise's tiles: 22 px, both 16 where one wouldn't fit half the card */
 .om-fig { display: block; margin-top: 4px; font: 500 22px/1.1 var(--fig);
-  font-size: min(clamp(16px, 5.7vw, 22px), calc((50cqw - 33px) / (var(--len, 10) * 0.6)));
   letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
 .om-note { display: block; margin-top: 4px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .om-note.om-also { margin-top: 4px; } /* a saving inside the figure, named */
@@ -415,10 +425,11 @@ button.row:active { background: var(--press); }
 .ex-sum { display: grid; grid-template-columns: minmax(max-content, 1fr) repeat(2, minmax(0, 1fr)); background: var(--ground); }
 .ex-sum > div { min-width: 0; padding: 12px 12px 10px; }
 .ex-sum > div + div { border-left: 1px solid var(--div); }
+.field + .ex-sum { margin-top: 16px; }
 .ex-sum .lbl { display: block; }
 .ex-sum .fig { display: block; margin-top: 4px; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  padding-bottom: 0.3em; margin-bottom: -0.3em; }
 .ex-sum .track { grid-column: 1 / -1; margin: 2px 12px 12px; }
-.add-pay { display: flex; align-items: center; gap: 10px; }
+.add-pay { display: flex; align-items: center; gap: var(--gap); }
 .add-pay .well { flex: 1; min-width: 0; }
 .pays .row .btn.round { margin-right: -10px; }
 
@@ -443,21 +454,19 @@ button.row:active { background: var(--press); }
 /* ------------------------------------------------------------------ inputs */
 /* a box to type in: no frame and no line, a ground a step lighter than a button's; while typing in it the ground
    lightens and the caret is ochre */
-.well { display: block; width: 100%; min-height: 48px; padding: 12px 14px; border: 0; outline: none;
-  background: var(--raised); color: var(--ink); font: 400 16px/1.4 var(--font);
+.well { display: block; width: 100%; min-height: 50px; padding: 13px var(--pad); border: 0; outline: none;
+  background: var(--raised); color: var(--ink); font: 500 16px/1.4 var(--font);
   transition: background-color 360ms ease; }
 .well::placeholder { color: var(--tick); }
 .well:focus, .well:focus-within { background: var(--chosen); caret-color: var(--accent); }
 .well::selection, .well input::selection { background: rgb(139 83 51 / 0.6); }
 .row .well.inline { width: 112px; flex: none; min-height: 44px; padding: 10px 12px; text-align: right; }
 .row .suffix { flex: none; min-width: 10px; margin-left: -4px; font: 400 14px/1 var(--font); color: var(--soft); }
-.money { display: flex; align-items: center; gap: 10px; padding: 0 14px 0 8px; }
-.money .flag { --s: 32px; }
+.money { display: flex; align-items: center; gap: 10px; padding: 0 var(--pad); }
 .money .code { font: 400 14px/1 var(--font); color: var(--soft); }
 .money input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--ink); text-align: right;
   font: 500 22px/1.3 var(--fig); padding: 10px 0; }
 .money input::placeholder { color: var(--tick); }
-.money .pct { font: 400 14px/1 var(--font); color: var(--soft); }
 .well.text { font-size: 16px; }
 .search { margin-bottom: 8px; }
 
@@ -467,48 +476,51 @@ button.row:active { background: var(--press); }
 .layer[hidden] { display: none; }
 .layer .dim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.72); }
 .layer .dialog { position: relative; width: min(92vw, 410px); padding: 20px 16px 16px; background: var(--card); outline: none; }
-.dhead { margin: 0 2px 16px; }
+.dhead { margin: 0 0 16px; }
 .dhead .title { font-size: 22px; letter-spacing: 0.04em; margin: 0; }
 .dhead .sub { margin-top: 4px; font-size: 14px; }
 .field { margin-top: 16px; }
 .field > .lbl { display: block; padding: 0 0 8px; }
 .field .seg + .seg { margin-top: 8px; }
-.pick { display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; }
+.pick { display: flex; align-items: center; gap: 12px; padding: 12px var(--pad); text-align: left; }
 .pick .lead { width: 22px; height: 22px; color: var(--soft); }
 .pick .words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .pick .name { font: 400 16px/1.25 var(--font); color: var(--ink); }
 .pick .detail { font: 400 14px/1.4 var(--font); color: var(--soft); }
 .pick .chev { width: 16px; height: 16px; color: var(--soft); }
-.stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px; }
+.stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 60px; padding: 8px 12px 8px var(--pad); }
 .stepper .words { flex: 1; min-width: 0; }
 .stepper .name { font: 400 16px/1.25 var(--font); color: var(--ink); }
 .stepper .detail { margin-top: 4px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .stepper .count { min-width: 30px; text-align: center; font: 500 22px/1 var(--fig); color: var(--ink); }
-.result { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 14px 16px; background: var(--ground); }
+.result { display: flex; align-items: center; gap: var(--gap); margin-top: 16px; padding: 14px var(--pad); background: var(--ground); }
 .result .math { flex: 1; min-width: 0; font: 400 14px/1.45 var(--font); color: var(--soft); }
 .result .fig { font-size: 22px; white-space: nowrap; }
 .estimates { margin-top: 12px; padding: 2px 0; background: var(--ground); }
-.estimates .row { min-height: 0; padding: 10px 14px; }
-.estimates .row + .row::before { left: 14px; right: 14px; }
+.field > .estimates { margin-top: 0; }
+.estimates .row { min-height: 0; padding: 10px var(--pad); }
 .estimates .row.on .name { color: var(--accent); }
 .estimates .row.on::after { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; background: var(--accent); }
 .value.stack { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; line-height: 1; }
 .value.stack small { font: 400 14px/1.4 var(--font); color: var(--soft); }
-.dnote { font: 400 14px/1.5 var(--font); color: var(--label); padding: 12px 2px 0; margin: 0; }
+.dnote { font: 400 14px/1.5 var(--font); color: var(--label); padding: 12px 0 0; margin: 0; }
 .explain { display: grid; gap: 8px; }
-.explain .ex { padding: 14px; background: var(--ground); }
+.explain .ex { padding: 14px var(--pad); background: var(--ground); }
 .explain .ex.on { background: var(--chosen); }
 .explain .lbl { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--ink); }
 .explain .lbl .icon { width: 15px; height: 15px; color: var(--soft); }
 .explain p { margin: 0; font: 400 14px/1.5 var(--font); color: var(--soft); }
 .route-wrap { margin: 0 0 var(--block); }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--gap); margin-top: var(--pad); }
 .actions .btn { flex: 1 1 auto; }
 .actions .btn.round { flex: none; }
-.picker { max-height: min(52vh, 420px); overflow-y: auto; margin: 0 -16px; padding: 0 0 4px; scrollbar-width: thin; }
+.picker { max-height: min(52vh, 420px); overflow-y: auto; margin: 0 -16px; scrollbar-width: none; }
+.picker::-webkit-scrollbar { display: none; }
+/* its foot fades while there is more under it (js/app.js fitLists) */
+.picker.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 48px), transparent); mask-image: linear-gradient(#000 calc(100% - 48px), transparent); }
 .picker .row .flag { --s: 36px; }
-.picker .empty { font: 400 14px/1.5 var(--font); color: var(--label); padding: 14px 18px; }
-.dlg-text { font: 400 16px/1.5 var(--font); color: var(--soft); margin: 0 2px; }
+.picker .empty { font: 400 14px/1.5 var(--font); color: var(--label); padding: 14px var(--pad); }
+.dlg-text { font: 400 16px/1.5 var(--font); color: var(--soft); margin: 0; }
 
 /* ------------------------------------------------------------------ the tab bar: icons and names; a light glides between */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; height: calc(var(--tabbar) + var(--inset-bottom)); padding: 0 max(0px, env(safe-area-inset-right)) var(--inset-bottom) max(0px, env(safe-area-inset-left));
@@ -545,7 +557,7 @@ button.row:active { background: var(--press); }
 .card-note .actions { margin: 14px 0 10px; }
 .row .value.soft { color: var(--soft); }
 .row:disabled { opacity: 0.35; cursor: default; }
-.drive-who { display: flex; align-items: center; gap: 12px; padding: 12px 2px 0; }
+.drive-who { display: flex; align-items: center; gap: 12px; padding: 12px 0 0; }
 .drive-who span { flex: 1; min-width: 0; font: 400 14px/1.4 var(--font); color: var(--label); overflow-wrap: anywhere; }
 .drive-who .btn { flex: none; }
 .code-line { font: 500 12px/1.5 ui-monospace, monospace; color: var(--soft); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }

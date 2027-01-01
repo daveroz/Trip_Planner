@@ -10,6 +10,11 @@ android/.gradle/
 android/build/
 android/app/build/
 android/local.properties
+native/.gradle/
+native/.kotlin/
+native/build/
+native/app/build/
+native/local.properties
 *.keystore
 *.jks
 SIGNING_*.txt

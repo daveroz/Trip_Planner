@@ -24,18 +24,29 @@ npm test           # the calculation and translation tests (node --test), no dep
 
 ## The Android app
 
-`android/` wraps the planner in an APK, the same way Worldly is built. GitHub Actions builds it on every push
+Since 2.0 it is a native Android app (`native/`, in Kotlin), with no web page inside. It installs over 1.0 and carries on
+with what that one kept: the trips, the settings and the Google Drive connection. GitHub Actions builds it on every push
 (`.github/workflows/build.yml`). The newest signed build is always at:
 
 https://github.com/daveroz/Finance_App/releases/download/latest/TripPlanner.apk
 
 Each run's APK is also attached to the run in the Actions tab.
 
-- The planner's files are bundled into the APK, so it works offline and only goes online for rates and flags.
-- Wise's live rate works in the app (Android fetches it, so the browser's CORS block doesn't apply).
-- Export opens Android's "save as" screen, and import opens the file picker.
-- Back closes a dialog, then returns to the plan.
-- Every build's version number is the Actions run number, so each build is newer than the last.
+- It works offline and only goes online for rates and Google Drive.
+- It looks and adds up like the web app. Its words and its tables of airlines, platforms and currencies are made from the
+  web app's (`native/app/src/main/kotlin/app/tripplanner/model/{Words,Data}.kt`), and its tests compare its sums with the web
+  app's own on sixty made-up sets of trips (`native/tools/cases.js` writes them).
+- The moving light is drawn by the phone's graphics chip from Android 13; older phones show the same light standing still.
+- Saving a backup opens Android's "save as" screen, and restoring one opens the file picker.
+- Back closes a dialog, then returns to the plan, then leaves.
+- Every build's version number is 2.0 and the Actions run number, so each build is newer than the last.
+
+```sh
+android/gradlew -p native testDebugUnitTest assembleRelease   # needs Python's fonttools and brotli, and Node
+```
+
+`android/` is the 1.0 app, the web app in a shell. The native one still takes its icons, its phone texts and its Google Drive
+code from there.
 
 ### Icon
 
@@ -334,16 +345,16 @@ twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
   and each saved trip's small bar: steps that keep neighbours far apart, to colour-blind eyes too, and
   none more saturated than the rest, so no section competes for attention.
 
-The motion (`js/motion.js`) follows the car's lights. At start-up the total counts up while the bar of where the
+The motion (`js/motion.js`) follows the car's lights. At start-up the total rolls in digit by digit while the bar of where the
 money goes lights up from the left, part after part; on the summary, what one more day and one more person would add
-count up while the bar of before you go and while you're there lights up. Pages rise from the bottom while a light
+roll in while the bar of before you go and while you're there lights up. Pages rise from the bottom while a light
 opens along the top and glides along the tab bar, in ochre. A light runs once round a pressed round button, and bars
-open from the left, in their own colours all along. Beside the lights, a page puts itself together: its small type lights up, a section's figure comes into focus as it counts, and its rows and trips arrive one after
+open from the left, in their own colours all along. Beside the lights, a page puts itself together: its small type lights up, a section's figure comes into focus as it rolls in, and its rows and trips arrive one after
 another; a dialog does the same, its button growing out from its centre. A figure that
 changes where it stands (a person added, a cost typed) rolls from what it showed to what it shows. The strips have no
 motion of their own: they rise with the page, as the cards do. The plan's start-up and the summary's both end 1.2 s after your finger
-touches the screen: the counts' last figures and every part of the bar together. The expenses' start-up ends then
-too: what's been spent counts up while its bar lights up, and so does each cost's bar of spent
+touches the screen: the figures' last digits and every part of the bar together. The expenses' start-up ends then
+too: what's been spent rolls in while its bar lights up, and so does each cost's bar of spent
 against budget (those below the fold once they scroll into view); a section picked there comes in as the plan's does. With "reduce motion" on, nothing moves.
 
 Buttons and switches answer with a light tick under the finger: in the app it is the phone's own touch feedback (the
@@ -372,8 +383,11 @@ vendor/nova/icons/     line icons from Nova (github.com/daveroz/Nova_Visuals), v
 vendor/paper/          the noise, licence and notice of Paper Shaders (github.com/paper-design/shaders, Copyright 2026 Paper,
                        Apache License 2.0), whose Grain Gradient's grain js/light.js has, changed as it says there
 js/icons-extra.js      extra glyphs drawn in Nova's icon style
-android/               the Android app: a full-screen web view over the bundled planner (MainActivity.java),
-                       and the Google Drive backups (DriveBackup.java, BackupJob.java)
+native/                the Android app: model/ the arithmetic, what is kept, the rates and the words; ui/ the pages, dialogs
+                       and motion; light/ the moving light; MainActivity.kt what is asked of the phone; tools/ what makes
+                       its tests' cases, its grain and its fonts
+android/               version 1.0's app around the page (a web view), no longer published, and what the Android app still
+                       takes from it: the icons, the phone's texts and the Google Drive backups (DriveBackup.java, BackupJob.java)
 .github/workflows/     builds, signs and publishes the APK
 tests/model.test.js    workbook parity and calculation tests
 tests/i18n.test.js     every phrase in the app has its Spanish, with the same blanks

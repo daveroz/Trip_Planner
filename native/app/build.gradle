@@ -1,0 +1,99 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+// The Trip planner written for Android alone: no page, no browser behind it. It installs over the app it replaced (android/, the web app
+// in a shell), whose package, key, trips and settings it keeps. What both share it takes from there: the Drive backups, the
+// icons, the words of the system's own windows.
+def shell = rootProject.file('../android/app/src/main')
+
+// The typefaces. Futura 100 is licensed: its files are never in the repository, and come unlocked from the build machine's
+// FUTURA_DIR; without them it is Jost, which is free. Android reads no woff2, so tools/fonts.py unpacks them first.
+def fontsOut = layout.buildDirectory.dir('generated/fonts').get().asFile
+def fonts = tasks.register('fonts', Exec) {
+    def futura = System.getenv('FUTURA_DIR') ?: ''
+    inputs.dir(rootProject.file('../fonts')); inputs.property('futura', futura); inputs.file(rootProject.file('tools/fonts.py')); outputs.dir(fontsOut)
+    commandLine 'python3', rootProject.file('tools/fonts.py'), rootProject.file('../fonts'), futura, fontsOut
+}
+
+// The Drive backups: the published app's own code, all but its page's shell
+def driveOut = layout.buildDirectory.dir('generated/drive').get().asFile
+def drive = tasks.register('drive', Sync) { from(new File(shell, 'java')) { exclude '**/MainActivity.java' }; into driveOut }
+
+// The web app's still pictures of its light, for phones that can't draw it moving, and the licence of the grain's makers
+def lightOut = layout.buildDirectory.dir('generated/light').get().asFile
+def light = tasks.register('light', Sync) {
+    from(rootProject.file('../assets')) { include 'ground.webp', 'veil-*.webp'; into 'light' }
+    from(rootProject.file('../vendor/paper')) { include 'LICENSE', 'NOTICE'; into 'paper' }
+    into lightOut
+}
+
+def build = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+
+android {
+    namespace 'app.tripplanner'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.tripplanner'
+        minSdk 26
+        targetSdk 34
+        versionCode build
+        versionName "2.0.$build"
+    }
+    buildFeatures { compose true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+
+    sourceSets {
+        main {
+            java.srcDirs += [driveOut]
+            res.srcDirs += [new File(shell, 'res')]
+            assets.srcDirs += [fontsOut, lightOut]
+        }
+    }
+
+    def keystore = System.getenv('SIGNING_KEYSTORE_FILE')
+    def secret = { String name -> (System.getenv(name) ?: '').replaceAll('\\s', '') ?: null }
+    signingConfigs {
+        if (keystore) {
+            fixed {
+                storeFile file(keystore)
+                storePassword secret('SIGNING_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SIGNING_KEY_ALIAS') ?: 'tripplanner'
+                keyPassword secret('SIGNING_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig keystore ? signingConfigs.fixed : signingConfigs.debug
+        }
+    }
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all { it.maxHeapSize = '3g'; it.systemProperties System.properties.findAll { k, v -> k.toString().startsWith('trip.') } }
+        }
+    }
+}
+preBuild.dependsOn fonts, drive, light
+
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2024.12.01')
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.activity:activity-compose:1.9.3'
+    // Google sign-in for the Drive backups: the account picker's account, and a token for Drive's own files
+    implementation 'com.google.android.gms:play-services-auth:21.2.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

@@ -1,5 +1,5 @@
 name: Build APK
-# Builds the trip planner's Android app on every push (and on demand from the Actions tab). Every run uploads
+# Builds the trip planner's Android app (native/) on every push (and on demand from the Actions tab). Every run uploads
 # TripPlanner.apk as an artifact. Runs on the default branch that are signed with the fixed key also publish it to
 # the "latest" release, which gives a stable download link that always has the newest build:
 # https://github.com/daveroz/Finance_App/releases/download/latest/TripPlanner.apk
@@ -94,19 +94,27 @@ jobs:
             fi
           done
 
-      - name: Assemble release APK
-        working-directory: android
+      - name: What unpacks the typefaces
+        run: python3 -m pip install --quiet --user --break-system-packages fonttools brotli
+
+      # Futura 100 goes in whole or not at all
+      - name: Test the Android app and assemble its release APK
         run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease
+          if [ "$(ls fonts/futura100-*.woff2 2> /dev/null | wc -l)" = 5 ]; then export FUTURA_DIR="$GITHUB_WORKSPACE/fonts"; fi
+          chmod +x android/gradlew
+          android/gradlew -p native --no-daemon testDebugUnitTest assembleRelease
+
+      - name: What the tests said
+        if: failure()
+        run: grep -h -A12 "<failure" native/app/build/test-results/testDebugUnitTest/*.xml || true
 
       - name: Name the APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk TripPlanner.apk
+        run: cp native/app/build/outputs/apk/release/app-release.apk TripPlanner.apk
 
       # the SHA-1 is what Google Cloud asks for to let the app into Google Drive (README.md, "Google Drive backups")
       - name: Show version and signing key
         run: |
-          version="1.0.$GITHUB_RUN_NUMBER"
+          version="2.0.$GITHUB_RUN_NUMBER"
           echo "APP_VERSION=$version" >> "$GITHUB_ENV"
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           {

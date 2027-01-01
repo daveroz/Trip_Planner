@@ -1,6 +1,6 @@
 /*
  * Patches a live element to match new markup instead of replacing it, so what's on screen moves rather than
- * jumps: a segmented pill slides to its new place (its --at changes on the same element), a field being typed in
+ * jumps: a switch or strip keeps its cells (its piece slides between them), a field being typed in
  * keeps its caret, the faces keep their canvases ([data-keep] children are left alone). Children are matched in
  * order, or by data-key where given.
  */
@@ -37,7 +37,8 @@
       if (document.activeElement !== x && x.value !== v) x.value = v;
       return;
     }
-    if (x.hasAttribute('data-keep')) return;
+    if (x.hasAttribute('data-keep') || (x.rolls != null && x.rolls === y.textContent)) return; // a figure still rolling to the same amount
+    x.rolls = null;
     children(x, y);
   }
 

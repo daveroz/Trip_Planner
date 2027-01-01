@@ -35,7 +35,7 @@
     return dpOf(cur) && Math.abs(c % 1) > 1e-9 && Math.abs(c) < 100000 ? nf2.format(c) : nf0.format(Math.round(v) || 0);
   };
   const pct = (share) => (!(share > 0) ? '0%' : share < 0.005 ? '<1%' : Math.round(share * 100) + '%');
-  /** A main amount, counting up as its page, section or dialog comes in (countIn): its value in data-n, a price in
+  /** A main amount, rolling in digit by digit as its page, section or dialog comes in (countIn): its value in data-n, a price in
    *  `cur` if given (with its cents), else a whole amount. */
   const num = (v, cur) => (isFinite(v)
     ? `<span class="num" data-n="${Math.round(v * 100) / 100}"${cur ? ` data-cur="${esc(cur)}"` : ''}>${cur ? price(v, cur) : money(v)}</span>`
@@ -114,7 +114,7 @@
   const moneyWell = (cur, attrs, value, placeholder) =>
     `<label class="well money"><span class="code">${esc(cur)}</span><input inputmode="decimal" autocomplete="off" data-num ${attrs} value="${shown(value)}" placeholder="${esc(placeholder == null ? '0' : placeholder)}"></label>`;
   const pctWell = (attrs, value, placeholder) =>
-    `<label class="well money"><span class="code">%</span><input inputmode="decimal" autocomplete="off" data-num ${attrs} value="${shown(value)}" placeholder="${esc(placeholder)}"><span class="pct">%</span></label>`;
+    `<label class="well money"><span class="code">%</span><input inputmode="decimal" autocomplete="off" data-num ${attrs} value="${shown(value)}" placeholder="${esc(placeholder)}"></label>`;
   const roundBtn = (attrs, ic, label, off) => `<button class="btn round" ${attrs} aria-label="${label}"${off ? ' disabled' : ''}>${icon(ic)}</button>`;
 
   // ---------------------------------------------------------------- state
@@ -206,7 +206,7 @@
   function factTile(t, field, name, min, max, less, more) {
     const v = t[field];
     return `<div class="fact">
-        <div class="fact-words"><span class="lbl">${name}</span><span class="fact-val" style="--d:${String(v).length}"><span data-of="${field}">${v}</span></span></div>
+        <div class="fact-words"><span class="lbl">${name}</span><span class="fact-val"><span data-of="${field}">${v}</span></span></div>
         ${roundBtn(`data-act="step" data-target="trip" data-field="${field}" data-d="-1" data-min="${min}" data-max="${max}"`, 'minus', less, v <= min)}
         ${roundBtn(`data-act="step" data-target="trip" data-field="${field}" data-d="1" data-min="${min}" data-max="${max}"`, 'plus', more, v >= max)}
       </div>`;
@@ -460,7 +460,6 @@
           <span class="om-note">${T('{cur} · {what} in all', { cur: esc(disp), what })}</span>${also ? `<span class="om-note om-also">${also}</span>` : ''}</div>`;
     // one more person can take a second bag over as their own first: say what that saves, as it's in the figure
     const bagSave = more.bagSave * k >= 1 ? T('Bags {amount}: a second bag becomes a first', { amount: `−${money(more.bagSave * k)}` }) : '';
-    const len = Math.max(money(more.day * k).length, money(more.person * k).length) + 1; // both figures at one size
     // the split, in the currency the plan shows its total in: ≈ marks the part paid in another
     const groups = [[before, T('Before you go'), 'before'], [there, T("While you're there"), 'there']].filter(([g]) => g.ids.length);
     const bar = groups.filter(([g]) => g.home > 0).map(([g, , tone]) => lit(g.home, D.SPLIT[tone])).join('');
@@ -474,7 +473,7 @@
     const secSum = (g) => `<span class="sec-sum">${num(g.amount, g.cur)}<small>${esc(g.cur)}</small></span>`;
     const cashAbroad = r.payments.find((p) => p.pay === 'cash' && p.cur !== h);
     const card = `<section class="card sum-card" aria-label="${T('What one more adds, and the split')}">
-        <div class="om" style="--len:${len}">${cell(T('One more day'), more.day, plural(t.days + 1, 'day'))}${cell(T('One more person'), more.person, plural(t.people + 1, 'person'), bagSave)}</div>
+        <div class="om">${cell(T('One more day'), more.day, plural(t.days + 1, 'day'))}${cell(T('One more person'), more.person, plural(t.people + 1, 'person'), bagSave)}</div>
         <div class="sp">${split}
         </div>
       </section>`;
@@ -1108,6 +1107,8 @@
     renderDialog(t);
     Light.place();
     fitSwitches();
+    fitFigures();
+    fitLists();
     rollChanged();
   }
 
@@ -1141,6 +1142,18 @@
       sw.classList.toggle('tight', over);
     }
   }
+
+  /** Two figures side by side are 22 px; both step down to 16 where either wouldn't fit its half. */
+  function fitFigures() {
+    for (const box of $$('.page:not([hidden]) :is(.tt-strip, .om, .facts), #side :is(.tt-strip, .om)')) {
+      const figs = $$('.tt-val, .om-fig, .fact-val', box);
+      for (const f of figs) f.classList.remove('less');
+      if (figs.some((f) => f.scrollWidth > f.clientWidth)) for (const f of figs) f.classList.add('less');
+    }
+  }
+  /** A long list in a dialog fades at its foot while there is more under it. */
+  function fitLists() { for (const l of $$('#layer .picker')) l.classList.toggle('more', l.scrollHeight - l.clientHeight - l.scrollTop > 2); }
+  document.addEventListener('scroll', (e) => { if (e.target.classList && e.target.classList.contains('picker')) fitLists(); }, true);
 
   function renderTabs() {
     const tabs = [['plan', 'Plan'], ['summary', 'Summary'], ['expenses', 'Expenses'], ['settings', 'Settings']];
@@ -1177,19 +1190,19 @@
   }
 
   // ---------------------------------------------------------------- motion
-  /** The plan's total starts up: the figure counts up, the bar of where the money goes lights up from the left. */
+  /** The plan's total starts up: the figure rolls in, the bar of where the money goes lights up from the left. */
   const bootHero = () => MO.total($('#page-plan .trip-total'), money);
-  /** What one more day and one more person add count up, and the bar of before you go and while you're there lights up;
-   *  the amounts under them count up too. */
+  /** What one more day and one more person add roll in, and the bar of before you go and while you're there lights up;
+   *  the amounts under them roll in too. */
   const summaryIn = (root) => { MO.summary(root, money); countIn(root, 300, MO.SETTLED); };
-  /** What's been spent so far counts up and its bar lights up from the left, part after part, and so does each cost's
+  /** What's been spent so far rolls in and its bar lights up from the left, part after part, and so does each cost's
    *  bar of what was paid against its budget, all of it landing as the other pages' start-ups do. */
   function expensesIn(root) {
     countIn(root, 300, MO.SETTLED);
     lightBars(root, 'page');
   }
   /** The Expenses page's section just picked comes in as the plan's does, settled by 0.9 s from the tap: its words and
-   *  costs rise, its figures count up and its bars light up from the left. */
+   *  costs rise, its figures roll in and its bars light up from the left. */
   function exPanelIn(panel) {
     if (!panel) return;
     MO.rise($$('.pn-lead > h2, .pn-lead > .st-fig', panel), 0);
@@ -1197,7 +1210,7 @@
     countIn(panel, 100, 900);
     lightBars(panel, 'panel');
   }
-  /** What a page does as it comes into view, after rising: its amounts count up, and it puts itself together. */
+  /** What a page does as it comes into view, after rising: its amounts roll in, and it puts itself together. */
   function arrive(tab) {
     const page = $('#page-' + tab);
     if (tab === 'plan') { bootHero(); lightBars(page, 'page'); }
@@ -1210,7 +1223,7 @@
   /*
    * A page putting itself together beside the lights (js/motion.js, "a screen assembling itself"): its small
    * type lights up (the strips have no motion of their own: they rise with the page as the cards do), the
-   * figures in view that don't start up with the total come into focus as they count, and the rows and trips in view
+   * figures in view that don't start up with the total come into focus as they roll in, and the rows and trips in view
    * arrive one after another. Done by SETTLED.
    */
   function assemble(page) {
@@ -1223,7 +1236,7 @@
   /*
    * A figure that changes where it stands (a person added, a cost typed, a dialog closed on a new amount) rolls from what
    * it showed to what it shows. Not while a dialog is open: the page behind it waits, and rolls once it closes. A page or
-   * section coming in counts from nothing instead (countIn), which takes over from this.
+   * section coming in rolls in from empty instead (countIn), which takes over from this.
    */
   const lastShown = new WeakMap();
   function rollChanged() {
@@ -1236,15 +1249,15 @@
     }
   }
   /*
-   * The main amounts count up from nothing as a page, a section or a dialog comes in (`.num`, see num): those in view
-   * from `delay`, landing just before `end`; those still below the fold held at nothing, each counting up once half
-   * of it has scrolled into view. In a dialog (`all`) every one counts at once. The trip's total, a person's and a
+   * The main amounts roll in digit by digit as a page, a section or a dialog comes in (`.num`, see num): those in view
+   * from `delay`, landing just before `end`; those still below the fold held empty, each rolling in once half
+   * of it has scrolled into view. In a dialog (`all`) every one rolls at once. The trip's total, a person's and a
    * day's part, and what one more adds count with their own start-ups (js/motion.js total, summary).
    */
   const heldFigs = new Map();
   let figIO = null;
   const fmtOf = (el) => (el.dataset.cur
-    ? (v) => price(Math.abs(v - +el.dataset.n) < 0.005 ? v : Math.round(v), el.dataset.cur) // whole while counting, the cents at the end
+    ? (v) => price(v, el.dataset.cur)
     : money);
   /** The bottom of the view on a page: the tab bar's top. */
   function viewFloor() {
@@ -1281,6 +1294,8 @@
     if (all || !figIO || (r.top - y < floor && r.bottom - y > 0)) now();
     else { heldFigs.set(el, MO.hold(later)); figIO.observe(el); }
   }
+  /** What a figure says, also while its digits roll. */
+  const says = (el) => { const f = $('.num', el) || el; return f.rolls != null ? f.rolls : f.textContent; };
   function countIn(root, delay, end, all) {
     if (!root) return;
     const floor = viewFloor();
@@ -1316,7 +1331,7 @@
   }
   /**
    * The section just picked comes in, all of it settled by 0.9 s from the tap: its words and costs rise, its figure
-   * counts up and its bar lights up from the left.
+   * rolls in and its bar lights up from the left.
    */
   function panelIn(panel) {
     if (!panel) return;
@@ -1438,13 +1453,7 @@
       }
       case 'display': {
         S.settings.display = el.dataset.val;
-        S.save(); render();
-        const box = $('#page-plan .trip-total');
-        MO.at(tap, () => {
-          MO.countUp($('.tt-fig', box), money, 0, 700);
-          for (const v of $$('.tt-val', box)) MO.countUp(v, money, 0, 700);
-          countIn(box, 0, 740);
-        });
+        S.save(); render(); // every figure rolls to the other currency (rollChanged)
         return;
       }
       case 'set': {
@@ -1528,11 +1537,12 @@
         const sec = t.sections[d.sec], spent = sec.spent = sec.spent || {};
         (spent[d.id] = spent[d.id] || []).push({ id: D.uid(), amount: roundTo(v, r.sections[d.sec].cur), at: Date.now() });
         d.draft = null;
+        const layer = $('#layer'), sums = () => $$('.ex-sum .fig', layer).map(says), was = sums();
         changed();
-        const layer = $('#layer');
         MO.at(tap, () => {
           MO.rise($$('.pays .row', layer).slice(0, 1), 0);
-          for (const f of $$('.ex-sum .fig', layer)) MO.roll(f);
+          const now = sums();
+          $$('.ex-sum .fig .num', layer).forEach((f, i) => MO.digits(f, now[i], was[i], 0, 600, parse(now[i]) >= parse(was[i])));
         });
         // the box empties for the next one (a focused box keeps what was typed through a redraw)
         const w = $('#layer input[data-field="draft"]');
@@ -1832,8 +1842,8 @@
   });
 
   wideMQ.addEventListener('change', render);
-  window.addEventListener('resize', fitSwitches);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSwitches); // measured again in the app's own type
+  window.addEventListener('resize', () => { fitSwitches(); fitFigures(); fitLists(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitSwitches(); fitFigures(); }); // measured again in the app's own type
   /**
    * The melt at the top of the screen: a strip a little taller than the status bar, where every line of the page is drawn from
    * further down the nearer it is to the edge, so what passes there stretches up, hardly at first. A map tells the filter how far, by its
