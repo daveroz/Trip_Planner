@@ -58,7 +58,7 @@ class ShowsTest {
             does("$c in the other currency") { price(c, !trip[c].foreign) }
             does("$c in cash") { change { trip[c].cash = !trip[c].cash } }
             trip(c)?.let { x -> does("a price of $c") { change { x.price += 77 } }; does("a name of $c") { change { x.name = "Something else" } } }
-            does("a cost more in $c") { change { trip[c].costs += Cost(Store.uid(), "One more", 50.0) } }; does("it goes again from $c") { change { trip[c].costs.removeLast() } } }
+            does("a cost more in $c") { change { trip[c].costs += Cost(Store.uid(), "One more", 50.0) } }; does("it goes again from $c") { change { trip[c].costs.run { removeAt(size - 1) } } } }
         does("another airline") { show(Cat.FLIGHTS); change { trip[Cat.FLIGHTS].airline = "latam" } }; does("no seats") { change { trip[Cat.FLIGHTS].seat = Seat.NONE } }; does("more bags") { change { trip[Cat.FLIGHTS].bagCount = 4 } }
         does("a hotel") { show(Cat.STAYS); change { trip[Cat.STAYS].platform = "hotel" } }; does("nights") { change { trip[Cat.STAYS].nights = 5 } }
         does("Summary") { go(Tab.SUMMARY) }; does("one more person there") { people(1) }; does("the other trip there") { switchTo(store.trips[1].id) }
