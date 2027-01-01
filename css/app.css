@@ -455,7 +455,7 @@ button.row:active { background: var(--press); }
 /* a box to type in: no frame and no line, a ground a step lighter than a button's; while typing in it the ground
    lightens and the caret is ochre */
 .well { display: block; width: 100%; min-height: 50px; padding: 13px var(--pad); border: 0; outline: none;
-  background: var(--raised); color: var(--ink); font: 400 16px/1.4 var(--font);
+  background: var(--raised); color: var(--ink); font: 500 16px/1.4 var(--font);
   transition: background-color 360ms ease; }
 .well::placeholder { color: var(--tick); }
 .well:focus, .well:focus-within { background: var(--chosen); caret-color: var(--accent); }

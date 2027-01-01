@@ -24,18 +24,29 @@ npm test           # the calculation and translation tests (node --test), no dep
 
 ## The Android app
 
-`android/` wraps the planner in an APK, the same way Worldly is built. GitHub Actions builds it on every push
+Since 2.0 it is a native Android app (`native/`, in Kotlin), with no web page inside. It installs over 1.0 and carries on
+with what that one kept: the trips, the settings and the Google Drive connection. GitHub Actions builds it on every push
 (`.github/workflows/build.yml`). The newest signed build is always at:
 
 https://github.com/daveroz/Finance_App/releases/download/latest/TripPlanner.apk
 
 Each run's APK is also attached to the run in the Actions tab.
 
-- The planner's files are bundled into the APK, so it works offline and only goes online for rates and flags.
-- Wise's live rate works in the app (Android fetches it, so the browser's CORS block doesn't apply).
-- Export opens Android's "save as" screen, and import opens the file picker.
-- Back closes a dialog, then returns to the plan.
-- Every build's version number is the Actions run number, so each build is newer than the last.
+- It works offline and only goes online for rates and Google Drive.
+- It looks and adds up like the web app. Its words and its tables of airlines, platforms and currencies are made from the
+  web app's (`native/app/src/main/kotlin/app/tripplanner/model/{Words,Data}.kt`), and its tests compare its sums with the web
+  app's own on sixty made-up sets of trips (`native/tools/cases.js` writes them).
+- The moving light is drawn by the phone's graphics chip from Android 13; older phones show the same light standing still.
+- Saving a backup opens Android's "save as" screen, and restoring one opens the file picker.
+- Back closes a dialog, then returns to the plan, then leaves.
+- Every build's version number is 2.0 and the Actions run number, so each build is newer than the last.
+
+```sh
+android/gradlew -p native testDebugUnitTest assembleRelease   # needs Python's fonttools and brotli, and Node
+```
+
+`android/` is the 1.0 app, the web app in a shell. The native one still takes its icons, its phone texts and its Google Drive
+code from there.
 
 ### Icon
 
@@ -372,8 +383,11 @@ vendor/nova/icons/     line icons from Nova (github.com/daveroz/Nova_Visuals), v
 vendor/paper/          the noise, licence and notice of Paper Shaders (github.com/paper-design/shaders, Copyright 2026 Paper,
                        Apache License 2.0), whose Grain Gradient's grain js/light.js has, changed as it says there
 js/icons-extra.js      extra glyphs drawn in Nova's icon style
-android/               the Android app: a full-screen web view over the bundled planner (MainActivity.java),
-                       and the Google Drive backups (DriveBackup.java, BackupJob.java)
+native/                the Android app: model/ the arithmetic, what is kept, the rates and the words; ui/ the pages, dialogs
+                       and motion; light/ the moving light; MainActivity.kt what is asked of the phone; tools/ what makes
+                       its tests' cases, its grain and its fonts
+android/               version 1.0's app around the page (a web view), no longer published, and what the Android app still
+                       takes from it: the icons, the phone's texts and the Google Drive backups (DriveBackup.java, BackupJob.java)
 .github/workflows/     builds, signs and publishes the APK
 tests/model.test.js    workbook parity and calculation tests
 tests/i18n.test.js     every phrase in the app has its Spanish, with the same blanks
