@@ -20,6 +20,7 @@ import app.tripplanner.model.Words
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -47,7 +48,7 @@ class ShowsTest {
         if (was.sameAs(is_)) still += what
     }
     private fun fresh() { Words.speak(Locale("en")); start(App(Store(null, {}), Rates(null, {}) { throw java.io.IOException() }, NoPhone())); app.store.duplicate(app.trip.id); app.trip.days = 9; app.store.open(app.store.trips[0].id); app.store.trips[1].let { it.name = "Another"; it.people = 2 }; app.draw(); idle(300) }
-    private fun told() { println("nothing to see from: $still"); assertEquals("what the page still shows as it was", emptyList<String>(), stale) }
+    private fun told() { assertTrue("the pretend phone draws: $still", still.size <= 3); assertEquals("what the page still shows as it was", emptyList<String>(), stale) }
     @Test fun shows() {
         fresh()
         does("one more person") { people(1) }; does("one day fewer") { days(-1) }

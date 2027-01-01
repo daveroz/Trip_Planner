@@ -90,7 +90,8 @@ class Scene(private val scope: CoroutineScope, var calm: Boolean) {
     var floor = 0f; var px = 1f
     private var until = 0.0
     private var job: Job? = null
-    private var expected: ((Cue) -> Boolean)? = null
+    /** As the app opens its page waits from the first, so that it never shows whole before it puts itself together. */
+    private var expected: ((Cue) -> Boolean)? = if (calm) null else { c -> c.zone != Zone.DIALOG }
     private var plan: (() -> Unit)? = null
     private var frames = 0
     private var zero = 0.0
@@ -105,14 +106,14 @@ class Scene(private val scope: CoroutineScope, var calm: Boolean) {
         job = scope.launch {
             while (true) {
                 withFrameNanos { now = it / 1e6 }
-                if (plan != null && --frames <= 0) { val p = plan; plan = null; p!!(); expected = null; cues.forEach { if (it.waits && !it.held) it.rest() } }
+                if (plan != null && --frames <= 0) { val p = plan; plan = null; if (zero.isNaN()) zero = now; p!!(); expected = null; cues.forEach { if (it.waits && !it.held) it.rest() } }
                 cues.toList().forEach { it.tick(now) }
                 rolls.removeAll { it.tick(now) }
                 if (plan == null && rolls.isEmpty() && now >= until) break
             }
         }
     }
-    /** Holds these cues at their first frame until the page is laid out, then sets them going, timed from `tap`. */
+    /** Holds these cues at their first frame until the page is laid out, then sets them going, timed from `tap` (NaN: from then). */
     private fun bring(tap: Double, which: (Cue) -> Boolean, how: () -> Unit) {
         if (calm) return
         cues.forEach { if (which(it)) it.hold() }
@@ -139,6 +140,8 @@ class Scene(private val scope: CoroutineScope, var calm: Boolean) {
     }
     private fun time() = android.os.SystemClock.uptimeMillis().toDouble()
 
+    /** The app has opened: its page comes in, timed from when it is on the screen, as no finger asked for it. */
+    fun opens() = arrive(Double.NaN)
     /** A page coming in, and the summary beside it (`side`) where its figures change too. Not `moves`: it is there already, and only what stands under its top rises. */
     fun arrive(tap: Double, moves: Boolean = true, side: Boolean = true) {
         val which = { c: Cue -> c.zone != Zone.DIALOG && (side || c.zone != Zone.SIDE) && (moves || c.part != Part.PAGE && !(c.part == Part.BLOCK && c.zone == Zone.STAGE)) }
