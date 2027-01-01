@@ -85,6 +85,10 @@ android {
         }
     }
 }
+// What the app keeps is plain objects changed in place. Left to skip what is handed the same object again, a page would go on
+// showing what that object held before (ShowsTest).
+composeCompiler { featureFlags = [org.jetbrains.kotlin.compose.compiler.gradle.ComposeFeatureFlag.StrongSkipping.disabled()] }
+
 preBuild.dependsOn fonts, drive, light
 
 dependencies {
