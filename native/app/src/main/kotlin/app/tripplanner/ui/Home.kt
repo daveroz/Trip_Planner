@@ -78,6 +78,9 @@ import app.tripplanner.light.Light
 import app.tripplanner.light.Melt
 import app.tripplanner.model.Words.T
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.layout.layout
 import kotlin.math.max
 import kotlin.math.min
@@ -106,6 +109,11 @@ fun Home(app: App, light: Light, calm: Boolean) {
         val low = with(d) { WindowInsets.navigationBars.getBottom(d).toDp() }.coerceAtLeast(8.dp)
         val flow = remember { mutableFloatStateOf(0f) }
         val awake = LocalLifecycleOwner.current.lifecycle
+        val window = LocalWindowInfo.current
+        LaunchedEffect(Unit) { // once the app is on the screen, and not behind Android's own opening picture
+            withTimeoutOrNull(600) { snapshotFlow { window.isWindowFocused }.first { it } }
+            scene.opens()
+        }
         LaunchedEffect(calm) {
             if (calm) return@LaunchedEffect
             val from = withFrameNanos { it } - (flow.floatValue * 1e9).toLong()

@@ -77,7 +77,7 @@ class Roll {
         val em = style.fontSize.toPx(); val extra = spare(new.size.height, style); val up = (extra / 2).toFloat(); val cell = (new.size.height - extra).toFloat(); val mid = (cell + .22f * em) / 2
         val box = Rect(-.5f * em, up, max(size.width, new.size.width.toFloat()) + .5f * em, up + cell + .22f * em)
         // a shorter amount ends at the same right-hand edge only where the page puts it there; each place glides from where it stood
-        fun x(l: TextLayoutResult, i: Int) = l.getHorizontalPosition(i, true)
+        fun x(l: TextLayoutResult, i: Int) = l.getHorizontalPosition(min(i, l.layoutInput.text.length), true)
         val canvas = drawContext.canvas
         canvas.saveLayer(box, Paint())
         for (p in places) {
@@ -125,6 +125,7 @@ fun Rolling(text: String, size: Double, style: TextStyle, color: Color, modifier
             shown[2] = measurer.measure(was, style)
             roll.go(was, text, abs(size) >= abs(shown[1] as Double), Double.NaN, 600.0); scene.roll(roll)
         }
+        else if (was != null && cue.plays) { shown[2] = null; roll.go("", text, true, cue.from, cue.lasts) } // changed as it rolls in: it lands on what it is now
         shown[0] = text; shown[1] = size
     }
     BasicText(text, modifier.trimmed(style).onPlaced { cue.at = it }.drawWithContent {
