@@ -334,16 +334,16 @@ twelve of Nova's families, 100 to 900, are at the top of `css/app.css`.
   and each saved trip's small bar: steps that keep neighbours far apart, to colour-blind eyes too, and
   none more saturated than the rest, so no section competes for attention.
 
-The motion (`js/motion.js`) follows the car's lights. At start-up the total counts up while the bar of where the
+The motion (`js/motion.js`) follows the car's lights. At start-up the total rolls in digit by digit while the bar of where the
 money goes lights up from the left, part after part; on the summary, what one more day and one more person would add
-count up while the bar of before you go and while you're there lights up. Pages rise from the bottom while a light
+roll in while the bar of before you go and while you're there lights up. Pages rise from the bottom while a light
 opens along the top and glides along the tab bar, in ochre. A light runs once round a pressed round button, and bars
-open from the left, in their own colours all along. Beside the lights, a page puts itself together: its small type lights up, a section's figure comes into focus as it counts, and its rows and trips arrive one after
+open from the left, in their own colours all along. Beside the lights, a page puts itself together: its small type lights up, a section's figure comes into focus as it rolls in, and its rows and trips arrive one after
 another; a dialog does the same, its button growing out from its centre. A figure that
 changes where it stands (a person added, a cost typed) rolls from what it showed to what it shows. The strips have no
 motion of their own: they rise with the page, as the cards do. The plan's start-up and the summary's both end 1.2 s after your finger
-touches the screen: the counts' last figures and every part of the bar together. The expenses' start-up ends then
-too: what's been spent counts up while its bar lights up, and so does each cost's bar of spent
+touches the screen: the figures' last digits and every part of the bar together. The expenses' start-up ends then
+too: what's been spent rolls in while its bar lights up, and so does each cost's bar of spent
 against budget (those below the fold once they scroll into view); a section picked there comes in as the plan's does. With "reduce motion" on, nothing moves.
 
 Buttons and switches answer with a light tick under the finger: in the app it is the phone's own touch feedback (the
